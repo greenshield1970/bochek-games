@@ -1,7 +1,7 @@
 /* Lake Country service worker. Scope: /town/.
    It caches only the Lake Country files in this folder so the game opens and plays offline.
    It does not control anything outside /town/. */
-const CACHE_NAME = "lake-country-v1";
+const CACHE_NAME = "lake-country-v2";
 const GAME_FILES = [
   "./",
   "./index.html",
