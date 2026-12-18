@@ -5,7 +5,7 @@ The games menu for [games.bochek.com](https://games.bochek.com). It is plain HTM
 ## Files
 
 - `index.html` — the page, the game list at the top of the `<script>`, and the card code.
-- `menu-art.js`, `menu-art-2.js`, `menu-art-wordle.js`, `menu-art-connections.js`, `menu-art-strands.js`, `menu-art-mini.js`, `menu-art-tiny-tower.js` — the original SVG icons and card artwork. `index.html` loads them before the menu script. `menu-art-wordle.js` adds the Daily Wordle card symbol to the sprite, `menu-art-connections.js` adds the Daily Connections card symbol, `menu-art-strands.js` adds the Daily Strands card symbol, `menu-art-mini.js` adds the Daily Mini Crossword card symbol, and `menu-art-tiny-tower.js` adds the Tiny Tower card symbol.
+- `menu-art.js`, `menu-art-2.js`, `menu-art-wordle.js`, `menu-art-connections.js`, `menu-art-strands.js`, `menu-art-mini.js`, `menu-art-tiny-tower.js`, `menu-art-lake-fishing.js` — the original SVG icons and card artwork. `index.html` loads them before the menu script. `menu-art-wordle.js` adds the Daily Wordle card symbol to the sprite, `menu-art-connections.js` adds the Daily Connections card symbol, `menu-art-strands.js` adds the Daily Strands card symbol, `menu-art-mini.js` adds the Daily Mini Crossword card symbol, `menu-art-tiny-tower.js` adds the Tiny Tower card symbol, and `menu-art-lake-fishing.js` adds the Idle Lake Fishing card symbol.
 - `styles.css` — colors, type, card layout, and phone rules.
 - `favicon.svg` — the small crown icon in the browser tab.
 - `manifest.webmanifest` — the home screen app info for the menu (name, start page, colors, icons).
@@ -21,6 +21,7 @@ The games menu for [games.bochek.com](https://games.bochek.com). It is plain HTM
 - `strands/` — Daily Strands, the daily hidden word grid puzzle. It has its own `index.html`, `styles.css`, `words-a.js`, `words-b.js`, `puzzles-a.js`, `puzzles-b.js`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `mini/` — Daily Mini Crossword, the daily 5 by 5 crossword. It has its own `index.html`, `styles.css`, `puzzles.js`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `tiny-tower/` — Tiny Tower, the cozy idle tower builder. It has its own `index.html`, `styles.css`, `game.js`, `art.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
+- `idle-lake-fishing/` — Idle Lake Fishing, the cozy idle lake fishing game. It has its own `index.html`, `styles.css`, `game.js`, `art.js`, `art-2.js`, `game-ui.js`, `game-ui-sheets.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `README.md` — this guide.
 
 ## Add a new game
@@ -110,6 +111,13 @@ const games = [
     genres: ["idle", "building"]
   },
   {
+    name: "Idle Lake Fishing",
+    description: "A cozy idle fishing game on a Lake Country lake. Fish from the dock and boat, upgrade your gear, hire helpers, unlock hotspots and collect your catch while away.",
+    url: "idle-lake-fishing/",
+    icon: "fishing",
+    genres: ["idle"]
+  },
+  {
     name: "Your New Game",
     description: "One short line about the game.",
     url: "https://yourgame.bochek.com/",
@@ -122,7 +130,7 @@ const games = [
 - `name` becomes the card title and the "Play ..." button text.
 - `description` is the one short line under the title. Keep it to one sentence.
 - `url` is a full `https://` link for another site, or a relative path like `"town/"` for a game in a folder on this site.
-- `icon` is optional. Use `"crown"`, `"lake"`, `"loop"`, `"merge"`, `"swarm"`, `"block"`, `"wordle"`, `"connections"`, `"strands"`, `"mini"`, `"tower"` or `"spark"`. If you leave it out, the card uses `"spark"`.
+- `icon` is optional. Use `"crown"`, `"lake"`, `"loop"`, `"merge"`, `"swarm"`, `"block"`, `"wordle"`, `"connections"`, `"strands"`, `"mini"`, `"tower"`, `"fishing"` or `"spark"`. If you leave it out, the card uses `"spark"`.
 - `badge` is optional. It replaces the small "Ready to play" line on the card, for example `badge: "New"`.
 - `genres` is a list of one or more genre ids from the genre list below. A game shows under every genre in its list. If you leave `genres` out, the game only shows under "All".
 
@@ -134,7 +142,7 @@ The genre list lives in `index.html`, in the `const genres = [` block just below
 
 | Chip | id | Planned games |
 | --- | --- | --- |
-| Idle | `idle` | Lake Country, Merge Inn, Tiny Tower |
+| Idle | `idle` | Lake Country, Merge Inn, Tiny Tower, Idle Lake Fishing |
 | Building | `building` | Lake Country, Merge Inn, Tiny Tower |
 | Strategy | `strategy` | ChessStrategia, Swarm Battle |
 | Word | `word` | Daily Wordle, Connections, Strands, Mini Crossword, Spelling Bee |
@@ -214,9 +222,19 @@ The game is free and fair: no paid currency, no coin packs and no forced ads. Th
 
 `tiny-tower/game.js` holds `TinyCore`: the shop list, traits, rare residents, decorations, visitors, goals, lift rules, offline earnings and the save (`fixState` / `load` / `save`). To tune the game, edit `SHOPS`, `TRAITS`, `RARES`, `DECOR`, `GOALS` and the cost and speed helpers near the top of that file. `tiny-tower/art.js` holds `TinyArt`, the original SVG art for the shop fronts, residents, visitors and decorations. `tiny-tower/game-ui.js` holds `TinyUI`: the tower drawing, the lift cabin, sheets and the animation loop. Colors and layout live in `tiny-tower/styles.css`. The page, styles and scripts are cached by `tiny-tower/sw.js` (cache name `tiny-tower-v1`) so the game opens offline.
 
+## Idle Lake Fishing (`idle-lake-fishing/`)
+
+Idle Lake Fishing is a cozy idle fishing game set on Loonbottom Lake in Lake Country. Fish from the dock and, once you buy one, from a boat. The bobber bobs and dips; when the tag says Bite, tap that spot to reel in a fish. Leftover fish sit in the cooler until you tap Sell catch to turn the pile into coins. Rare fish take longer to bite than common ones. There are 13 original catch types, from Bluegill, Yellow Perch and Largemouth Bass to Northern Pike, Muskellunge, Lake Sturgeon, Old Boot, Snapping Turtle and Goldie the Lake Legend.
+
+Spend coins on a better rod, better bait and a bigger boat (Rowboat up to Floating Lodge). Helpers catch on their own: Big Marv the Dock Hand reels dock bites, Guide Wren the Fishing Guide reels boat bites, and Sir Quacksalot the Lucky Duck makes rare fish more likely. The lake map has 6 hotspots that unlock with progress and each adds a lasting bonus for the season. A Fresh Season resets coins, gear, helpers, hotspots and the cooler once you catch 60 fish in a season, and gives a star that is kept forever: each star adds +30% catch value, +12% bite speed and +10% rare fish chance. There are 12 goals, and a daily gift gives coins and one fish.
+
+The game is free and fair: no paid currency, no coin packs and no forced ads. The first open shows a short "How to play" sheet. Everything saves in the browser with `localStorage` under its own key `idleLakeFishingSave_v1`, so other games' saves are not touched. Fish bite while the game is closed with no time cap; coming back shows a "While you were away" sheet with the catch, which waits in the cooler until you sell it or keep it. Sounds are small built-in synth blips and can be turned off with the sound button; sound never blocks play.
+
+`idle-lake-fishing/game.js` holds `LakeCore`: the fish list, rarities, helpers, hotspots, goals, bite clocks, offline catch, fresh season and the save (`fixState` / `load` / `save`). To tune the game, edit `FISH`, `HELPERS`, `HOTSPOTS`, `GOALS` and the cost and bonus constants near the top of that file. `idle-lake-fishing/art.js` and `idle-lake-fishing/art-2.js` hold `LakeArt`, the original SVG art for the fish, boats, lake scene, lake map, hotspots, helpers and gift box. `idle-lake-fishing/game-ui.js` and `idle-lake-fishing/game-ui-sheets.js` hold `LakeUI` and `LakeUISheets`: the scene, bite spots, catch popups, sheet content, sounds and the game loop. Colors and layout live in `idle-lake-fishing/styles.css`. The page, styles and scripts are cached by `idle-lake-fishing/sw.js` (cache name `idle-lake-fishing-v1`) so the game opens offline.
+
 ## Home screen icons and offline workers
 
-Each page can be added to a phone home screen as its own icon. The menu, Lake Country, Loop Master, Merge Inn, Swarm Battle, Block Puzzle, Daily Wordle, Daily Connections, Daily Strands, Daily Mini Crossword and Tiny Tower each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
+Each page can be added to a phone home screen as its own icon. The menu, Lake Country, Loop Master, Merge Inn, Swarm Battle, Block Puzzle, Daily Wordle, Daily Connections, Daily Strands, Daily Mini Crossword, Tiny Tower and Idle Lake Fishing each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
 
 ### Files for the menu (site root)
 
@@ -290,6 +308,13 @@ Each page can be added to a phone home screen as its own icon. The menu, Lake Co
 - `tiny-tower/manifest.webmanifest`
 - `tiny-tower/icon-192.png`, `tiny-tower/icon-512.png`, `tiny-tower/icon-maskable-512.png`, `tiny-tower/apple-touch-icon.png` (180×180)
 - `tiny-tower/sw.js` (cache name `tiny-tower-v1`)
+
+### Files for Idle Lake Fishing (`idle-lake-fishing/`)
+
+- `idle-lake-fishing/index.html`, `idle-lake-fishing/styles.css`, `idle-lake-fishing/game.js`, `idle-lake-fishing/art.js`, `idle-lake-fishing/art-2.js`, `idle-lake-fishing/game-ui.js`, `idle-lake-fishing/game-ui-sheets.js`, `idle-lake-fishing/favicon.svg`
+- `idle-lake-fishing/manifest.webmanifest`
+- `idle-lake-fishing/icon-192.png`, `idle-lake-fishing/icon-512.png`, `idle-lake-fishing/icon-maskable-512.png`, `idle-lake-fishing/apple-touch-icon.png` (180×180)
+- `idle-lake-fishing/sw.js` (cache name `idle-lake-fishing-v1`)
 
 ### Give a new game its own icon and offline worker
 
