@@ -13,6 +13,7 @@ The games menu for [games.bochek.com](https://games.bochek.com). It is plain HTM
 - `town/` — Lake Country, the idle town builder. It has its own `index.html`, `styles.css`, `game.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `loop-master/` — Loop Master, the conveyor box sort puzzle. It has its own `index.html`, `styles.css`, `game.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `merge-inn/` — Merge Inn, the cozy merge puzzle. It has its own `index.html`, `styles.css`, `items.js`, `game.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
+- `swarm-battle/` — Swarm Battle, the quick tower rush game. It has its own `index.html`, `styles.css`, `game.js`, `game-draw.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `README.md` — this guide.
 
 ## Add a new game
@@ -53,6 +54,13 @@ const games = [
     genres: ["puzzle", "idle", "building"]
   },
   {
+    name: "Swarm Battle",
+    description: "A quick tower rush. Drag from your tower to send a swarm, grab towers and take the rival home.",
+    url: "swarm-battle/",
+    icon: "swarm",
+    genres: ["strategy"]
+  },
+  {
     name: "Your New Game",
     description: "One short line about the game.",
     url: "https://yourgame.bochek.com/",
@@ -65,7 +73,7 @@ const games = [
 - `name` becomes the card title and the "Play ..." button text.
 - `description` is the one short line under the title. Keep it to one sentence.
 - `url` is a full `https://` link for another site, or a relative path like `"town/"` for a game in a folder on this site.
-- `icon` is optional. Use `"crown"`, `"lake"`, `"loop"`, `"merge"` or `"spark"`. If you leave it out, the card uses `"spark"`.
+- `icon` is optional. Use `"crown"`, `"lake"`, `"loop"`, `"merge"`, `"swarm"` or `"spark"`. If you leave it out, the card uses `"spark"`.
 - `badge` is optional. It replaces the small "Ready to play" line on the card, for example `badge: "New"`.
 - `genres` is a list of one or more genre ids from the genre list below. A game shows under every genre in its list. If you leave `genres` out, the game only shows under "All".
 
@@ -79,7 +87,7 @@ The genre list lives in `index.html`, in the `const genres = [` block just below
 | --- | --- | --- |
 | Idle | `idle` | Lake Country, Merge Inn |
 | Building | `building` | Lake Country, Merge Inn |
-| Strategy | `strategy` | ChessStrategia, Tower Battle swarm |
+| Strategy | `strategy` | ChessStrategia, Swarm Battle |
 | Word | `word` | Wordle, Connections, Strands, Spelling Bee |
 | Puzzle | `puzzle` | Loop Master, Merge Inn, Block puzzle, 2048, Sudoku, Minesweeper, Nonogram, Mahjong, Match three |
 | Cards | `cards` | Klondike |
@@ -105,9 +113,13 @@ Loop Master is a conveyor box sort puzzle. Boxes loop along the belt to a gate a
 
 Merge Inn is a cozy merge puzzle. Drag two matching items together to make the next item in the chain, tap generators to place new items, fill guest orders for coins and experience, and spend coins on generators, closed tiles and inn rooms. It saves in the browser with `localStorage` under its own key `mergeInnSave_v1`, so other games' saves are not touched. To tune the game, open `merge-inn/items.js` and edit the `CHAINS`, `ROOMS` and `LEVEL_VALUE` lists. Item names and original SVG art live in the same file. The board layout, orders, generator timers and offline gift live in `merge-inn/game.js`. The inn scene is the SVG inside `merge-inn/index.html`; each room is a group marked with `data-room`. The page, styles and scripts are cached by `merge-inn/sw.js` (cache name `merge-inn-v1`) so the game opens offline.
 
+## Swarm Battle (`swarm-battle/`)
+
+Swarm Battle is a quick tower rush game. Your orange home tower sits on the left, the rival blue home tower on the right, and 4 to 6 neutral grey towers zigzag along the road between them. Drag from one of your towers to a target tower (or tap your tower, then tap the target) to send a messy swarm down the road. If the swarm beats the defenders, the tower turns orange and sends units forward by itself when it is full. The match ends when a home tower is captured. Each win raises the level: more towers, a faster rival and bigger rival swarms. A loss resets the streak. "Send all" sends a swarm from every front tower, and Brutes unlock after 2 wins. The game saves its streak, best streak, wins, losses and first-run help flag in the browser with `localStorage`, under its own key `swarmBattleSave_v1`, so other games' saves are not touched. To tune the game, open `swarm-battle/game.js` and edit `diffFor` (towers, rival speed, rival spawn rate, rival swarm sizes, neutral defenders) and `UNIT` (grunt and brute health, damage, speed and size) near the top. That file holds the round, the swarm movement, the fights and the rival plan. Canvas drawing lives in `swarm-battle/game-draw.js`; input, HUD, dialogs and start-up live in `swarm-battle/game-ui.js`. Colors and layout live in `swarm-battle/styles.css` and the canvas drawing code. The page, styles and scripts are cached by `swarm-battle/sw.js` (cache name `swarm-battle-v1`) so the game opens offline.
+
 ## Home screen icons and offline workers
 
-Each page can be added to a phone home screen as its own icon. The menu, Lake Country, Loop Master and Merge Inn each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
+Each page can be added to a phone home screen as its own icon. The menu, Lake Country, Loop Master, Merge Inn and Swarm Battle each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
 
 ### Files for the menu (site root)
 
@@ -132,6 +144,13 @@ Each page can be added to a phone home screen as its own icon. The menu, Lake Co
 - `merge-inn/manifest.webmanifest`
 - `merge-inn/icon-192.png`, `merge-inn/icon-512.png`, `merge-inn/icon-maskable-512.png`, `merge-inn/apple-touch-icon.png` (180×180)
 - `merge-inn/sw.js` (cache name `merge-inn-v1`)
+
+### Files for Swarm Battle (`swarm-battle/`)
+
+- `swarm-battle/index.html`, `swarm-battle/styles.css`, `swarm-battle/game.js`, `swarm-battle/game-draw.js`, `swarm-battle/game-ui.js`, `swarm-battle/favicon.svg`
+- `swarm-battle/manifest.webmanifest`
+- `swarm-battle/icon-192.png`, `swarm-battle/icon-512.png`, `swarm-battle/icon-maskable-512.png`, `swarm-battle/apple-touch-icon.png` (180×180)
+- `swarm-battle/sw.js` (cache name `swarm-battle-v1`)
 
 ### Give a new game its own icon and offline worker
 
