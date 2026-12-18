@@ -14,6 +14,7 @@ The games menu for [games.bochek.com](https://games.bochek.com). It is plain HTM
 - `loop-master/` — Loop Master, the conveyor box sort puzzle. It has its own `index.html`, `styles.css`, `game.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `merge-inn/` — Merge Inn, the cozy merge puzzle. It has its own `index.html`, `styles.css`, `items.js`, `game.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `swarm-battle/` — Swarm Battle, the quick tower rush game. It has its own `index.html`, `styles.css`, `game.js`, `game-draw.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
+- `block-puzzle/` — Block Puzzle, the tile clear puzzle. It has its own `index.html`, `styles.css`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `README.md` — this guide.
 
 ## Add a new game
@@ -61,6 +62,13 @@ const games = [
     genres: ["strategy"]
   },
   {
+    name: "Block Puzzle",
+    description: "A quick tile puzzle. Drag shaped blocks onto the 8 by 8 grid, fill rows and columns, and clear them for points.",
+    url: "block-puzzle/",
+    icon: "block",
+    genres: ["puzzle"]
+  },
+  {
     name: "Your New Game",
     description: "One short line about the game.",
     url: "https://yourgame.bochek.com/",
@@ -73,7 +81,7 @@ const games = [
 - `name` becomes the card title and the "Play ..." button text.
 - `description` is the one short line under the title. Keep it to one sentence.
 - `url` is a full `https://` link for another site, or a relative path like `"town/"` for a game in a folder on this site.
-- `icon` is optional. Use `"crown"`, `"lake"`, `"loop"`, `"merge"`, `"swarm"` or `"spark"`. If you leave it out, the card uses `"spark"`.
+- `icon` is optional. Use `"crown"`, `"lake"`, `"loop"`, `"merge"`, `"swarm"`, `"block"` or `"spark"`. If you leave it out, the card uses `"spark"`.
 - `badge` is optional. It replaces the small "Ready to play" line on the card, for example `badge: "New"`.
 - `genres` is a list of one or more genre ids from the genre list below. A game shows under every genre in its list. If you leave `genres` out, the game only shows under "All".
 
@@ -89,7 +97,7 @@ The genre list lives in `index.html`, in the `const genres = [` block just below
 | Building | `building` | Lake Country, Merge Inn |
 | Strategy | `strategy` | ChessStrategia, Swarm Battle |
 | Word | `word` | Wordle, Connections, Strands, Spelling Bee |
-| Puzzle | `puzzle` | Loop Master, Merge Inn, Block puzzle, 2048, Sudoku, Minesweeper, Nonogram, Mahjong, Match three |
+| Puzzle | `puzzle` | Loop Master, Merge Inn, Block Puzzle, 2048, Sudoku, Minesweeper, Nonogram, Mahjong, Match three |
 | Cards | `cards` | Klondike |
 | Board | `board` | ChessStrategia |
 
@@ -117,9 +125,13 @@ Merge Inn is a cozy merge puzzle. Drag two matching items together to make the n
 
 Swarm Battle is a quick tower rush game. Your orange home tower sits on the left, the rival blue home tower on the right, and 4 to 6 neutral grey towers zigzag along the road between them. Drag from one of your towers to a target tower (or tap your tower, then tap the target) to send a messy swarm down the road. If the swarm beats the defenders, the tower turns orange and sends units forward by itself when it is full. The match ends when a home tower is captured. Each win raises the level: more towers, a faster rival and bigger rival swarms. A loss resets the streak. "Send all" sends a swarm from every front tower, and Brutes unlock after 2 wins. The game saves its streak, best streak, wins, losses and first-run help flag in the browser with `localStorage`, under its own key `swarmBattleSave_v1`, so other games' saves are not touched. To tune the game, open `swarm-battle/game.js` and edit `diffFor` (towers, rival speed, rival spawn rate, rival swarm sizes, neutral defenders) and `UNIT` (grunt and brute health, damage, speed and size) near the top. That file holds the round, the swarm movement, the fights and the rival plan. Canvas drawing lives in `swarm-battle/game-draw.js`; input, HUD, dialogs and start-up live in `swarm-battle/game-ui.js`. Colors and layout live in `swarm-battle/styles.css` and the canvas drawing code. The page, styles and scripts are cached by `swarm-battle/sw.js` (cache name `swarm-battle-v1`) so the game opens offline.
 
+## Block Puzzle (`block-puzzle/`)
+
+Block Puzzle is a quick tile clear puzzle. Drag shaped blocks from the tray onto the 8 by 8 grid (or tap a block, then tap a cell), fill a whole row or column and it flashes and clears for points. Clear several lines at once or on two placements in a row for bonus points. Three new blocks come when the tray is empty. If none of the blocks fit, the tray reshuffles once; when no block fits and the reshuffle is used, the game ends. Undo takes back the last block and gains a charge each time lines clear, up to 3. The game saves its best score and first-run help flag in the browser with `localStorage`, under its own key `blockPuzzleSave_v1`, so other games' saves are not touched. To tune the game, open `block-puzzle/game.js` and edit the `SHAPES` list (shape rows, colors and families) and `scoreFor` (points and combo bonus). That file holds the board, placing, line clears, the fair tray and the save. Drag, tap, board and tray drawing, HUD and dialogs live in `block-puzzle/game-ui.js`. Colors and layout live in `block-puzzle/styles.css`. The page, styles and scripts are cached by `block-puzzle/sw.js` (cache name `block-puzzle-v1`) so the game opens offline.
+
 ## Home screen icons and offline workers
 
-Each page can be added to a phone home screen as its own icon. The menu, Lake Country, Loop Master, Merge Inn and Swarm Battle each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
+Each page can be added to a phone home screen as its own icon. The menu, Lake Country, Loop Master, Merge Inn, Swarm Battle and Block Puzzle each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
 
 ### Files for the menu (site root)
 
@@ -151,6 +163,13 @@ Each page can be added to a phone home screen as its own icon. The menu, Lake Co
 - `swarm-battle/manifest.webmanifest`
 - `swarm-battle/icon-192.png`, `swarm-battle/icon-512.png`, `swarm-battle/icon-maskable-512.png`, `swarm-battle/apple-touch-icon.png` (180×180)
 - `swarm-battle/sw.js` (cache name `swarm-battle-v1`)
+
+### Files for Block Puzzle (`block-puzzle/`)
+
+- `block-puzzle/index.html`, `block-puzzle/styles.css`, `block-puzzle/game.js`, `block-puzzle/game-ui.js`, `block-puzzle/favicon.svg`
+- `block-puzzle/manifest.webmanifest`
+- `block-puzzle/icon-192.png`, `block-puzzle/icon-512.png`, `block-puzzle/icon-maskable-512.png`, `block-puzzle/apple-touch-icon.png` (180×180)
+- `block-puzzle/sw.js` (cache name `block-puzzle-v1`)
 
 ### Give a new game its own icon and offline worker
 
