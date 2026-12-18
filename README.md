@@ -5,7 +5,7 @@ The games menu for [games.bochek.com](https://games.bochek.com). It is plain HTM
 ## Files
 
 - `index.html` — the page, the game list at the top of the `<script>`, and the card code.
-- `menu-art.js`, `menu-art-2.js`, `menu-art-wordle.js`, `menu-art-connections.js`, `menu-art-strands.js`, `menu-art-mini.js` — the original SVG icons and card artwork. `index.html` loads them before the menu script. `menu-art-wordle.js` adds the Daily Wordle card symbol to the sprite, `menu-art-connections.js` adds the Daily Connections card symbol, `menu-art-strands.js` adds the Daily Strands card symbol, and `menu-art-mini.js` adds the Daily Mini Crossword card symbol.
+- `menu-art.js`, `menu-art-2.js`, `menu-art-wordle.js`, `menu-art-connections.js`, `menu-art-strands.js`, `menu-art-mini.js`, `menu-art-tiny-tower.js` — the original SVG icons and card artwork. `index.html` loads them before the menu script. `menu-art-wordle.js` adds the Daily Wordle card symbol to the sprite, `menu-art-connections.js` adds the Daily Connections card symbol, `menu-art-strands.js` adds the Daily Strands card symbol, `menu-art-mini.js` adds the Daily Mini Crossword card symbol, and `menu-art-tiny-tower.js` adds the Tiny Tower card symbol.
 - `styles.css` — colors, type, card layout, and phone rules.
 - `favicon.svg` — the small crown icon in the browser tab.
 - `manifest.webmanifest` — the home screen app info for the menu (name, start page, colors, icons).
@@ -20,6 +20,7 @@ The games menu for [games.bochek.com](https://games.bochek.com). It is plain HTM
 - `connections/` — Daily Connections, the daily word grouping puzzle. It has its own `index.html`, `styles.css`, `puzzles-a.js`, `puzzles-b.js`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `strands/` — Daily Strands, the daily hidden word grid puzzle. It has its own `index.html`, `styles.css`, `words-a.js`, `words-b.js`, `puzzles-a.js`, `puzzles-b.js`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `mini/` — Daily Mini Crossword, the daily 5 by 5 crossword. It has its own `index.html`, `styles.css`, `puzzles.js`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
+- `tiny-tower/` — Tiny Tower, the cozy idle tower builder. It has its own `index.html`, `styles.css`, `game.js`, `art.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `README.md` — this guide.
 
 ## Add a new game
@@ -102,6 +103,13 @@ const games = [
     genres: ["word"]
   },
   {
+    name: "Tiny Tower",
+    description: "A cozy idle tower builder. Stack town shops floor by floor, restock them with the lift, hire odd residents and collect coins while you are away.",
+    url: "tiny-tower/",
+    icon: "tower",
+    genres: ["idle", "building"]
+  },
+  {
     name: "Your New Game",
     description: "One short line about the game.",
     url: "https://yourgame.bochek.com/",
@@ -114,7 +122,7 @@ const games = [
 - `name` becomes the card title and the "Play ..." button text.
 - `description` is the one short line under the title. Keep it to one sentence.
 - `url` is a full `https://` link for another site, or a relative path like `"town/"` for a game in a folder on this site.
-- `icon` is optional. Use `"crown"`, `"lake"`, `"loop"`, `"merge"`, `"swarm"`, `"block"`, `"wordle"`, `"connections"`, `"strands"`, `"mini"` or `"spark"`. If you leave it out, the card uses `"spark"`.
+- `icon` is optional. Use `"crown"`, `"lake"`, `"loop"`, `"merge"`, `"swarm"`, `"block"`, `"wordle"`, `"connections"`, `"strands"`, `"mini"`, `"tower"` or `"spark"`. If you leave it out, the card uses `"spark"`.
 - `badge` is optional. It replaces the small "Ready to play" line on the card, for example `badge: "New"`.
 - `genres` is a list of one or more genre ids from the genre list below. A game shows under every genre in its list. If you leave `genres` out, the game only shows under "All".
 
@@ -126,8 +134,8 @@ The genre list lives in `index.html`, in the `const genres = [` block just below
 
 | Chip | id | Planned games |
 | --- | --- | --- |
-| Idle | `idle` | Lake Country, Merge Inn |
-| Building | `building` | Lake Country, Merge Inn |
+| Idle | `idle` | Lake Country, Merge Inn, Tiny Tower |
+| Building | `building` | Lake Country, Merge Inn, Tiny Tower |
 | Strategy | `strategy` | ChessStrategia, Swarm Battle |
 | Word | `word` | Daily Wordle, Connections, Strands, Mini Crossword, Spelling Bee |
 | Puzzle | `puzzle` | Loop Master, Merge Inn, Block Puzzle, 2048, Sudoku, Minesweeper, Nonogram, Mahjong, Match three |
@@ -198,9 +206,17 @@ One puzzle is set for each local day and is the same for everyone. Puzzle #1 is 
 
 `mini/game.js` holds the day number, puzzle pick, entry and number checks, typing, backspace, arrows, direction switch, check, reveal, timer, share text and save; `mini/game-ui.js` holds the screen. Puzzles are in `mini/puzzles.js`: 30 original puzzles, each with 5 rows of 5 letters (or `#` for a corner block) and 5 Across plus 5 Down clues. `game.js` checks every puzzle on load: 5 Across and 5 Down entries of 3 to 5 letters, 10 different answers, blocks only at the corners, every white cell in one Across and one Down entry, and a clue for each entry. To test another day, run `MiniCore.setTestDate("2027-01-01")` then `MiniUI.checkDay()`; `MiniCore.setTestDate(null)` goes back. Styles are in `mini/styles.css`; `mini/sw.js` (cache `mini-v1`) caches the game for offline play.
 
+## Tiny Tower (`tiny-tower/`)
+
+Tiny Tower is a cozy idle tower builder. Stack floors upward: each floor is a small town shop that earns coins over time, and every new floor moves in one odd resident who lives on a floor and works a shop. Goods in each shop run out after a while and the shop stops earning until it is restocked. Tap a shop that needs stock and the lift carries a resident up with fresh goods; tap the wrench on any floor to open the shop sheet for upgrades and restocks. Each shop type has its own sign and look, and upgrades raise coins per minute and add stock slots. Residents have simple funny traits (faster restocks, extra coins, a brighter lift), and rare residents can be hired with tickets. Tickets come from goals and from visitors at the door, and are spent in the Ticket Booth on rare residents or rooftop decorations. A daily gift gives coins and a ticket once a day. Floors keep earning while the game is closed with no offline time cap; stock only runs down while the game is open.
+
+The game is free and fair: no paid currency, no coin packs and no forced ads. The first open shows a short "How to play" sheet. Everything saves in the browser with `localStorage` under its own key `tinyTowerSave_v1`, so other games' saves are not touched. Refresh keeps the tower, and coming back after a break shows a "Welcome back" sheet with the coins the tower earned while away.
+
+`tiny-tower/game.js` holds `TinyCore`: the shop list, traits, rare residents, decorations, visitors, goals, lift rules, offline earnings and the save (`fixState` / `load` / `save`). To tune the game, edit `SHOPS`, `TRAITS`, `RARES`, `DECOR`, `GOALS` and the cost and speed helpers near the top of that file. `tiny-tower/art.js` holds `TinyArt`, the original SVG art for the shop fronts, residents, visitors and decorations. `tiny-tower/game-ui.js` holds `TinyUI`: the tower drawing, the lift cabin, sheets and the animation loop. Colors and layout live in `tiny-tower/styles.css`. The page, styles and scripts are cached by `tiny-tower/sw.js` (cache name `tiny-tower-v1`) so the game opens offline.
+
 ## Home screen icons and offline workers
 
-Each page can be added to a phone home screen as its own icon. The menu, Lake Country, Loop Master, Merge Inn, Swarm Battle, Block Puzzle, Daily Wordle, Daily Connections, Daily Strands and Daily Mini Crossword each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
+Each page can be added to a phone home screen as its own icon. The menu, Lake Country, Loop Master, Merge Inn, Swarm Battle, Block Puzzle, Daily Wordle, Daily Connections, Daily Strands, Daily Mini Crossword and Tiny Tower each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
 
 ### Files for the menu (site root)
 
@@ -267,6 +283,13 @@ Each page can be added to a phone home screen as its own icon. The menu, Lake Co
 - `mini/manifest.webmanifest`
 - `mini/icon-192.png`, `mini/icon-512.png`, `mini/icon-maskable-512.png`, `mini/apple-touch-icon.png` (180×180)
 - `mini/sw.js` (cache name `mini-v1`)
+
+### Files for Tiny Tower (`tiny-tower/`)
+
+- `tiny-tower/index.html`, `tiny-tower/styles.css`, `tiny-tower/game.js`, `tiny-tower/art.js`, `tiny-tower/game-ui.js`, `tiny-tower/favicon.svg`
+- `tiny-tower/manifest.webmanifest`
+- `tiny-tower/icon-192.png`, `tiny-tower/icon-512.png`, `tiny-tower/icon-maskable-512.png`, `tiny-tower/apple-touch-icon.png` (180×180)
+- `tiny-tower/sw.js` (cache name `tiny-tower-v1`)
 
 ### Give a new game its own icon and offline worker
 
