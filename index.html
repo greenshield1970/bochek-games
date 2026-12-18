@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bochek Games</title>
-  <meta name="description" content="Bochek Games is a small menu of online games by Rudy Bochek. Play ChessStrategia, a chess variant game, Lake Country, a cozy idle town builder, Loop Master, a fast conveyor box sort puzzle, Merge Inn, a cozy merge puzzle, Swarm Battle, a quick tower rush game, Block Puzzle, a quick tile clear game, and Daily Wordle, a free daily word puzzle, in your browser.">
+  <meta name="description" content="Bochek Games is a small menu of online games by Rudy Bochek. Play ChessStrategia, a chess variant game, Lake Country, a cozy idle town builder, Loop Master, a fast conveyor box sort puzzle, Merge Inn, a cozy merge puzzle, Swarm Battle, a quick tower rush game, Block Puzzle, a quick tile clear game, Daily Wordle, a free daily word puzzle, and Daily Connections, a free daily word grouping puzzle, in your browser.">
   <meta name="theme-color" content="#f6ecd8">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -58,14 +58,15 @@
     </div>
   </footer>
 
-  <!-- Original SVG artwork and icons live in menu-art.js, menu-art-2.js and menu-art-wordle.js. Add a new <symbol> there to use a new card icon. -->
+  <!-- Original SVG artwork and icons live in menu-art.js, menu-art-2.js, menu-art-wordle.js and menu-art-connections.js. Add a new <symbol> there to use a new card icon. -->
   <script src="menu-art.js"></script>
   <script src="menu-art-2.js"></script>
   <script src="menu-art-wordle.js"></script>
+  <script src="menu-art-connections.js"></script>
   <script>
     // ── Add a game here ──────────────────────────────────────────────
     // Add one entry per game. Copy an entry, change its details, save.
-    // icon is optional: "crown", "lake", "loop", "merge", "swarm", "block", "wordle" or "spark". Games without an icon use "spark".
+    // icon is optional: "crown", "lake", "loop", "merge", "swarm", "block", "wordle", "connections" or "spark". Games without an icon use "spark".
     // badge is optional, for example "New". It replaces "Ready to play" on the card.
     // url can be a full https link or a relative path like "town/".
     // genres: one or more ids from the genres list below, for example ["idle", "building"].
@@ -119,6 +120,13 @@
         url: "wordle/",
         icon: "wordle",
         genres: ["word"]
+      },
+      {
+        name: "Connections",
+        description: "A free daily word grouping puzzle. Sort 16 words into 4 hidden sets of 4 and share your colored squares.",
+        url: "connections/",
+        icon: "connections",
+        genres: ["word"]
       }
     ];
     // ─────────────────────────────────────────────────────────────────
@@ -143,7 +151,7 @@
       const filterRow = document.getElementById("genre-filter");
       const emptyEl = document.getElementById("game-empty");
       const svgNS = "http://www.w3.org/2000/svg";
-      const artIcons = ["crown", "lake", "loop", "merge", "swarm", "block", "wordle", "spark"];
+      const artIcons = ["crown", "lake", "loop", "merge", "swarm", "block", "wordle", "connections", "spark"];
       const cards = [];
       let activeGenre = null;
 
