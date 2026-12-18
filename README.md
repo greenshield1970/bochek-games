@@ -5,7 +5,7 @@ The games menu for [games.bochek.com](https://games.bochek.com). It is plain HTM
 ## Files
 
 - `index.html` — the page, the game list at the top of the `<script>`, and the card code.
-- `menu-art.js`, `menu-art-2.js`, `menu-art-wordle.js` — the original SVG icons and card artwork. `index.html` loads them before the menu script. `menu-art-wordle.js` adds the Daily Wordle card symbol to the sprite.
+- `menu-art.js`, `menu-art-2.js`, `menu-art-wordle.js`, `menu-art-connections.js` — the original SVG icons and card artwork. `index.html` loads them before the menu script. `menu-art-wordle.js` adds the Daily Wordle card symbol to the sprite, and `menu-art-connections.js` adds the Daily Connections card symbol.
 - `styles.css` — colors, type, card layout, and phone rules.
 - `favicon.svg` — the small crown icon in the browser tab.
 - `manifest.webmanifest` — the home screen app info for the menu (name, start page, colors, icons).
@@ -17,6 +17,7 @@ The games menu for [games.bochek.com](https://games.bochek.com). It is plain HTM
 - `swarm-battle/` — Swarm Battle, the quick tower rush game. It has its own `index.html`, `styles.css`, `game.js`, `game-draw.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `block-puzzle/` — Block Puzzle, the tile clear puzzle. It has its own `index.html`, `styles.css`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `wordle/` — Daily Wordle, the daily 5-letter word puzzle. It has its own `index.html`, `styles.css`, `words-answers.js`, `words-guesses-a.js`, `words-guesses-b.js`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
+- `connections/` — Daily Connections, the daily word grouping puzzle. It has its own `index.html`, `styles.css`, `puzzles-a.js`, `puzzles-b.js`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `README.md` — this guide.
 
 ## Add a new game
@@ -78,6 +79,13 @@ const games = [
     genres: ["word"]
   },
   {
+    name: "Connections",
+    description: "A free daily word grouping puzzle. Sort 16 words into 4 hidden sets of 4 and share your colored squares.",
+    url: "connections/",
+    icon: "connections",
+    genres: ["word"]
+  },
+  {
     name: "Your New Game",
     description: "One short line about the game.",
     url: "https://yourgame.bochek.com/",
@@ -90,7 +98,7 @@ const games = [
 - `name` becomes the card title and the "Play ..." button text.
 - `description` is the one short line under the title. Keep it to one sentence.
 - `url` is a full `https://` link for another site, or a relative path like `"town/"` for a game in a folder on this site.
-- `icon` is optional. Use `"crown"`, `"lake"`, `"loop"`, `"merge"`, `"swarm"`, `"block"`, `"wordle"` or `"spark"`. If you leave it out, the card uses `"spark"`.
+- `icon` is optional. Use `"crown"`, `"lake"`, `"loop"`, `"merge"`, `"swarm"`, `"block"`, `"wordle"`, `"connections"` or `"spark"`. If you leave it out, the card uses `"spark"`.
 - `badge` is optional. It replaces the small "Ready to play" line on the card, for example `badge: "New"`.
 - `genres` is a list of one or more genre ids from the genre list below. A game shows under every genre in its list. If you leave `genres` out, the game only shows under "All".
 
@@ -146,9 +154,17 @@ One word is set for each local day and is the same for every player. Puzzle #1 i
 
 To tune the game, open `wordle/game.js`. It holds the day number, the answer pick (a small deterministic hash of the day number), the scoring, Hard mode, the share text and the save. `wordle/game-ui.js` holds the board, keyboard, animations, dialogs and clipboard. The word lists are plain arrays in `wordle/words-answers.js` (answers, 1,039 words) and `wordle/words-guesses-a.js` plus `wordle/words-guesses-b.js` (valid guesses, 3,462 words including every answer). Every word is 5 letters, a-z only, with no duplicates. To test another day in the console, run `WordleCore.setTestDate("2027-01-01")` then `WordleUI.checkDay()`; run `WordleCore.setTestDate(null)` to go back to the real date. Colors and layout live in `wordle/styles.css`. The page, styles, word lists and scripts are cached by `wordle/sw.js` (cache name `wordle-v1`) so the game opens offline.
 
+## Daily Connections (`connections/`)
+
+Daily Connections is a daily word grouping puzzle. Pick four of the 16 words that share a theme and press Submit (or Enter). A right set locks in as a colored bar with its name and leaves the board. A wrong set of four shakes the tiles, keeps the words on the board and costs one of 4 mistakes. Three of four words in a group shows "One away!". Colors go from easier to harder: yellow, green, blue, purple. Shuffle mixes the words; Backspace drops the last picked word, or shuffles when nothing is picked. Use all 4 mistakes and the game ends and shows the sets left. The end sheet lists the categories, a small share grid of colored squares, a Share button, and your stats.
+
+One puzzle is set for each local day and is the same for everyone. Puzzle #1 is 2026-01-01. The 60 puzzles take turns, so each is used once before any repeats. The game saves stats (played, win %, current streak, max streak, win distribution by mistakes), today's board and the help flag in `localStorage` under its own key `connectionsSave_v1`. Refresh keeps the day's board.
+
+`connections/game.js` holds the day number, puzzle pick, group check, one-away hint, share text and save; `connections/game-ui.js` holds the screen. Puzzles are in `connections/puzzles-a.js` (1 to 30) and `connections/puzzles-b.js` (31 to 60), one group per line in color order: `"Category name: WORD,WORD,WORD,WORD"`. To test another day, run `ConnectionsCore.setTestDate("2027-01-01")` then `ConnectionsUI.checkDay()`; `ConnectionsCore.setTestDate(null)` goes back. Styles are in `connections/styles.css`; `connections/sw.js` (cache `connections-v1`) caches the game for offline play.
+
 ## Home screen icons and offline workers
 
-Each page can be added to a phone home screen as its own icon. The menu, Lake Country, Loop Master, Merge Inn, Swarm Battle, Block Puzzle and Daily Wordle each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
+Each page can be added to a phone home screen as its own icon. The menu, Lake Country, Loop Master, Merge Inn, Swarm Battle, Block Puzzle, Daily Wordle and Daily Connections each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
 
 ### Files for the menu (site root)
 
@@ -194,6 +210,13 @@ Each page can be added to a phone home screen as its own icon. The menu, Lake Co
 - `wordle/manifest.webmanifest`
 - `wordle/icon-192.png`, `wordle/icon-512.png`, `wordle/icon-maskable-512.png`, `wordle/apple-touch-icon.png` (180×180)
 - `wordle/sw.js` (cache name `wordle-v1`)
+
+### Files for Daily Connections (`connections/`)
+
+- `connections/index.html`, `connections/styles.css`, `connections/puzzles-a.js`, `connections/puzzles-b.js`, `connections/game.js`, `connections/game-ui.js`, `connections/favicon.svg`
+- `connections/manifest.webmanifest`
+- `connections/icon-192.png`, `connections/icon-512.png`, `connections/icon-maskable-512.png`, `connections/apple-touch-icon.png` (180×180)
+- `connections/sw.js` (cache name `connections-v1`)
 
 ### Give a new game its own icon and offline worker
 
