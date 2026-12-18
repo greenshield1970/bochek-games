@@ -5,7 +5,7 @@ The games menu for [games.bochek.com](https://games.bochek.com). It is plain HTM
 ## Files
 
 - `index.html` — the page, the game list at the top of the `<script>`, and the card code.
-- `menu-art.js`, `menu-art-2.js`, `menu-art-wordle.js`, `menu-art-connections.js`, `menu-art-strands.js` — the original SVG icons and card artwork. `index.html` loads them before the menu script. `menu-art-wordle.js` adds the Daily Wordle card symbol to the sprite, `menu-art-connections.js` adds the Daily Connections card symbol, and `menu-art-strands.js` adds the Daily Strands card symbol.
+- `menu-art.js`, `menu-art-2.js`, `menu-art-wordle.js`, `menu-art-connections.js`, `menu-art-strands.js`, `menu-art-mini.js` — the original SVG icons and card artwork. `index.html` loads them before the menu script. `menu-art-wordle.js` adds the Daily Wordle card symbol to the sprite, `menu-art-connections.js` adds the Daily Connections card symbol, `menu-art-strands.js` adds the Daily Strands card symbol, and `menu-art-mini.js` adds the Daily Mini Crossword card symbol.
 - `styles.css` — colors, type, card layout, and phone rules.
 - `favicon.svg` — the small crown icon in the browser tab.
 - `manifest.webmanifest` — the home screen app info for the menu (name, start page, colors, icons).
@@ -19,6 +19,7 @@ The games menu for [games.bochek.com](https://games.bochek.com). It is plain HTM
 - `wordle/` — Daily Wordle, the daily 5-letter word puzzle. It has its own `index.html`, `styles.css`, `words-answers.js`, `words-guesses-a.js`, `words-guesses-b.js`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `connections/` — Daily Connections, the daily word grouping puzzle. It has its own `index.html`, `styles.css`, `puzzles-a.js`, `puzzles-b.js`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `strands/` — Daily Strands, the daily hidden word grid puzzle. It has its own `index.html`, `styles.css`, `words-a.js`, `words-b.js`, `puzzles-a.js`, `puzzles-b.js`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
+- `mini/` — Daily Mini Crossword, the daily 5 by 5 crossword. It has its own `index.html`, `styles.css`, `puzzles.js`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `README.md` — this guide.
 
 ## Add a new game
@@ -94,6 +95,13 @@ const games = [
     genres: ["word"]
   },
   {
+    name: "Mini Crossword",
+    description: "A free daily mini crossword. Fill a 5 by 5 grid from Across and Down clues, check or reveal letters, and share your time.",
+    url: "mini/",
+    icon: "mini",
+    genres: ["word"]
+  },
+  {
     name: "Your New Game",
     description: "One short line about the game.",
     url: "https://yourgame.bochek.com/",
@@ -106,7 +114,7 @@ const games = [
 - `name` becomes the card title and the "Play ..." button text.
 - `description` is the one short line under the title. Keep it to one sentence.
 - `url` is a full `https://` link for another site, or a relative path like `"town/"` for a game in a folder on this site.
-- `icon` is optional. Use `"crown"`, `"lake"`, `"loop"`, `"merge"`, `"swarm"`, `"block"`, `"wordle"`, `"connections"`, `"strands"` or `"spark"`. If you leave it out, the card uses `"spark"`.
+- `icon` is optional. Use `"crown"`, `"lake"`, `"loop"`, `"merge"`, `"swarm"`, `"block"`, `"wordle"`, `"connections"`, `"strands"`, `"mini"` or `"spark"`. If you leave it out, the card uses `"spark"`.
 - `badge` is optional. It replaces the small "Ready to play" line on the card, for example `badge: "New"`.
 - `genres` is a list of one or more genre ids from the genre list below. A game shows under every genre in its list. If you leave `genres` out, the game only shows under "All".
 
@@ -121,7 +129,7 @@ The genre list lives in `index.html`, in the `const genres = [` block just below
 | Idle | `idle` | Lake Country, Merge Inn |
 | Building | `building` | Lake Country, Merge Inn |
 | Strategy | `strategy` | ChessStrategia, Swarm Battle |
-| Word | `word` | Daily Wordle, Connections, Strands, Spelling Bee |
+| Word | `word` | Daily Wordle, Connections, Strands, Mini Crossword, Spelling Bee |
 | Puzzle | `puzzle` | Loop Master, Merge Inn, Block Puzzle, 2048, Sudoku, Minesweeper, Nonogram, Mahjong, Match three |
 | Cards | `cards` | Klondike |
 | Board | `board` | ChessStrategia |
@@ -180,9 +188,19 @@ One puzzle is set for each local day and is the same for everyone. Puzzle #1 is 
 
 `strands/game.js` holds the day number, puzzle pick, path checks, group check, clue tokens, hints, share text and save; `strands/game-ui.js` holds the screen. Puzzles are in `strands/puzzles-a.js` (1 to 15) and `strands/puzzles-b.js` (16 to 30). Each puzzle has a theme title, the Spangram, the 6 by 8 letter grid, and the path for each word (`"WORD:cell,cell,..."`, cell 0 is top-left). `game.js` checks every word path, checks that the Spangram spans the grid, and checks that every cell belongs to one word. The valid non-theme word list is in `strands/words-a.js` and `strands/words-b.js` (5,000 common words, 4 to 12 letters). To test another day, run `StrandsCore.setTestDate("2027-01-01")` then `StrandsUI.checkDay()`; `StrandsCore.setTestDate(null)` goes back. Styles are in `strands/styles.css`; `strands/sw.js` (cache `strands-v1`) caches the game for offline play.
 
+## Daily Mini Crossword (`mini/`)
+
+Daily Mini Crossword is a daily 5 by 5 crossword. Every white square crosses one Across entry and one Down entry, so there are no unchecked letters. Black blocks sit only at the four corners, which keeps the grid simple and every word 3 to 5 letters. Tap a square or a clue to select an entry: the whole entry highlights and the current square is brighter. Tap the same square again, or press the Across / Down button, to switch direction. Typing fills the square and moves on; at the end of an entry it jumps to the crossing entry through that shared square. Backspace clears the letter and steps back, and the arrow keys move around the grid and set the direction to match.
+
+Check marks wrong letters in red. Reveal can fill one square, the current entry, or the whole grid. A puzzle solved after using Check or Reveal counts as solved with help, not as a clean solve: it counts as played and won, but the streak (consecutive clean solves) and the best time only move on clean solves. The timer starts on the first typed letter and stops on the win. The win sheet shows a short celebration, the time with clean or with help, a share grid of squares with no letters, a Share button, and your stats: played, win %, current streak, max streak and best time.
+
+One puzzle is set for each local day and is the same for everyone. Puzzle #1 is 2026-01-01. The 30 puzzles take turns, so each is used once before any repeats. The game saves stats, today's grid (typed letters, wrong marks, revealed squares, selected square, direction, timer state, result) and the help flag in `localStorage` under its own key `miniSave_v1`. Refresh keeps the day's grid, timer and result. On wide screens the clues sit beside the grid; on phones they sit under it.
+
+`mini/game.js` holds the day number, puzzle pick, entry and number checks, typing, backspace, arrows, direction switch, check, reveal, timer, share text and save; `mini/game-ui.js` holds the screen. Puzzles are in `mini/puzzles.js`: 30 original puzzles, each with 5 rows of 5 letters (or `#` for a corner block) and 5 Across plus 5 Down clues. `game.js` checks every puzzle on load: 5 Across and 5 Down entries of 3 to 5 letters, 10 different answers, blocks only at the corners, every white cell in one Across and one Down entry, and a clue for each entry. To test another day, run `MiniCore.setTestDate("2027-01-01")` then `MiniUI.checkDay()`; `MiniCore.setTestDate(null)` goes back. Styles are in `mini/styles.css`; `mini/sw.js` (cache `mini-v1`) caches the game for offline play.
+
 ## Home screen icons and offline workers
 
-Each page can be added to a phone home screen as its own icon. The menu, Lake Country, Loop Master, Merge Inn, Swarm Battle, Block Puzzle, Daily Wordle, Daily Connections and Daily Strands each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
+Each page can be added to a phone home screen as its own icon. The menu, Lake Country, Loop Master, Merge Inn, Swarm Battle, Block Puzzle, Daily Wordle, Daily Connections, Daily Strands and Daily Mini Crossword each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
 
 ### Files for the menu (site root)
 
@@ -242,6 +260,13 @@ Each page can be added to a phone home screen as its own icon. The menu, Lake Co
 - `strands/manifest.webmanifest`
 - `strands/icon-192.png`, `strands/icon-512.png`, `strands/icon-maskable-512.png`, `strands/apple-touch-icon.png` (180×180)
 - `strands/sw.js` (cache name `strands-v1`)
+
+### Files for Daily Mini Crossword (`mini/`)
+
+- `mini/index.html`, `mini/styles.css`, `mini/puzzles.js`, `mini/game.js`, `mini/game-ui.js`, `mini/favicon.svg`
+- `mini/manifest.webmanifest`
+- `mini/icon-192.png`, `mini/icon-512.png`, `mini/icon-maskable-512.png`, `mini/apple-touch-icon.png` (180×180)
+- `mini/sw.js` (cache name `mini-v1`)
 
 ### Give a new game its own icon and offline worker
 
