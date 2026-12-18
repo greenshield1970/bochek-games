@@ -7,6 +7,8 @@ const GAME_FILES = [
   "./index.html",
   "./styles.css",
   "./game.js",
+  "./game-draw.js",
+  "./game-ui.js",
   "./favicon.svg",
   "./manifest.webmanifest",
   "./icon-192.png",
