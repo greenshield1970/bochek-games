@@ -12,6 +12,7 @@ The games menu for [games.bochek.com](https://games.bochek.com). It is plain HTM
 - `sw.js` — the menu service worker. It caches the menu files so the menu opens offline, and it stays out of game folders.
 - `town/` — Lake Country, the idle town builder. It has its own `index.html`, `styles.css`, `game.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `loop-master/` — Loop Master, the conveyor box sort puzzle. It has its own `index.html`, `styles.css`, `game.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
+- `merge-inn/` — Merge Inn, the cozy merge puzzle. It has its own `index.html`, `styles.css`, `items.js`, `game.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `README.md` — this guide.
 
 ## Add a new game
@@ -45,6 +46,13 @@ const games = [
     badge: "New"
   },
   {
+    name: "Merge Inn",
+    description: "A cozy merge puzzle. Drag matching items together, fill guest orders, earn coins and repair the inn.",
+    url: "merge-inn/",
+    icon: "merge",
+    genres: ["puzzle", "idle", "building"]
+  },
+  {
     name: "Your New Game",
     description: "One short line about the game.",
     url: "https://yourgame.bochek.com/",
@@ -57,7 +65,7 @@ const games = [
 - `name` becomes the card title and the "Play ..." button text.
 - `description` is the one short line under the title. Keep it to one sentence.
 - `url` is a full `https://` link for another site, or a relative path like `"town/"` for a game in a folder on this site.
-- `icon` is optional. Use `"crown"`, `"lake"`, `"loop"` or `"spark"`. If you leave it out, the card uses `"spark"`.
+- `icon` is optional. Use `"crown"`, `"lake"`, `"loop"`, `"merge"` or `"spark"`. If you leave it out, the card uses `"spark"`.
 - `badge` is optional. It replaces the small "Ready to play" line on the card, for example `badge: "New"`.
 - `genres` is a list of one or more genre ids from the genre list below. A game shows under every genre in its list. If you leave `genres` out, the game only shows under "All".
 
@@ -69,11 +77,11 @@ The genre list lives in `index.html`, in the `const genres = [` block just below
 
 | Chip | id | Planned games |
 | --- | --- | --- |
-| Idle | `idle` | Lake Country |
-| Building | `building` | Lake Country |
+| Idle | `idle` | Lake Country, Merge Inn |
+| Building | `building` | Lake Country, Merge Inn |
 | Strategy | `strategy` | ChessStrategia, Tower Battle swarm |
 | Word | `word` | Wordle, Connections, Strands, Spelling Bee |
-| Puzzle | `puzzle` | Loop Master, Block puzzle, 2048, Sudoku, Minesweeper, Nonogram, Mahjong, Match three |
+| Puzzle | `puzzle` | Loop Master, Merge Inn, Block puzzle, 2048, Sudoku, Minesweeper, Nonogram, Mahjong, Match three |
 | Cards | `cards` | Klondike |
 | Board | `board` | ChessStrategia |
 
@@ -93,9 +101,13 @@ Lake Country is a small idle town builder. It saves in the browser with `localSt
 
 Loop Master is a conveyor box sort puzzle. Boxes loop along the belt to a gate and you tap the matching stack. The game saves its best scores, stars and unlocked levels in the browser with `localStorage`, under its own key `loopMasterSave_v1`, so other games' saves are not touched. To tune the game, open `loop-master/game.js` and edit the `LEVELS` and `ENDLESS` lists near the top. Colors live in `COLORS`, and the belt loop shape lives in the SVG inside `loop-master/index.html` plus the matching `loopPoint` helper in `game.js`. The page, styles and script are cached by `loop-master/sw.js` (cache name `loop-master-v1`) so the game opens offline.
 
+## Merge Inn (`merge-inn/`)
+
+Merge Inn is a cozy merge puzzle. Drag two matching items together to make the next item in the chain, tap generators to place new items, fill guest orders for coins and experience, and spend coins on generators, closed tiles and inn rooms. It saves in the browser with `localStorage` under its own key `mergeInnSave_v1`, so other games' saves are not touched. To tune the game, open `merge-inn/items.js` and edit the `CHAINS`, `ROOMS` and `LEVEL_VALUE` lists. Item names and original SVG art live in the same file. The board layout, orders, generator timers and offline gift live in `merge-inn/game.js`. The inn scene is the SVG inside `merge-inn/index.html`; each room is a group marked with `data-room`. The page, styles and scripts are cached by `merge-inn/sw.js` (cache name `merge-inn-v1`) so the game opens offline.
+
 ## Home screen icons and offline workers
 
-Each page can be added to a phone home screen as its own icon. The menu, Lake Country and Loop Master each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
+Each page can be added to a phone home screen as its own icon. The menu, Lake Country, Loop Master and Merge Inn each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
 
 ### Files for the menu (site root)
 
@@ -114,6 +126,12 @@ Each page can be added to a phone home screen as its own icon. The menu, Lake Co
 - `loop-master/manifest.webmanifest`
 - `loop-master/icon-192.png`, `loop-master/icon-512.png`, `loop-master/icon-maskable-512.png`, `loop-master/apple-touch-icon.png` (180×180)
 - `loop-master/sw.js` (cache name `loop-master-v1`)
+
+### Files for Merge Inn (`merge-inn/`)
+
+- `merge-inn/manifest.webmanifest`
+- `merge-inn/icon-192.png`, `merge-inn/icon-512.png`, `merge-inn/icon-maskable-512.png`, `merge-inn/apple-touch-icon.png` (180×180)
+- `merge-inn/sw.js` (cache name `merge-inn-v1`)
 
 ### Give a new game its own icon and offline worker
 
