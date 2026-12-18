@@ -5,7 +5,7 @@ The games menu for [games.bochek.com](https://games.bochek.com). It is plain HTM
 ## Files
 
 - `index.html` — the page, the game list at the top of the `<script>`, and the card code.
-- `menu-art.js`, `menu-art-2.js` — the original SVG icons and card artwork. `index.html` loads them before the menu script.
+- `menu-art.js`, `menu-art-2.js`, `menu-art-wordle.js` — the original SVG icons and card artwork. `index.html` loads them before the menu script. `menu-art-wordle.js` adds the Daily Wordle card symbol to the sprite.
 - `styles.css` — colors, type, card layout, and phone rules.
 - `favicon.svg` — the small crown icon in the browser tab.
 - `manifest.webmanifest` — the home screen app info for the menu (name, start page, colors, icons).
@@ -16,6 +16,7 @@ The games menu for [games.bochek.com](https://games.bochek.com). It is plain HTM
 - `merge-inn/` — Merge Inn, the cozy merge puzzle. It has its own `index.html`, `styles.css`, `items.js`, `game.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `swarm-battle/` — Swarm Battle, the quick tower rush game. It has its own `index.html`, `styles.css`, `game.js`, `game-draw.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `block-puzzle/` — Block Puzzle, the tile clear puzzle. It has its own `index.html`, `styles.css`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
+- `wordle/` — Daily Wordle, the daily 5-letter word puzzle. It has its own `index.html`, `styles.css`, `words-answers.js`, `words-guesses-a.js`, `words-guesses-b.js`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `README.md` — this guide.
 
 ## Add a new game
@@ -70,6 +71,13 @@ const games = [
     genres: ["puzzle"]
   },
   {
+    name: "Daily Wordle",
+    description: "A free daily word puzzle. Guess the 5-letter word in 6 tries and share your squares.",
+    url: "wordle/",
+    icon: "wordle",
+    genres: ["word"]
+  },
+  {
     name: "Your New Game",
     description: "One short line about the game.",
     url: "https://yourgame.bochek.com/",
@@ -82,7 +90,7 @@ const games = [
 - `name` becomes the card title and the "Play ..." button text.
 - `description` is the one short line under the title. Keep it to one sentence.
 - `url` is a full `https://` link for another site, or a relative path like `"town/"` for a game in a folder on this site.
-- `icon` is optional. Use `"crown"`, `"lake"`, `"loop"`, `"merge"`, `"swarm"`, `"block"` or `"spark"`. If you leave it out, the card uses `"spark"`.
+- `icon` is optional. Use `"crown"`, `"lake"`, `"loop"`, `"merge"`, `"swarm"`, `"block"`, `"wordle"` or `"spark"`. If you leave it out, the card uses `"spark"`.
 - `badge` is optional. It replaces the small "Ready to play" line on the card, for example `badge: "New"`.
 - `genres` is a list of one or more genre ids from the genre list below. A game shows under every genre in its list. If you leave `genres` out, the game only shows under "All".
 
@@ -97,7 +105,7 @@ The genre list lives in `index.html`, in the `const genres = [` block just below
 | Idle | `idle` | Lake Country, Merge Inn |
 | Building | `building` | Lake Country, Merge Inn |
 | Strategy | `strategy` | ChessStrategia, Swarm Battle |
-| Word | `word` | Wordle, Connections, Strands, Spelling Bee |
+| Word | `word` | Daily Wordle, Connections, Strands, Spelling Bee |
 | Puzzle | `puzzle` | Loop Master, Merge Inn, Block Puzzle, 2048, Sudoku, Minesweeper, Nonogram, Mahjong, Match three |
 | Cards | `cards` | Klondike |
 | Board | `board` | ChessStrategia |
@@ -130,9 +138,17 @@ Swarm Battle is a quick tower rush game. Your orange home tower sits on the left
 
 Block Puzzle is a quick tile clear puzzle. Drag shaped blocks from the tray onto the 8 by 8 grid (or tap a block, then tap a cell), fill a whole row or column and it flashes and clears for points. Clear several lines at once or on two placements in a row for bonus points. Three new blocks come when the tray is empty. If none of the blocks fit, the tray reshuffles once; when no block fits and the reshuffle is used, the game ends. Undo takes back the last block and gains a charge each time lines clear, up to 3. The game saves its best score and first-run help flag in the browser with `localStorage`, under its own key `blockPuzzleSave_v1`, so other games' saves are not touched. To tune the game, open `block-puzzle/game.js` and edit the `SHAPES` list (shape rows, colors and families) and `scoreFor` (points and combo bonus). That file holds the board, placing, line clears, the fair tray and the save. Drag, tap, board and tray drawing, HUD and dialogs live in `block-puzzle/game-ui.js`. Colors and layout live in `block-puzzle/styles.css`. The page, styles and scripts are cached by `block-puzzle/sw.js` (cache name `block-puzzle-v1`) so the game opens offline.
 
+## Daily Wordle (`wordle/`)
+
+Daily Wordle is a daily 5-letter word puzzle. Guess the word in 6 tries. After each guess the tiles flip: green means the letter is in the word in the right place, gold means the letter is in the word in another place, and grey means it is not in the word. Repeated letters use the unmatched-copy rule, so a letter only turns gold when the answer has a spare copy left. Every guess must be a real word from the list; a word that is not in the list shakes the row and does not use a guess. The on-screen keys keep the best color they have shown for each letter. Hard mode (the Hard button) makes you use every revealed hint. The win or lose sheet shows the answer, your pattern as small squares, a Share button that copies the spoiler-free square grid and puzzle number, and your stats.
+
+One word is set for each local day and is the same for every player. Puzzle #1 is 2026-01-01, and the number is the count of local days since then. A new word starts at local midnight (checked every few seconds and when the page wakes up). There is no server and no login. The game saves its stats (played, win %, current streak, best streak, guess distribution), today's board, the Hard mode setting and the first-run help flag in the browser with `localStorage`, under its own key `wordleSave_v1`, so other games' saves are not touched. Refresh keeps the day's finished board.
+
+To tune the game, open `wordle/game.js`. It holds the day number, the answer pick (a small deterministic hash of the day number), the scoring, Hard mode, the share text and the save. `wordle/game-ui.js` holds the board, keyboard, animations, dialogs and clipboard. The word lists are plain arrays in `wordle/words-answers.js` (answers, 1,039 words) and `wordle/words-guesses-a.js` plus `wordle/words-guesses-b.js` (valid guesses, 3,462 words including every answer). Every word is 5 letters, a-z only, with no duplicates. To test another day in the console, run `WordleCore.setTestDate("2027-01-01")` then `WordleUI.checkDay()`; run `WordleCore.setTestDate(null)` to go back to the real date. Colors and layout live in `wordle/styles.css`. The page, styles, word lists and scripts are cached by `wordle/sw.js` (cache name `wordle-v1`) so the game opens offline.
+
 ## Home screen icons and offline workers
 
-Each page can be added to a phone home screen as its own icon. The menu, Lake Country, Loop Master, Merge Inn, Swarm Battle and Block Puzzle each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
+Each page can be added to a phone home screen as its own icon. The menu, Lake Country, Loop Master, Merge Inn, Swarm Battle, Block Puzzle and Daily Wordle each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
 
 ### Files for the menu (site root)
 
@@ -171,6 +187,13 @@ Each page can be added to a phone home screen as its own icon. The menu, Lake Co
 - `block-puzzle/manifest.webmanifest`
 - `block-puzzle/icon-192.png`, `block-puzzle/icon-512.png`, `block-puzzle/icon-maskable-512.png`, `block-puzzle/apple-touch-icon.png` (180×180)
 - `block-puzzle/sw.js` (cache name `block-puzzle-v1`)
+
+### Files for Daily Wordle (`wordle/`)
+
+- `wordle/index.html`, `wordle/styles.css`, `wordle/words-answers.js`, `wordle/words-guesses-a.js`, `wordle/words-guesses-b.js`, `wordle/game.js`, `wordle/game-ui.js`, `wordle/favicon.svg`
+- `wordle/manifest.webmanifest`
+- `wordle/icon-192.png`, `wordle/icon-512.png`, `wordle/icon-maskable-512.png`, `wordle/apple-touch-icon.png` (180×180)
+- `wordle/sw.js` (cache name `wordle-v1`)
 
 ### Give a new game its own icon and offline worker
 
