@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>2048 — Free Number Slide and Merge Puzzle</title>
+  <meta name="description" content="2048 is a free number slide and merge puzzle. Swipe or use the arrow keys to slide the tiles, join two equal tiles into one, and chase a higher score after the 2048 tile appears. No ads, no sign-up, plays offline.">
+  <meta name="theme-color" content="#f6ecd8">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="2048">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="ic-back" viewBox="0 0 24 24">
+      <path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-tiles" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="8" height="8" rx="2.2" fill="#fffaf0"/>
+      <rect x="13" y="3" width="8" height="8" rx="2.2" fill="#f8d27a"/>
+      <rect x="3" y="13" width="8" height="8" rx="2.2" fill="#f8d27a"/>
+      <rect x="13" y="13" width="8" height="8" rx="2.2" fill="#fffaf0"/>
+    </symbol>
+    <symbol id="ic-undo" viewBox="0 0 24 24">
+      <path d="M9 5 4 9.5 9 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M4.6 9.5h9.2a5.6 5.6 0 0 1 5.6 5.6v3.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-refresh" viewBox="0 0 24 24">
+      <path d="M19.4 12a7.4 7.4 0 1 1-2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M19.9 4.4v4.8h-4.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-sound" viewBox="0 0 24 24">
+      <path d="M3.4 9.4h3.4L11 5.6v12.8l-4.2-3.8H3.4Z" fill="currentColor"/>
+      <path d="M14.4 9.2a4 4 0 0 1 0 5.6M17.2 6.6a8 8 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-mute" viewBox="0 0 24 24">
+      <path d="M3.4 9.4h3.4L11 5.6v12.8l-4.2-3.8H3.4Z" fill="currentColor"/>
+      <path d="M15 9.4l5 5.2M20 9.4l-5 5.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-close" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
+  <div class="app">
+    <header class="topbar">
+      <a class="topbar__back" href="../" aria-label="Back to all Bochek Games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-back"></use></svg>
+        <span>Games</span>
+      </a>
+      <div class="topbar__title">
+        <span class="topbar__badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><use href="#ic-tiles"></use></svg>
+        </span>
+        <h1>2048</h1>
+      </div>
+      <div class="topbar__actions">
+        <button class="icon-btn" id="sound-btn" type="button" aria-label="Sound on or off" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-sound" id="sound-icon"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="hud">
+      <div class="score-chip" id="score-chip" aria-label="Score">
+        <span class="score-chip__label">Score</span>
+        <b id="score">0</b>
+      </div>
+      <div class="score-chip score-chip--best" id="best-chip" aria-label="Best score">
+        <span class="score-chip__label">Best</span>
+        <b id="best">0</b>
+      </div>
+    </div>
+
+    <main class="stage">
+      <div class="board" id="board" role="application" aria-label="2048 board. Swipe, or use the arrow keys or W A S D, to slide the tiles.">
+        <div class="board__cells" id="cells" aria-hidden="true"></div>
+        <div class="board__tiles" id="tiles" aria-hidden="true"></div>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn--ghost" id="undo-btn" type="button" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-undo"></use></svg>
+          <span>Undo</span>
+        </button>
+        <button class="btn btn--primary" id="new-btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-refresh"></use></svg>
+          <span>New game</span>
+        </button>
+      </div>
+
+      <p class="hint">Swipe, or use the arrow keys or W A S D. Two equal tiles join into one. The game keeps going after 2048.</p>
+    </main>
+
+    <footer class="foot">
+      <a href="../">← All Bochek Games</a>
+      <span>games.bochek.com/2048</span>
+    </footer>
+  </div>
+
+  <div class="banner" id="banner" role="status" aria-live="polite"></div>
+
+  <div class="over" id="over" hidden>
+    <div class="over__card" role="dialog" aria-modal="true" aria-labelledby="over-title">
+      <button class="over__close" id="over-close" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-close"></use></svg>
+      </button>
+      <span class="over__kicker">No moves left</span>
+      <h2 id="over-title">Game over</h2>
+      <div class="over__stats">
+        <div class="over__stat"><span>Score</span><b id="over-score">0</b></div>
+        <div class="over__stat"><span>Best</span><b id="over-best">0</b></div>
+      </div>
+      <p class="over__note" id="over-note" hidden>New best score!</p>
+      <button class="btn btn--primary over__try" id="over-try" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-refresh"></use></svg>
+        <span>Try again</span>
+      </button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+  <script src="game-ui.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
