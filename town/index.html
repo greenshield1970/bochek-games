@@ -6,7 +6,13 @@
   <title>Lake Country — Idle Town Builder</title>
   <meta name="description" content="Lake Country is a cozy idle town builder. Tap for coins, grow a chain of lakeside shops, hire managers, and collect coins while you are away with no limit.">
   <meta name="theme-color" content="#f6ecd8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Lake Country">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -543,5 +549,14 @@
   <div class="toasts" id="toasts" aria-live="polite"></div>
 
   <script src="game.js"></script>
+
+  <script>
+    // This worker caches only the Lake Country files under /town/.
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>
