@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lake Country — Idle Town Builder</title>
+  <meta name="description" content="Lake Country is a cozy idle town builder. Tap for coins, grow a chain of lakeside shops, hire managers, and collect coins while you are away with no limit.">
+  <meta name="theme-color" content="#f6ecd8">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="backlink" href="../">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ic-back"></use></svg>
+        Games
+      </a>
+      <p class="brandline">
+        <span class="brandmark" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="#ic-resort"></use></svg></span>
+        Lake Country
+      </p>
+      <button class="gear" id="settings-btn" type="button" aria-label="Settings and reset">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ic-gear"></use></svg>
+      </button>
+    </header>
+
+    <main>
+      <section class="hud" aria-label="Your town">
+        <div class="coin-card">
+          <span class="coin-badge" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="#ic-coin"></use></svg></span>
+          <div class="coin-text">
+            <p class="coin-total" id="coin-total">0</p>
+            <p class="coin-sub"><span id="rate-total">+0 /sec</span><span class="dot">·</span>Tap +<span id="tap-total">1</span></p>
+          </div>
+          <div class="hud-pills">
+            <span class="pill" id="season-pill">Season 1</span>
+            <span class="pill pill--accent" id="mult-pill">×1.00</span>
+          </div>
+        </div>
+      </section>
+
+      <p class="hint" id="hint" hidden>
+        <span class="hint__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ic-tap"></use></svg></span>
+        <span>Tap the town to earn coins. Build the Farm Stand, then upgrade it to open the next shop.</span>
+        <button class="hint__close" id="hint-close" type="button" aria-label="Dismiss hint">×</button>
+      </p>
+
+      <section class="scene-wrap" id="scene-wrap" role="button" tabindex="0" aria-label="Tap the town to earn coins">
+        <svg class="scene" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f9e0b6"/>
+              <stop offset="1" stop-color="#f8eed9"/>
+            </linearGradient>
+            <linearGradient id="lakeGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3f7f96"/>
+              <stop offset="1" stop-color="#5a9aad"/>
+            </linearGradient>
+            <linearGradient id="grassGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#a9bf82"/>
+              <stop offset="1" stop-color="#90a869"/>
+            </linearGradient>
+            <g id="cloudShape">
+              <circle cx="24" cy="18" r="16"/>
+              <circle cx="48" cy="10" r="20"/>
+              <circle cx="74" cy="18" r="14"/>
+              <rect x="10" y="16" width="78" height="18" rx="9"/>
+            </g>
+            <g id="pine">
+              <rect x="-5" y="58" width="10" height="24" rx="2" fill="#172b45"/>
+              <path d="M0 -8 L24 34 H-24 Z" fill="#35655c" stroke="#172b45" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M0 18 L30 66 H-30 Z" fill="#35655c" stroke="#172b45" stroke-width="4" stroke-linejoin="round"/>
+            </g>
+          </defs>
+
+          <!-- Sky, sun, clouds -->
+          <rect width="1000" height="560" fill="url(#skyGrad)"/>
+          <circle cx="852" cy="84" r="66" fill="#f3c377" opacity=".45"/>
+          <circle cx="852" cy="84" r="46" fill="#e9993f"/>
+          <g fill="#fffaf0" opacity=".92">
+            <use href="#cloudShape" transform="translate(84 62)"/>
+            <use href="#cloudShape" transform="translate(432 40) scale(.72)"/>
+            <use href="#cloudShape" transform="translate(628 100) scale(.55)"/>
+          </g>
+
+          <!-- Far tree line -->
+          <path d="M0 196 C 60 170 120 172 180 184 C 240 160 300 164 360 180 C 420 162 480 166 540 182 C 600 164 660 166 720 180 C 780 162 850 164 910 178 C 950 168 980 170 1000 176 L1000 224 L0 224 Z" fill="#3d6d61"/>
+
+          <!-- Lake -->
+          <rect x="0" y="196" width="1000" height="214" fill="url(#lakeGrad)"/>
+          <g fill="#f0b56a" opacity=".8">
+            <rect x="832" y="214" width="40" height="7" rx="3.5"/>
+            <rect x="840" y="232" width="24" height="6" rx="3"/>
+            <rect x="846" y="247" width="12" height="5" rx="2.5"/>
+          </g>
+          <g fill="none" stroke="#f6ecd8" stroke-opacity=".5" stroke-width="4" stroke-linecap="round">
+            <path d="M110 238 q12 -9 24 0 q12 9 24 0"/>
+            <path d="M196 268 q10 -8 20 0 q10 8 20 0"/>
+            <path d="M320 228 q11 -8 22 0 q11 8 22 0"/>
+            <path d="M430 292 q10 -8 20 0 q10 8 20 0"/>
+            <path d="M520 244 q12 -9 24 0 q12 9 24 0"/>
+            <path d="M720 232 q10 -8 20 0 q10 8 20 0"/>
+            <path d="M760 300 q12 -9 24 0 q12 9 24 0"/>
+            <path d="M60 286 q10 -8 20 0 q10 8 20 0"/>
+            <path d="M300 320 q10 -8 20 0 q10 8 20 0"/>
+          </g>
+          <!-- Little island on the lake -->
+          <g>
+            <path d="M212 352 C 232 326 330 324 356 350 Z" fill="#4d7a5f"/>
+            <use href="#pine" transform="translate(264 286) scale(.44)"/>
+            <use href="#pine" transform="translate(300 294) scale(.34)"/>
+            <rect x="318" y="318" width="20" height="16" rx="2" fill="#fff4de" stroke="#172b45" stroke-width="3"/>
+            <path d="M315 319 L328 308 L341 319 Z" fill="#c9562a" stroke="#172b45" stroke-width="3" stroke-linejoin="round"/>
+          </g>
+          <!-- Little sailboat on the lake -->
+          <g>
+            <path d="M96 322 q24 16 48 0 l-5 9 q-19 7 -38 0 Z" fill="#c9562a" stroke="#172b45" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M120 316 V282" stroke="#172b45" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M122 284 L144 314 H122 Z" fill="#fffaf0" stroke="#172b45" stroke-width="3.5" stroke-linejoin="round"/>
+          </g>
+
+          <!-- Shore and grass -->
+          <path d="M0 398 C 120 382 240 404 380 396 C 520 388 640 376 760 390 C 860 400 940 392 1000 386 L1000 560 L0 560 Z" fill="#ecd9ae"/>
+          <path d="M0 412 C 120 396 240 418 380 410 C 520 402 640 390 760 404 C 860 414 940 406 1000 400 L1000 560 L0 560 Z" fill="url(#grassGrad)"/>
+
+          <!-- Pines behind the town -->
+          <use href="#pine" transform="translate(166 416) scale(.84)"/>
+          <use href="#pine" transform="translate(332 414) scale(.7)"/>
+          <use href="#pine" transform="translate(510 412) scale(.62)"/>
+          <use href="#pine" transform="translate(686 414) scale(.72)"/>
+          <use href="#pine" transform="translate(912 416) scale(.9)"/>
+
+          <!-- Road -->
+          <path d="M0 528 H1000" stroke="#cbb387" stroke-width="3"/>
+          <rect x="0" y="528" width="1000" height="32" fill="#f3e2c2"/>
+          <path d="M0 546 H1000" stroke="#172b45" stroke-opacity=".18" stroke-width="3" stroke-dasharray="18 22"/>
+
+          <!-- Wildflowers along the front -->
+          <g>
+            <circle cx="150" cy="514" r="4" fill="#f0b54a"/><circle cx="150" cy="514" r="1.6" fill="#fffaf0"/>
+            <circle cx="330" cy="519" r="4" fill="#fffaf0"/><circle cx="330" cy="519" r="1.6" fill="#f0b54a"/>
+            <circle cx="498" cy="512" r="4" fill="#f0b54a"/><circle cx="498" cy="512" r="1.6" fill="#fffaf0"/>
+            <circle cx="672" cy="516" r="4" fill="#fffaf0"/><circle cx="672" cy="516" r="1.6" fill="#c9562a"/>
+            <circle cx="884" cy="514" r="4" fill="#f0b54a"/><circle cx="884" cy="514" r="1.6" fill="#fffaf0"/>
+          </g>
+
+          <!-- 1. Farm Stand -->
+          <g class="bldg" data-id="farm" data-tier="0" transform="translate(218 498)">
+            <g class="bldg__inner">
+              <ellipse cx="0" cy="3" rx="44" ry="7" fill="#172b45" opacity=".16"/>
+              <rect x="-37" y="-64" width="5" height="64" rx="2" fill="#172b45"/>
+              <rect x="32" y="-64" width="5" height="64" rx="2" fill="#172b45"/>
+              <path d="M-42 -60 L-31 -94 L31 -94 L42 -60 Z" fill="#fff6e4"/>
+              <path d="M-34 -60 L-25 -94 L-12 -94 L-18 -60 Z" fill="#c9562a"/>
+              <path d="M-7 -60 L-3 -94 L3 -94 L7 -60 Z" fill="#c9562a"/>
+              <path d="M18 -60 L12 -94 L25 -94 L34 -60 Z" fill="#c9562a"/>
+              <path d="M-42 -60 L-31 -94 L31 -94 L42 -60 Z" fill="none" stroke="#172b45" stroke-width="4" stroke-linejoin="round"/>
+              <rect x="-37" y="-36" width="74" height="36" rx="4" fill="#f6ecd8" stroke="#172b45" stroke-width="4"/>
+              <path d="M-35 -25 H35" stroke="#c9562a" stroke-width="6"/>
+              <g transform="rotate(-18 -23 -46)"><ellipse cx="-23" cy="-47" rx="6" ry="11" fill="#f2c14e" stroke="#172b45" stroke-width="3"/></g>
+              <path d="M-31 -40 q6 4 10 0" stroke="#7fa45c" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <circle cx="-6" cy="-43" r="6" fill="#d54a2c" stroke="#172b45" stroke-width="3"/>
+              <circle cx="7" cy="-44" r="6" fill="#8fb069" stroke="#172b45" stroke-width="3"/>
+              <circle cx="22" cy="-45" r="8.5" fill="#e07a2f" stroke="#172b45" stroke-width="3"/>
+              <path d="M22 -54 v-4" stroke="#172b45" stroke-width="3.5" stroke-linecap="round"/>
+              <rect x="-14" y="-118" width="28" height="22" rx="5" fill="#fffaf0" stroke="#172b45" stroke-width="4"/>
+              <path d="M0 -113 c4 3 5 9 0 13 c-5 -4 -4 -10 0 -13Z" fill="#f2c14e" stroke="#172b45" stroke-width="2.5"/>
+              <g class="tier tier-2">
+                <rect x="-44" y="-18" width="16" height="18" rx="3" fill="#e3c188" stroke="#172b45" stroke-width="3.5"/>
+                <path d="M-44 -10 H-28" stroke="#172b45" stroke-width="3"/>
+              </g>
+              <g class="tier tier-3">
+                <path d="M35 -92 V-128" stroke="#172b45" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M35 -128 L56 -120 L35 -112 Z" fill="#c9562a" stroke="#172b45" stroke-width="3" stroke-linejoin="round"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- 2. Corn Crib Bakery -->
+          <g class="bldg" data-id="bakery" data-tier="0" transform="translate(302 498)">
+            <g class="bldg__inner">
+              <ellipse cx="0" cy="3" rx="40" ry="6.5" fill="#172b45" opacity=".16"/>
+              <rect x="14" y="-108" width="13" height="30" rx="2" fill="#c9562a" stroke="#172b45" stroke-width="3.5"/>
+              <g fill="#fffaf0" opacity=".9">
+                <circle cx="22" cy="-120" r="6"/><circle cx="30" cy="-134" r="8"/><circle cx="20" cy="-148" r="5"/>
+              </g>
+              <rect x="-34" y="-58" width="68" height="58" rx="5" fill="#fff4de" stroke="#172b45" stroke-width="4"/>
+              <path d="M-43 -56 L0 -98 L43 -56 Z" fill="#172b45" stroke="#172b45" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M-25 -64 L0 -88 L25 -64" fill="none" stroke="#4d6a8a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <g transform="rotate(-28 -15 -74)">
+                <ellipse cx="-15" cy="-74" rx="12" ry="7" fill="#e9a852" stroke="#172b45" stroke-width="3.5"/>
+                <path d="M-21 -76 l3 -3 M-15 -78 l3 -3 M-9 -77 l3 -3" stroke="#fff4de" stroke-width="2.5" stroke-linecap="round"/>
+              </g>
+              <path d="M-9 0 V-18 a9 9 0 0 1 18 0 V0 Z" fill="#c9562a" stroke="#172b45" stroke-width="3.5" stroke-linejoin="round"/>
+              <circle cx="5" cy="-9" r="2" fill="#fff4de"/>
+              <circle cx="-22" cy="-34" r="7.5" fill="#f6c768" stroke="#172b45" stroke-width="3.5"/>
+              <path d="M-22 -41.5 v15 M-29.5 -34 h15" stroke="#172b45" stroke-width="2.5"/>
+              <g class="tier tier-2">
+                <rect x="12" y="-42" width="17" height="19" rx="4" fill="#f6c768" stroke="#172b45" stroke-width="3.5"/>
+                <path d="M12 -30 h17" stroke="#172b45" stroke-width="2.5"/>
+                <rect x="10" y="-23" width="21" height="6" rx="3" fill="#c9562a" stroke="#172b45" stroke-width="3"/>
+              </g>
+              <g class="tier tier-3">
+                <path d="M0 -100 V-128" stroke="#172b45" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M0 -128 L20 -120 L0 -112 Z" fill="#f2c14e" stroke="#172b45" stroke-width="3" stroke-linejoin="round"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- 3. Lake Creamery -->
+          <g class="bldg" data-id="creamery" data-tier="0" transform="translate(386 498)">
+            <g class="bldg__inner">
+              <ellipse cx="0" cy="3" rx="40" ry="6.5" fill="#172b45" opacity=".16"/>
+              <path d="M-11 -66 L0 -96 L11 -66 Z" fill="#e2a253" stroke="#172b45" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M-6 -78 l12 6 M-3 -87 l11 6" stroke="#172b45" stroke-width="2" opacity=".5"/>
+              <circle cx="0" cy="-103" r="11" fill="#f6c9a8" stroke="#172b45" stroke-width="3.5"/>
+              <circle cx="4" cy="-114" r="4.5" fill="#c9562a" stroke="#172b45" stroke-width="3"/>
+              <g class="tier tier-2">
+                <path d="M16 -66 L22 -84 L28 -66 Z" fill="#e2a253" stroke="#172b45" stroke-width="3" stroke-linejoin="round"/>
+                <circle cx="22" cy="-88" r="6" fill="#fff4de" stroke="#172b45" stroke-width="3"/>
+              </g>
+              <rect x="-34" y="-52" width="68" height="52" rx="5" fill="#fbe8cf" stroke="#172b45" stroke-width="4"/>
+              <rect x="-40" y="-66" width="80" height="16" rx="8" fill="#2f6f7e" stroke="#172b45" stroke-width="4"/>
+              <path d="M-10 0 V-18 a10 10 0 0 1 20 0 V0 Z" fill="#2f6f7e" stroke="#172b45" stroke-width="3.5" stroke-linejoin="round"/>
+              <circle cx="5" cy="-9" r="2" fill="#fff4de"/>
+              <circle cx="-23" cy="-30" r="7.5" fill="#f6c768" stroke="#172b45" stroke-width="3.5"/>
+              <path d="M-23 -37.5 v15 M-30.5 -30 h15" stroke="#172b45" stroke-width="2.5"/>
+              <rect x="14" y="-28" width="14" height="28" rx="4" fill="#c8d8de" stroke="#172b45" stroke-width="3.5"/>
+              <path d="M14 -20 h14" stroke="#172b45" stroke-width="2.5"/>
+              <g class="tier tier-3">
+                <path d="M34 -64 V-110" stroke="#172b45" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M34 -110 L55 -102 L34 -94 Z" fill="#c9562a" stroke="#172b45" stroke-width="3" stroke-linejoin="round"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- 4. Main Street Market -->
+          <g class="bldg" data-id="market" data-tier="0" transform="translate(470 498)">
+            <g class="bldg__inner">
+              <ellipse cx="0" cy="3" rx="43" ry="7" fill="#172b45" opacity=".16"/>
+              <rect x="-32" y="-102" width="64" height="24" rx="6" fill="#c9562a" stroke="#172b45" stroke-width="4"/>
+              <rect x="-22" y="-94" width="14" height="8" rx="3" fill="#fff4de"/>
+              <rect x="-4" y="-94" width="10" height="8" rx="3" fill="#fff4de"/>
+              <rect x="10" y="-94" width="12" height="8" rx="3" fill="#fff4de"/>
+              <rect x="-38" y="-70" width="76" height="70" rx="5" fill="#f6ecd8" stroke="#172b45" stroke-width="4"/>
+              <rect x="-41" y="-76" width="82" height="16" rx="5" fill="#fff6e4" stroke="#172b45" stroke-width="4"/>
+              <path d="M-30 -76 v16 M-18 -76 v16 M18 -76 v16 M30 -76 v16" stroke="#c9562a" stroke-width="7"/>
+              <rect x="-32" y="-50" width="23" height="26" rx="3" fill="#f6c768" stroke="#172b45" stroke-width="3.5"/>
+              <rect x="9" y="-50" width="23" height="26" rx="3" fill="#f6c768" stroke="#172b45" stroke-width="3.5"/>
+              <circle cx="-26" cy="-24" r="4.5" fill="#d54a2c" stroke="#172b45" stroke-width="2.5"/>
+              <circle cx="-15" cy="-24" r="4.5" fill="#8fb069" stroke="#172b45" stroke-width="2.5"/>
+              <circle cx="15" cy="-24" r="4.5" fill="#e07a2f" stroke="#172b45" stroke-width="2.5"/>
+              <circle cx="26" cy="-24" r="4.5" fill="#f2c14e" stroke="#172b45" stroke-width="2.5"/>
+              <rect x="-6" y="-30" width="12" height="30" rx="3" fill="#2f6f7e" stroke="#172b45" stroke-width="3.5"/>
+              <g class="tier tier-2">
+                <rect x="-46" y="-16" width="16" height="16" rx="3" fill="#e3c188" stroke="#172b45" stroke-width="3.5"/>
+                <rect x="30" y="-14" width="12" height="14" rx="3" fill="#e3c188" stroke="#172b45" stroke-width="3.5"/>
+              </g>
+              <g class="tier tier-3">
+                <path d="M0 -102 V-132" stroke="#172b45" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M-40 -110 L40 -118" stroke="#172b45" stroke-width="3"/>
+                <path d="M-36 -110 l6 8 l6 -8 M-18 -112 l6 8 l6 -8 M0 -114 l6 8 l6 -8 M18 -115 l6 8 l6 -8 M34 -117 l5 7 l5 -7" fill="#f2c14e" stroke="#172b45" stroke-width="2.5" stroke-linejoin="round"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- 5. Shoreline Supper Club -->
+          <g class="bldg" data-id="supper" data-tier="0" transform="translate(554 498)">
+            <g class="bldg__inner">
+              <ellipse cx="0" cy="3" rx="44" ry="7" fill="#172b45" opacity=".16"/>
+              <rect x="-36" y="-54" width="72" height="54" rx="5" fill="#f6ecd8" stroke="#172b45" stroke-width="4"/>
+              <path d="M-45 -52 L-20 -88 L20 -88 L45 -52 Z" fill="#172b45" stroke="#172b45" stroke-width="4" stroke-linejoin="round"/>
+              <rect x="-21" y="-98" width="42" height="20" rx="6" fill="#fff4de" stroke="#172b45" stroke-width="4"/>
+              <path d="M0 -93 l3 5 6 1 -4.5 4 1 6 -5.5 -3 -5.5 3 1 -6 -4.5 -4 6 -1Z" fill="#c9562a" stroke="#172b45" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M-44 -52 H44" stroke="#c9562a" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="-24" cy="-32" r="7.5" fill="#f6c768" stroke="#172b45" stroke-width="3.5"/>
+              <path d="M-24 -39.5 v15 M-31.5 -32 h15" stroke="#172b45" stroke-width="2.5"/>
+              <circle cx="24" cy="-32" r="7.5" fill="#f6c768" stroke="#172b45" stroke-width="3.5"/>
+              <path d="M24 -39.5 v15 M16.5 -32 h15" stroke="#172b45" stroke-width="2.5"/>
+              <rect x="-9" y="-32" width="18" height="32" rx="4" fill="#c9562a" stroke="#172b45" stroke-width="3.5"/>
+              <circle cx="4" cy="-15" r="2" fill="#fff4de"/>
+              <g class="tier tier-2">
+                <path d="M-30 -44 V-6" stroke="#172b45" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M-44 -44 a14 14 0 0 1 28 0 Z" fill="#c9562a" stroke="#172b45" stroke-width="3.5" stroke-linejoin="round"/>
+                <path d="M-30 -58 v14" stroke="#172b45" stroke-width="3"/>
+              </g>
+              <g class="tier tier-3">
+                <path d="M-40 -58 Q0 -42 40 -58" fill="none" stroke="#172b45" stroke-width="2.5"/>
+                <g fill="#f6c768" stroke="#172b45" stroke-width="2">
+                  <circle cx="-26" cy="-55" r="4"/><circle cx="-9" cy="-50" r="4"/><circle cx="9" cy="-50" r="4"/><circle cx="26" cy="-55" r="4"/>
+                </g>
+              </g>
+            </g>
+          </g>
+
+          <!-- 6. Bay Boat Dock -->
+          <g class="bldg" data-id="dock" data-tier="0" transform="translate(640 498)">
+            <g class="bldg__inner">
+              <ellipse cx="-8" cy="3" rx="36" ry="6.5" fill="#172b45" opacity=".16"/>
+              <rect x="-16" y="-132" width="30" height="9" rx="2" fill="#dbb680" stroke="#172b45" stroke-width="3.5"/>
+              <rect x="-12" y="-123" width="5" height="26" rx="1.5" fill="#172b45"/>
+              <rect x="6" y="-123" width="5" height="26" rx="1.5" fill="#172b45"/>
+              <g class="tier tier-2">
+                <path d="M-50 -124 q15 13 32 0 l-4 9 q-12 5 -24 0 Z" fill="#c9562a" stroke="#172b45" stroke-width="3.5" stroke-linejoin="round"/>
+                <rect x="-42" y="-135" width="18" height="5" rx="2.5" fill="#fff4de" stroke="#172b45" stroke-width="3"/>
+                <path d="M-40 -130 v6 M-26 -130 v6" stroke="#172b45" stroke-width="3"/>
+              </g>
+              <rect x="-34" y="-54" width="52" height="54" rx="4" fill="#f6ecd8" stroke="#172b45" stroke-width="4"/>
+              <path d="M-42 -52 L-8 -88 L26 -52 Z" fill="#c9562a" stroke="#172b45" stroke-width="4" stroke-linejoin="round"/>
+              <rect x="-27" y="-32" width="20" height="32" rx="3" fill="#2f6f7e" stroke="#172b45" stroke-width="3.5"/>
+              <path d="M-27 -32 L-7 0 M-7 -32 L-27 0" stroke="#fff4de" stroke-width="2.5" opacity=".8"/>
+              <circle cx="4" cy="-36" r="6.5" fill="#f6c768" stroke="#172b45" stroke-width="3.5"/>
+              <path d="M4 -42.5 v13 M-2.5 -36 h13" stroke="#172b45" stroke-width="2.5"/>
+              <circle cx="12" cy="-14" r="7" fill="#fff4de" stroke="#c9562a" stroke-width="4"/>
+              <circle cx="12" cy="-14" r="2.5" fill="#172b45"/>
+              <g class="tier tier-2">
+                <path d="M-8 -88 V-110" stroke="#172b45" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M-8 -110 L8 -104 L-8 -98 Z" fill="#f2c14e" stroke="#172b45" stroke-width="3" stroke-linejoin="round"/>
+              </g>
+              <g class="tier tier-3">
+                <path d="M18 -120 q14 12 30 0 l-4 9 q-11 4 -22 0 Z" fill="#fff4de" stroke="#172b45" stroke-width="3.5" stroke-linejoin="round"/>
+                <path d="M34 -124 V-160" stroke="#172b45" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M36 -158 L54 -128 H36 Z" fill="#f6c768" stroke="#172b45" stroke-width="3.5" stroke-linejoin="round"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- 7. Lakeside Brewery -->
+          <g class="bldg" data-id="brewery" data-tier="0" transform="translate(722 498)">
+            <g class="bldg__inner">
+              <ellipse cx="0" cy="3" rx="42" ry="7" fill="#172b45" opacity=".16"/>
+              <rect x="18" y="-104" width="13" height="26" rx="2" fill="#172b45"/>
+              <g fill="#fffaf0" opacity=".9">
+                <circle cx="26" cy="-114" r="6"/><circle cx="34" cy="-128" r="7"/>
+              </g>
+              <rect x="-34" y="-64" width="68" height="64" rx="4" fill="#b65f3a" stroke="#172b45" stroke-width="4"/>
+              <path d="M-41 -62 L-22 -84 L22 -84 L41 -62 Z" fill="#172b45" stroke="#172b45" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M-24 -48 h12 M-6 -48 h12 M12 -48 h12 M-24 -12 h12 M18 -12 h10" stroke="#8f4427" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+              <path d="M-28 -22 V-44 a7 7 0 0 1 14 0 V-22 Z" fill="#f6c768" stroke="#172b45" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M14 -22 V-44 a7 7 0 0 1 14 0 V-22 Z" fill="#f6c768" stroke="#172b45" stroke-width="3.5" stroke-linejoin="round"/>
+              <rect x="-9" y="-28" width="18" height="28" rx="4" fill="#172b45" stroke="#172b45" stroke-width="3.5"/>
+              <circle cx="3" cy="-14" r="2" fill="#f6c768"/>
+              <rect x="-12" y="-108" width="20" height="20" rx="4" fill="#f6c768" stroke="#172b45" stroke-width="3.5"/>
+              <path d="M8 -102 a6 6 0 0 1 0 10" fill="none" stroke="#172b45" stroke-width="3.5"/>
+              <path d="M-12 -106 q4 -6 7 0 q4 -6 7 0 q3 -5 6 0" fill="#fffaf0" stroke="#172b45" stroke-width="3" stroke-linejoin="round"/>
+              <rect x="-44" y="-20" width="15" height="20" rx="4" fill="#e3c188" stroke="#172b45" stroke-width="3.5"/>
+              <path d="M-44 -13 h15 M-44 -7 h15" stroke="#172b45" stroke-width="2.5"/>
+              <g class="tier tier-2">
+                <path d="M-40 -66 Q0 -54 40 -66" fill="none" stroke="#172b45" stroke-width="2.5"/>
+                <g fill="#f6c768" stroke="#172b45" stroke-width="2">
+                  <circle cx="-24" cy="-63" r="4"/><circle cx="0" cy="-59" r="4"/><circle cx="24" cy="-63" r="4"/>
+                </g>
+              </g>
+              <g class="tier tier-3">
+                <rect x="30" y="-18" width="13" height="18" rx="4" fill="#e3c188" stroke="#172b45" stroke-width="3.5"/>
+                <path d="M30 -12 h13 M30 -6 h13" stroke="#172b45" stroke-width="2.5"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- 8. Grand View Resort -->
+          <g class="bldg" data-id="resort" data-tier="0" transform="translate(808 498)">
+            <g class="bldg__inner">
+              <ellipse cx="0" cy="3" rx="44" ry="7" fill="#172b45" opacity=".16"/>
+              <path d="M0 -124 V-152" stroke="#172b45" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M0 -152 L22 -145 L0 -138 Z" fill="#f2c14e" stroke="#172b45" stroke-width="3" stroke-linejoin="round"/>
+              <rect x="-15" y="-126" width="30" height="20" rx="4" fill="#c9562a" stroke="#172b45" stroke-width="3.5"/>
+              <rect x="-7" y="-120" width="14" height="8" rx="2" fill="#f6c768" stroke="#172b45" stroke-width="2.5"/>
+              <rect x="-37" y="-72" width="74" height="72" rx="5" fill="#f6ecd8" stroke="#172b45" stroke-width="4"/>
+              <path d="M-45 -70 L-19 -106 L19 -106 L45 -70 Z" fill="#172b45" stroke="#172b45" stroke-width="4" stroke-linejoin="round"/>
+              <g fill="#f6c768" stroke="#172b45" stroke-width="3">
+                <rect x="-28" y="-62" width="13" height="14" rx="3"/>
+                <rect x="-6.5" y="-62" width="13" height="14" rx="3"/>
+                <rect x="15" y="-62" width="13" height="14" rx="3"/>
+              </g>
+              <path d="M-39 -42 H39" stroke="#c9562a" stroke-width="6" stroke-linecap="round"/>
+              <path d="M-39 -42 V-32 M-27 -42 V-32 M-15 -42 V-32 M-3 -42 V-32 M9 -42 V-32 M21 -42 V-32 M33 -42 V-32" stroke="#c9562a" stroke-width="3"/>
+              <rect x="-27" y="-24" width="14" height="16" rx="3" fill="#f6c768" stroke="#172b45" stroke-width="3"/>
+              <rect x="13" y="-24" width="14" height="16" rx="3" fill="#f6c768" stroke="#172b45" stroke-width="3"/>
+              <rect x="-8" y="-30" width="16" height="30" rx="4" fill="#2f6f7e" stroke="#172b45" stroke-width="3.5"/>
+              <circle cx="4" cy="-14" r="2" fill="#fff4de"/>
+              <g class="tier tier-2">
+                <rect x="27" y="-30" width="17" height="30" rx="3" fill="#fff4de" stroke="#172b45" stroke-width="3.5"/>
+                <path d="M23 -30 L35.5 -44 L48 -30 Z" fill="#c9562a" stroke="#172b45" stroke-width="3.5" stroke-linejoin="round"/>
+                <rect x="33" y="-20" width="7" height="8" rx="2" fill="#f6c768" stroke="#172b45" stroke-width="2.5"/>
+              </g>
+              <g class="tier tier-3">
+                <circle cx="-16" cy="-130" r="6" fill="#f2c14e" stroke="#172b45" stroke-width="3"/>
+                <circle cx="16" cy="-130" r="6" fill="#f2c14e" stroke="#172b45" stroke-width="3"/>
+                <rect x="-28" y="-24" width="14" height="6" rx="3" fill="#c9562a" stroke="#172b45" stroke-width="2.5"/>
+              </g>
+            </g>
+          </g>
+        </svg>
+        <span class="scene-chip" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><use href="#ic-coin"></use></svg>
+          Tap the town
+        </span>
+        <div class="floats" id="scene-floats" aria-hidden="true"></div>
+      </section>
+
+      <section class="shops-section" aria-labelledby="shops-title">
+        <div class="section-head">
+          <h2 id="shops-title">Main Street</h2>
+          <p class="section-note" id="shops-note"></p>
+        </div>
+        <div class="shops" id="shops"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="miles-title">
+        <h2 id="miles-title">Town milestones</h2>
+        <p class="panel__text" id="miles-next"></p>
+        <div class="bar bar--milestone" id="miles-bar"><span class="bar__fill" id="miles-fill"></span></div>
+        <p class="panel__small" id="miles-done"></p>
+      </section>
+
+      <section class="panel panel--season" aria-labelledby="season-title">
+        <h2 id="season-title">New Season</h2>
+        <p class="panel__text" id="season-text"></p>
+        <p class="panel__small" id="season-preview"></p>
+        <button class="btn btn--season" id="season-btn" type="button" disabled>Opens with the Supper Club</button>
+      </section>
+
+      <footer class="foot">
+        <a href="../">← All Bochek Games</a>
+        <span>games.bochek.com/town</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Original mini icons -->
+  <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <symbol id="ic-back" viewBox="0 0 24 24">
+        <path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="ic-gear" viewBox="0 0 24 24">
+        <path d="M12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2Zm8 3.6-.1-1.6 1.6-1.2-1.4-2.5-1.9.6-1.4-.8-.3-2h-2.9l-.3 2-1.4.8-1.9-.6-1.4 2.5 1.6 1.2a10 10 0 0 0 0 3.2l-1.6 1.2 1.4 2.5 1.9-.6 1.4.8.3 2h2.9l.3-2 1.4-.8 1.9.6 1.4-2.5-1.6-1.2.1-1.6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="ic-coin" viewBox="0 0 32 32">
+        <circle cx="16" cy="16" r="12.5" fill="#f2b64c" stroke="#172b45" stroke-width="2.6"/>
+        <circle cx="16" cy="16" r="8" fill="none" stroke="#172b45" stroke-width="2" opacity=".35"/>
+        <path d="M11 17.5q2.5-4 5-1.5 2.5 2.5 5-1.5v4.2q-2.5 2.5-5 .2-2.5-2.3-5 .2Z" fill="#172b45"/>
+      </symbol>
+      <symbol id="ic-tap" viewBox="0 0 24 24">
+        <path d="M9 12V5.5a1.7 1.7 0 0 1 3.4 0V11l.5-.1 4.4 1a2 2 0 0 1 1.5 2.2l-.6 4a3 3 0 0 1-3 2.4h-3.4a3 3 0 0 1-2.3-1l-3.1-3.6a1.6 1.6 0 0 1 2.3-2.2l.3.3Z" fill="#f2b64c" stroke="#172b45" stroke-width="1.9" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="ic-farm" viewBox="0 0 32 32">
+        <path d="M7 14q0-7 6-10 2 8-1 16-5-1-5-6Z" fill="#7fa45c" stroke="#172b45" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M15 5c5 4 6 13 0 22-6-9-5-18 0-22Z" fill="#f2c14e" stroke="#172b45" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M15 11v10M12 14l3 2M18 14l-3 2M12 19l3 2M18 19l-3 2" stroke="#172b45" stroke-width="1.5" opacity=".5" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="ic-bakery" viewBox="0 0 32 32">
+        <path d="M4 23c0-8 5-13 12-13s12 5 12 13Z" fill="#e9a852" stroke="#172b45" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M10 16l3 4M15 14l3 5M20 16l3 4" stroke="#fff4de" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M3 24h26" stroke="#172b45" stroke-width="2.4" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="ic-creamery" viewBox="0 0 32 32">
+        <path d="M9 15 16 29l7-14Z" fill="#e2a253" stroke="#172b45" stroke-width="2.4" stroke-linejoin="round"/>
+        <circle cx="16" cy="11" r="7" fill="#f6c9a8" stroke="#172b45" stroke-width="2.4"/>
+        <circle cx="19" cy="5.5" r="2.6" fill="#c9562a" stroke="#172b45" stroke-width="1.8"/>
+      </symbol>
+      <symbol id="ic-market" viewBox="0 0 32 32">
+        <path d="M5 12h22l-2.5 15h-17Z" fill="#e3c188" stroke="#172b45" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M10 12a6 6 0 0 1 12 0" fill="none" stroke="#172b45" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="12" cy="18" r="3" fill="#d54a2c" stroke="#172b45" stroke-width="1.8"/>
+        <circle cx="20" cy="18" r="3" fill="#8fb069" stroke="#172b45" stroke-width="1.8"/>
+      </symbol>
+      <symbol id="ic-supper" viewBox="0 0 32 32">
+        <path d="M5 23a11 11 0 0 1 22 0Z" fill="#f6ecd8" stroke="#172b45" stroke-width="2.4" stroke-linejoin="round"/>
+        <circle cx="16" cy="10" r="2.4" fill="#c9562a" stroke="#172b45" stroke-width="1.8"/>
+        <path d="M3 24.5h26" stroke="#172b45" stroke-width="2.6" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="ic-dock" viewBox="0 0 32 32">
+        <path d="M4 19h24l-4.5 8h-15Z" fill="#c9562a" stroke="#172b45" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M16 19V5" stroke="#172b45" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M17.5 6.5 26 17h-8.5Z" fill="#fff4de" stroke="#172b45" stroke-width="2.4" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="ic-brewery" viewBox="0 0 32 32">
+        <path d="M7 11h15v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2Z" fill="#f6c768" stroke="#172b45" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M22 14h2.5a3 3 0 0 1 0 6H22" fill="none" stroke="#172b45" stroke-width="2.4"/>
+        <path d="M7 10q2.5-4 4.5 0 2-4 4 0 2.5-3.5 5.5 0" fill="#fffaf0" stroke="#172b45" stroke-width="2.2" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="ic-resort" viewBox="0 0 32 32">
+        <path d="M4 15 16 4l12 11Z" fill="#c9562a" stroke="#172b45" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M7 15h18v12H7Z" fill="#f6ecd8" stroke="#172b45" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M13 27v-7h6v7" fill="#2f6f7e" stroke="#172b45" stroke-width="2.2" stroke-linejoin="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- While you were away -->
+  <div class="overlay" id="away-modal" hidden>
+    <div class="dialog dialog--away" role="dialog" aria-modal="true" aria-labelledby="away-title">
+      <p class="dialog__eyebrow">Welcome back</p>
+      <h2 id="away-title">While you were away</h2>
+      <p class="away-line">You were gone <strong id="away-time">1 hour</strong>.</p>
+      <p class="away-coins" id="away-coins">+0 coins</p>
+      <p class="dialog__small">Your town kept working the whole time. There is no cap.</p>
+      <button class="btn btn--primary btn--wide" id="away-collect" type="button">Collect</button>
+    </div>
+  </div>
+
+  <!-- New Season confirm -->
+  <div class="overlay" id="season-modal" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="season-modal-title">
+      <button class="dialog__x" id="season-cancel-x" type="button" aria-label="Close">×</button>
+      <p class="dialog__eyebrow">Fresh start</p>
+      <h2 id="season-modal-title">Start a New Season?</h2>
+      <p id="season-modal-text"></p>
+      <ul>
+        <li><strong>Resets:</strong> coins, shops, managers and upgrades.</li>
+        <li><strong>Keeps:</strong> your milestones, your season count, and the permanent coin boost.</li>
+      </ul>
+      <div class="dialog__actions">
+        <button class="btn btn--ghost" id="season-cancel" type="button">Not yet</button>
+        <button class="btn btn--primary" id="season-confirm" type="button">Start the season</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div class="overlay" id="settings-modal" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <button class="dialog__x" id="settings-close" type="button" aria-label="Close">×</button>
+      <p class="dialog__eyebrow">Settings</p>
+      <h2 id="settings-title">Your town</h2>
+      <p class="dialog__small">The game saves by itself in this browser. Coins keep building while the page is closed. There is no limit, no login, and no sound.</p>
+      <div class="reset-box">
+        <button class="btn btn--danger" id="reset-start" type="button">Reset saved town</button>
+        <div class="reset-confirm" id="reset-confirm" hidden>
+          <p>This erases all coins, shops, managers, milestones and seasons. It cannot be undone.</p>
+          <div class="dialog__actions">
+            <button class="btn btn--ghost" id="reset-cancel" type="button">Keep my town</button>
+            <button class="btn btn--danger" id="reset-erase" type="button">Erase everything</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="game.js"></script>
+</body>
+</html>
