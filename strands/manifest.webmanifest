@@ -1,0 +1,15 @@
+{
+  "name": "Daily Strands",
+  "short_name": "Strands",
+  "description": "A free daily word puzzle. Trace the hidden theme words on a 6 by 8 letter grid and find the gold Spangram. One puzzle a day, the same for everyone.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6ecd8",
+  "theme_color": "#f6ecd8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

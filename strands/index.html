@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Daily Strands — Hidden Word Grid Puzzle</title>
+  <meta name="description" content="Daily Strands is a free daily word puzzle. Trace the hidden theme words on a 6 by 8 grid of letters, touching side by side or diagonally. Find the gold Spangram and every theme word. One puzzle a day, the same for everyone.">
+  <meta name="theme-color" content="#f6ecd8">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Strands">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute">
+    <symbol id="ic-back" viewBox="0 0 24 24">
+      <path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-help" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/>
+      <path d="M9.4 9.4a2.7 2.7 0 1 1 3.9 2.4c-.9.5-1.3 1-1.3 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="12" cy="16.8" r="1.2" fill="currentColor"/>
+    </symbol>
+    <symbol id="ic-stats" viewBox="0 0 24 24">
+      <rect x="4" y="12.5" width="4" height="7" rx="1.2" fill="currentColor"/>
+      <rect x="10" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/>
+      <rect x="16" y="8.5" width="4" height="11" rx="1.2" fill="currentColor"/>
+    </symbol>
+    <symbol id="ic-share" viewBox="0 0 24 24">
+      <path d="M12 15V4M8 7.6 12 3.6l4 4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M5 12v6.4A1.6 1.6 0 0 0 6.6 20h10.8a1.6 1.6 0 0 0 1.6-1.6V12" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-bulb" viewBox="0 0 24 24">
+      <path d="M12 3.2a6 6 0 0 0-3.7 10.7c.7.6 1.1 1.3 1.2 2.1h5c.1-.8.5-1.5 1.2-2.1A6 6 0 0 0 12 3.2Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
+      <path d="M9.7 19.2h4.6M10.5 21.4h3" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-badge" viewBox="0 0 24 24">
+      <path d="M4.5 16.5c2-3.6 4.2-5.4 6.7-4 2.4 1.3 1.2 5 3.9 5" fill="none" stroke="#172b45" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="5.4" cy="16.6" r="2.7" fill="#9cc6ee" stroke="#172b45" stroke-width="1.5"/>
+      <circle cx="11.6" cy="11.9" r="2.7" fill="#9cc6ee" stroke="#172b45" stroke-width="1.5"/>
+      <circle cx="16.4" cy="17.3" r="2.7" fill="#f8d27a" stroke="#172b45" stroke-width="1.5"/>
+      <path d="M19.6 4.6c.7 3.6 2.1 5 5.7 5.7-3.6.7-5 2.1-5.7 5.7-.7-3.6-2.1-5-5.7-5.7 3.6-.7 5-2.1 5.7-5.7Z" transform="translate(-2.8 -1.6) scale(.74)" fill="#fffaf0"/>
+    </symbol>
+  </svg>
+
+  <div class="app">
+    <header class="topbar">
+      <a class="topbar__back" href="../" aria-label="Back to all Bochek Games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-back"></use></svg>
+        <span>Games</span>
+      </a>
+      <div class="topbar__title">
+        <span class="topbar__badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><use href="#ic-badge"></use></svg>
+        </span>
+        <h1>Strands</h1>
+      </div>
+      <div class="topbar__actions">
+        <button class="icon-btn" id="stats-btn" type="button" aria-label="Stats">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-stats"></use></svg>
+        </button>
+        <button class="icon-btn" id="help-btn" type="button" aria-label="How to play">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-help"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="word-head">
+      <p class="word-head__day">Daily Strands <span aria-hidden="true">·</span> Puzzle <b id="puzzle-no">#1</b></p>
+      <p class="word-head__date" id="puzzle-date"></p>
+    </div>
+
+    <main>
+      <section class="stage" aria-label="Puzzle">
+        <div class="stage__top">
+          <div class="tokens" id="tokens" aria-label="Clue tokens">
+            <span class="tokens__label">Clue tokens</span>
+            <span class="tokens__dots" id="token-dots" aria-hidden="true"></span>
+          </div>
+          <button class="btn btn--ghost btn--small hint-btn" id="hint-btn" type="button" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-bulb"></use></svg>
+            <span id="hint-label">Hint</span>
+          </button>
+        </div>
+
+        <div class="found">
+          <div class="found__head">
+            <span class="found__title">Theme words</span>
+            <span class="found__count" id="found-count">0 of 8</span>
+          </div>
+          <div class="found__list" id="word-list" aria-live="polite"></div>
+        </div>
+
+        <div class="board" id="board" role="group" aria-label="Letter grid. Drag across touching letters, or tap them one by one. Tap the last letter again to hand in the word."></div>
+
+        <div class="result-bar" id="result-bar" hidden>
+          <span class="result-bar__text" id="result-text"></span>
+          <button class="btn btn--ghost btn--small" id="result-results" type="button">Results</button>
+          <button class="btn btn--ghost btn--small" id="result-share" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-share"></use></svg>
+            <span id="result-share-label">Share</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="controls">
+        <p class="tip" id="tip" aria-live="polite">Drag across touching letters, or tap them one by one. Tap the last letter again to hand in the word.</p>
+      </div>
+    </main>
+
+    <p class="sr-only" id="sr-status" role="status" aria-live="polite"></p>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <footer class="foot">
+      <a href="../">← All Bochek Games</a>
+      <span>games.bochek.com/strands</span>
+    </footer>
+  </div>
+
+  <!-- How to play -->
+  <div class="overlay" id="help-modal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <button class="sheet__x" id="help-close" type="button" aria-label="Close">×</button>
+      <p class="kicker">Daily Strands</p>
+      <h2 id="help-title">How to play</h2>
+      <ul class="help-list">
+        <li><b>Find the theme words.</b> The grid has 48 letters. Trace a word by touching letters that sit next to each other, side by side or diagonal. No letter can be used twice in one word, and a word needs at least 4 letters.</li>
+        <li><b>Tap or drag.</b> Drag your finger across the letters and let go to hand in the word. Drag back over the last letter to take one letter off. On a tap: tap letters one by one, then tap the last letter again to hand in the word.</li>
+        <li><b>Blue theme words.</b> A real theme word snaps into the list with a blue bar and stays on the board in blue.</li>
+        <li><b>Gold Spangram.</b> One theme word is the Spangram. It runs from one side of the grid to the other and tells you the theme. It turns gold. The Spangram counts as one of the theme words.</li>
+        <li><b>Clue tokens and hints.</b> Other real words from the word list do not join a group. Each one gives you a clue token. Three clue tokens unlock one hint. Press <b>Hint</b> to make the letters of a hidden theme word glow gold.</li>
+        <li><b>A wrong word.</b> A word that is not in the list shakes and clears. A word under 4 letters is not taken.</li>
+        <li><b>Win.</b> Find every theme word, the Spangram too. Then you see the full list, the theme title, a share text and your stats.</li>
+        <li><b>A new puzzle at midnight.</b> Everyone gets the same puzzle each day. Your board, found words, tokens and stats are saved on this device only. There is no login and no server.</li>
+      </ul>
+      <p class="help-note">Share your result as colored squares. No letters are shown, so there are no spoilers. No ads, no coin packs.</p>
+      <button class="btn btn--primary btn--wide" id="help-done" type="button">Let's play</button>
+    </div>
+  </div>
+
+  <!-- Win sheet -->
+  <div class="overlay" id="end-modal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="end-title">
+      <button class="sheet__x" id="end-close" type="button" aria-label="Close">×</button>
+      <p class="kicker" id="end-kicker">Puzzle #1</p>
+      <h2 id="end-title">Theme</h2>
+      <p class="end-sub" id="end-sub"></p>
+      <div class="end-words" id="end-words"></div>
+      <div class="end-pattern" id="end-pattern" aria-label="Words found"></div>
+      <button class="btn btn--primary btn--wide share-main" id="share-btn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-share"></use></svg>
+        <span id="share-label">Share</span>
+      </button>
+      <p class="end-hint" id="share-preview"></p>
+      <h3 class="stats-title">Stats</h3>
+      <div id="end-stats"></div>
+      <button class="btn btn--ghost btn--wide end-done" id="end-done" type="button">Back to the board</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="overlay" id="stats-modal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="stats-title">
+      <button class="sheet__x" id="stats-close" type="button" aria-label="Close">×</button>
+      <p class="kicker">Your record</p>
+      <h2 id="stats-title">Stats</h2>
+      <div id="stats-body"></div>
+      <p class="help-note stats-note">Stats are saved on this device only.</p>
+    </div>
+  </div>
+
+  <script src="words-a.js"></script>
+  <script src="words-b.js"></script>
+  <script src="puzzles-a.js"></script>
+  <script src="puzzles-b.js"></script>
+  <script src="game.js"></script>
+  <script src="game-ui.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
