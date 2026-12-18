@@ -11,6 +11,7 @@ The games menu for [games.bochek.com](https://games.bochek.com). It is plain HTM
 - `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` — the menu home screen icons.
 - `sw.js` — the menu service worker. It caches the menu files so the menu opens offline, and it stays out of game folders.
 - `town/` — Lake Country, the idle town builder. It has its own `index.html`, `styles.css`, `game.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
+- `loop-master/` — Loop Master, the conveyor box sort puzzle. It has its own `index.html`, `styles.css`, `game.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `README.md` — this guide.
 
 ## Add a new game
@@ -36,6 +37,14 @@ const games = [
     genres: ["idle", "building"]
   },
   {
+    name: "Loop Master",
+    description: "A fast conveyor puzzle. Tap the matching stack as boxes loop along the belt, fill orders and keep the line moving.",
+    url: "loop-master/",
+    icon: "loop",
+    genres: ["puzzle"],
+    badge: "New"
+  },
+  {
     name: "Your New Game",
     description: "One short line about the game.",
     url: "https://yourgame.bochek.com/",
@@ -48,7 +57,8 @@ const games = [
 - `name` becomes the card title and the "Play ..." button text.
 - `description` is the one short line under the title. Keep it to one sentence.
 - `url` is a full `https://` link for another site, or a relative path like `"town/"` for a game in a folder on this site.
-- `icon` is optional. Use `"crown"`, `"lake"` or `"spark"`. If you leave it out, the card uses `"spark"`.
+- `icon` is optional. Use `"crown"`, `"lake"`, `"loop"` or `"spark"`. If you leave it out, the card uses `"spark"`.
+- `badge` is optional. It replaces the small "Ready to play" line on the card, for example `badge: "New"`.
 - `genres` is a list of one or more genre ids from the genre list below. A game shows under every genre in its list. If you leave `genres` out, the game only shows under "All".
 
 Save the file and reload the page. The new card appears and the game count updates. On wide screens, one game shows a wide feature card and two or more games show a two-column grid. On phones, cards stack in one column.
@@ -63,7 +73,7 @@ The genre list lives in `index.html`, in the `const genres = [` block just below
 | Building | `building` | Lake Country |
 | Strategy | `strategy` | ChessStrategia, Tower Battle swarm |
 | Word | `word` | Wordle, Connections, Strands, Spelling Bee |
-| Puzzle | `puzzle` | Block puzzle, 2048, Sudoku, Minesweeper, Nonogram, Mahjong, Match three |
+| Puzzle | `puzzle` | Loop Master, Block puzzle, 2048, Sudoku, Minesweeper, Nonogram, Mahjong, Match three |
 | Cards | `cards` | Klondike |
 | Board | `board` | ChessStrategia |
 
@@ -79,9 +89,13 @@ Open `index.html` in a browser. To serve it locally instead, run `python3 -m htt
 
 Lake Country is a small idle town builder. It saves in the browser with `localStorage`, so there is no backend. To change the shops, costs, managers or milestones, open `town/game.js` and edit the `BUILDINGS` and `MILESTONES` lists near the top. The weekly town events, achievements and perks live in the `EVENTS`, `ACHIEVEMENTS` and `PERKS` lists in the same file. To change the town picture, edit the SVG inside `town/index.html`; its colors and motion live in `town/styles.css`. Old saves keep working because `loadState` fills in any new fields with defaults.
 
+## Loop Master (`loop-master/`)
+
+Loop Master is a conveyor box sort puzzle. Boxes loop along the belt to a gate and you tap the matching stack. The game saves its best scores, stars and unlocked levels in the browser with `localStorage`, under its own key `loopMasterSave_v1`, so other games' saves are not touched. To tune the game, open `loop-master/game.js` and edit the `LEVELS` and `ENDLESS` lists near the top. Colors live in `COLORS`, and the belt loop shape lives in the SVG inside `loop-master/index.html` plus the matching `loopPoint` helper in `game.js`. The page, styles and script are cached by `loop-master/sw.js` (cache name `loop-master-v1`) so the game opens offline.
+
 ## Home screen icons and offline workers
 
-Each page can be added to a phone home screen as its own icon. The menu and Lake Country each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
+Each page can be added to a phone home screen as its own icon. The menu, Lake Country and Loop Master each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
 
 ### Files for the menu (site root)
 
@@ -94,6 +108,12 @@ Each page can be added to a phone home screen as its own icon. The menu and Lake
 - `town/manifest.webmanifest`
 - `town/icon-192.png`, `town/icon-512.png`, `town/icon-maskable-512.png`, `town/apple-touch-icon.png` (180×180)
 - `town/sw.js`
+
+### Files for Loop Master (`loop-master/`)
+
+- `loop-master/manifest.webmanifest`
+- `loop-master/icon-192.png`, `loop-master/icon-512.png`, `loop-master/icon-maskable-512.png`, `loop-master/apple-touch-icon.png` (180×180)
+- `loop-master/sw.js` (cache name `loop-master-v1`)
 
 ### Give a new game its own icon and offline worker
 
