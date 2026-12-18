@@ -77,7 +77,7 @@ Open `index.html` in a browser. To serve it locally instead, run `python3 -m htt
 
 ## Lake Country (`town/`)
 
-Lake Country is a small idle town builder. It saves in the browser with `localStorage`, so there is no backend. To change the shops, costs, managers or milestones, open `town/game.js` and edit the `BUILDINGS` and `MILESTONES` lists near the top. To change the town picture, edit the SVG inside `town/index.html`.
+Lake Country is a small idle town builder. It saves in the browser with `localStorage`, so there is no backend. To change the shops, costs, managers or milestones, open `town/game.js` and edit the `BUILDINGS` and `MILESTONES` lists near the top. The weekly town events, achievements and perks live in the `EVENTS`, `ACHIEVEMENTS` and `PERKS` lists in the same file. To change the town picture, edit the SVG inside `town/index.html`; its colors and motion live in `town/styles.css`. Old saves keep working because `loadState` fills in any new fields with defaults.
 
 ## Home screen icons and offline workers
 
