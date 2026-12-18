@@ -383,6 +383,18 @@ h1 span {
   box-shadow: 0 0 0 3px rgba(201, 86, 42, 0.16);
 }
 
+.game-card__kicker--badge {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--accent-strong);
+  color: #fffaf0;
+  letter-spacing: 0.12em;
+}
+
+.game-card__kicker--badge::before {
+  display: none;
+}
+
 .game-card__title {
   margin: 0;
   color: var(--navy);
