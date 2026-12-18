@@ -21,6 +21,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -232,6 +236,71 @@ h1 span {
   font-size: 0.86rem;
   font-weight: 600;
   text-align: right;
+}
+
+/* Genre filter chips: a row of warm pills that scrolls on its own on phones. */
+
+.genre-filter {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin: 0 -2px 18px;
+  padding: 3px 2px 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.genre-filter::-webkit-scrollbar {
+  display: none;
+}
+
+.genre-chip {
+  appearance: none;
+  flex: none;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 2px solid var(--navy);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--navy);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 2px 3px 0 rgba(23, 43, 69, 0.14);
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.08s ease, box-shadow 0.08s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.genre-chip:hover {
+  background: #fff4de;
+}
+
+.genre-chip:active {
+  transform: translate(1px, 2px);
+  box-shadow: 1px 1px 0 rgba(23, 43, 69, 0.14);
+}
+
+.genre-chip[aria-pressed="true"] {
+  background: var(--accent-strong);
+  color: #fffaf0;
+  box-shadow: 0 3px 0 var(--accent-deep);
+}
+
+.genre-chip[aria-pressed="true"]:hover {
+  background: var(--accent-deep);
+}
+
+.genre-chip[aria-pressed="true"]:active {
+  box-shadow: 0 1px 0 var(--accent-deep);
+}
+
+.genre-chip:focus-visible {
+  outline: 3px solid var(--accent-strong);
+  outline-offset: 3px;
 }
 
 .game-grid {
@@ -530,6 +599,16 @@ h1 span {
 
   .section-head {
     margin-bottom: 14px;
+  }
+
+  .genre-filter {
+    margin-bottom: 14px;
+  }
+
+  .genre-chip {
+    min-height: 42px;
+    padding: 9px 15px;
+    font-size: 0.88rem;
   }
 
   .game-card {
