@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bochek Games</title>
+  <meta name="description" content="Bochek Games is a small menu of online games by Rudy Bochek. Play ChessStrategia, a chess variant game, in your browser.">
+  <meta name="theme-color" content="#f6ecd8">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#games">Skip to games</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="Bochek Games home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false"><use href="#mark-crown"></use></svg>
+        </span>
+        <span class="brand-name">Bochek Games</span>
+      </a>
+      <p class="header-note">Play in your browser</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap" aria-labelledby="page-title">
+      <p class="eyebrow">The game shelf</p>
+      <h1 id="page-title">Bochek <span>Games</span></h1>
+      <p class="subtitle">Pick a game and play in your browser.</p>
+    </section>
+
+    <section class="games wrap" id="games" aria-labelledby="games-title">
+      <div class="section-head">
+        <h2 id="games-title">Games</h2>
+        <p class="game-count" id="game-count"></p>
+      </div>
+      <div class="game-grid" id="game-grid"></div>
+      <noscript>
+        <p class="noscript">Turn on JavaScript to see the game cards, or go straight to <a href="https://chessstrategia.bochek.com/">ChessStrategia</a>.</p>
+      </noscript>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p class="footer-note"><span class="footer-dots" aria-hidden="true"><span></span><span></span><span></span></span>More games are on the way.</p>
+      <p class="footer-credit">games.bochek.com</p>
+    </div>
+  </footer>
+
+  <!-- Original SVG artwork and icons. Add a new <symbol> here to use a new card icon. -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <symbol id="mark-crown" viewBox="0 0 24 24">
+        <path d="M4.3 16.7 2.8 7.2l5 3.6L12 4l4.2 6.8 5-3.6-1.5 9.5z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        <rect x="4.2" y="18.5" width="15.6" height="2.2" rx="1.1" fill="currentColor"/>
+      </symbol>
+
+      <symbol id="icon-arrow" viewBox="0 0 24 24">
+        <path d="M5 12h13M12.5 6.2 18.6 12l-6.1 5.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+
+      <!-- Crown over a checkerboard: the ChessStrategia card. -->
+      <symbol id="art-crown" viewBox="0 0 480 360" preserveAspectRatio="xMidYMid slice">
+        <rect width="480" height="360" fill="#172b45"/>
+        <circle cx="386" cy="58" r="112" fill="#1e3a59"/>
+        <circle cx="386" cy="58" r="86" fill="none" stroke="#f6ecd8" stroke-opacity=".1" stroke-width="2"/>
+        <circle cx="44" cy="330" r="96" fill="#1c3654"/>
+
+        <g fill="#f6ecd8" opacity=".88">
+          <path d="M86 58c1.5 10 5.5 14 15.5 15.5C91.5 75 87.5 79 86 89c-1.5-10-5.5-14-15.5-15.5C80.5 72 84.5 68 86 58Z"/>
+          <circle cx="116" cy="108" r="4"/>
+        </g>
+        <g fill="#c9562a">
+          <path d="M406 132c1.8 12 6.5 16.7 18.5 18.5-12 1.8-16.7 6.5-18.5 18.5-1.8-12-6.5-16.7-18.5-18.5 12-1.8 16.7-6.5 18.5-18.5Z"/>
+          <circle cx="406" cy="198" r="5"/>
+          <circle cx="74" cy="152" r="5"/>
+        </g>
+
+        <!-- Checkerboard drawn in four receding rows. -->
+        <g fill="#f3e6cf">
+          <path d="M108 238h33.5v27H108zM175 238h33.5v27H175zM242 238h33.5v27H242zM309 238h33.5v27H309z"/>
+          <path d="M131 265h37v27h-37zM205 265h37v27h-37zM279 265h37v27h-37zM353 265h37v27h-37z"/>
+          <path d="M79 292h40.75v27H79zM160.5 292h40.75v27H160.5zM242 292h40.75v27H242zM323.5 292h40.75v27h-40.75z"/>
+          <path d="M107.75 319h44.75v27h-44.75zM197.25 319h44.75v27h-44.75zM286.75 319h44.75v27h-44.75zM376.25 319h44.75v27h-44.75z"/>
+        </g>
+
+        <!-- Crown and its shadow. -->
+        <ellipse cx="240" cy="228" rx="102" ry="12" fill="#0e1f33" opacity=".6"/>
+        <g transform="translate(0 10)">
+          <path d="M163 176 150 88l46 38 44-67 44 67 46-38-13 88z" fill="#f6ecd8" stroke="#f6ecd8" stroke-width="12" stroke-linejoin="round"/>
+          <rect x="160" y="185" width="160" height="24" rx="9" fill="#f6ecd8"/>
+          <circle cx="240" cy="151" r="13" fill="#c9562a"/>
+          <circle cx="198" cy="161" r="7" fill="#c9562a"/>
+          <circle cx="282" cy="161" r="7" fill="#c9562a"/>
+          <circle cx="151" cy="84" r="10.5" fill="#c9562a" stroke="#f6ecd8" stroke-width="5"/>
+          <circle cx="240" cy="59" r="11.5" fill="#c9562a" stroke="#f6ecd8" stroke-width="5"/>
+          <circle cx="329" cy="84" r="10.5" fill="#c9562a" stroke="#f6ecd8" stroke-width="5"/>
+        </g>
+      </symbol>
+
+      <!-- Spark: the default card icon for games without their own artwork. -->
+      <symbol id="art-spark" viewBox="0 0 480 360" preserveAspectRatio="xMidYMid slice">
+        <rect width="480" height="360" fill="#172b45"/>
+        <circle cx="392" cy="56" r="108" fill="#1e3a59"/>
+        <circle cx="52" cy="326" r="90" fill="#1c3654"/>
+        <g fill="#f3e6cf" opacity=".9">
+          <path d="M64 306h40v26H64zM144 306h40v26h-40zM104 332h40v26h-40zM184 332h40v26h-40z"/>
+        </g>
+        <path d="M240 50c10 74 48 112 122 122-74 10-112 48-122 122-10-74-48-112-122-122 74-10 112-48 122-122Z" fill="#f6ecd8"/>
+        <circle cx="240" cy="172" r="20" fill="#c9562a"/>
+        <path d="M370 76c5 28 18 41 46 46-28 5-41 18-46 46-5-28-18-41-46-46 28-5 41-18 46-46Z" fill="#c9562a"/>
+        <circle cx="94" cy="104" r="8" fill="#c9562a"/>
+        <circle cx="404" cy="238" r="6" fill="#f6ecd8" opacity=".8"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <script>
+    // ── Add a game here ──────────────────────────────────────────────
+    // Add one entry per game. Copy an entry, change its details, save.
+    // icon is optional: "crown" or "spark". Games without an icon use "spark".
+    const games = [
+      {
+        name: "ChessStrategia",
+        description: "A chess variant game where pieces evolve and kings multiply.",
+        url: "https://chessstrategia.bochek.com/",
+        icon: "crown"
+      }
+    ];
+    // ─────────────────────────────────────────────────────────────────
+
+    (function renderGames() {
+      const grid = document.getElementById("game-grid");
+      const count = document.getElementById("game-count");
+      const svgNS = "http://www.w3.org/2000/svg";
+      const artIcons = ["crown", "spark"];
+
+      function makeIcon(symbolId, viewBox, className) {
+        const svg = document.createElementNS(svgNS, "svg");
+        svg.setAttribute("viewBox", viewBox);
+        svg.setAttribute("aria-hidden", "true");
+        svg.setAttribute("focusable", "false");
+        if (className) svg.setAttribute("class", className);
+        const use = document.createElementNS(svgNS, "use");
+        use.setAttribute("href", "#" + symbolId);
+        svg.appendChild(use);
+        return svg;
+      }
+
+      games.forEach(function (game) {
+        const card = document.createElement("a");
+        card.className = "game-card";
+        card.href = game.url;
+        card.setAttribute("aria-label", "Play " + game.name);
+
+        const body = document.createElement("div");
+        body.className = "game-card__body";
+
+        const kicker = document.createElement("p");
+        kicker.className = "game-card__kicker";
+        kicker.textContent = "Ready to play";
+
+        const title = document.createElement("h3");
+        title.className = "game-card__title";
+        title.textContent = game.name;
+
+        const description = document.createElement("p");
+        description.className = "game-card__desc";
+        description.textContent = game.description;
+
+        const cta = document.createElement("span");
+        cta.className = "game-card__cta";
+        const ctaText = document.createElement("span");
+        ctaText.textContent = "Play " + game.name;
+        cta.appendChild(ctaText);
+        cta.appendChild(makeIcon("icon-arrow", "0 0 24 24", "game-card__arrow"));
+
+        body.appendChild(kicker);
+        body.appendChild(title);
+        body.appendChild(description);
+        body.appendChild(cta);
+
+        let host = "";
+        try {
+          host = new URL(game.url).hostname.replace(/^www\./, "");
+        } catch (error) {
+          host = "";
+        }
+        if (host) {
+          const meta = document.createElement("span");
+          meta.className = "game-card__meta";
+          meta.textContent = host;
+          body.appendChild(meta);
+        }
+
+        const art = document.createElement("div");
+        art.className = "game-card__art";
+        art.setAttribute("aria-hidden", "true");
+        const icon = artIcons.indexOf(game.icon) !== -1 ? game.icon : "spark";
+        const picture = makeIcon("art-" + icon, "0 0 480 360", "game-card__picture");
+        picture.setAttribute("preserveAspectRatio", "xMidYMid slice");
+        art.appendChild(picture);
+
+        card.appendChild(body);
+        card.appendChild(art);
+        grid.appendChild(card);
+      });
+
+      grid.classList.toggle("game-grid--single", games.length === 1);
+      if (games.length === 0) {
+        count.textContent = "";
+        const empty = document.createElement("p");
+        empty.className = "game-empty";
+        empty.textContent = "The first game is almost ready. Check back soon.";
+        grid.appendChild(empty);
+      } else {
+        count.textContent = games.length === 1 ? "1 game ready to play" : games.length + " games ready to play";
+      }
+    })();
+  </script>
+</body>
+</html>
