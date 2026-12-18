@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Loop Master — Conveyor Box Sort Puzzle</title>
+  <meta name="description" content="Loop Master is a fast, friendly conveyor puzzle. Boxes loop along the belt to the gate. Tap the matching stack, fill the orders, and keep the line moving.">
+  <meta name="theme-color" content="#f6ecd8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Loop Master">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="backlink" href="../">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ic-back"></use></svg>
+        Games
+      </a>
+      <p class="brandline">
+        <span class="brandmark" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="#ic-join"></use></svg></span>
+        Loop Master
+      </p>
+      <button class="gear" id="help-btn" type="button" aria-label="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ic-help"></use></svg>
+      </button>
+      <button class="gear" id="pause-btn" type="button" aria-label="Pause game" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ic-pause"></use></svg>
+      </button>
+    </header>
+
+    <main class="game">
+      <section class="hud" aria-label="Game status">
+        <div class="hud__score">
+          <span class="hud__label">Score</span>
+          <b id="score">0</b>
+        </div>
+        <div class="hud__mid">
+          <p class="hud__level" id="level-name">Ready to play</p>
+          <p class="hud__orders">Orders <b id="orders">—</b></p>
+        </div>
+        <div class="hud__hearts" id="hearts" role="img" aria-label="3 hearts left">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-heart"></use></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-heart"></use></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-heart"></use></svg>
+        </div>
+      </section>
+      <div class="subhud">
+        <span class="pill pill--combo" id="combo-pill" hidden>Combo ×2</span>
+        <span class="pill pill--slow" id="slow-pill" hidden>Slow Belt</span>
+        <span class="best-chip">Best <b id="best">0</b></span>
+      </div>
+
+      <div class="stage" id="stage">
+        <section class="board" id="board" aria-label="Conveyor belt and sorting gate">
+          <svg class="belt" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+            <defs>
+              <symbol id="boxBase" viewBox="-24 -24 48 48">
+                <rect x="-15" y="-11" width="38" height="38" rx="8" fill="#172b45" opacity=".16"/>
+                <rect x="-19" y="-19" width="38" height="38" rx="8" fill="var(--box-fill, #d9552f)" stroke="#172b45" stroke-width="3.2"/>
+                <path d="M-8 -19 h16 v7 h-16 z" fill="#172b45" opacity=".24"/>
+                <path d="M-14.5 -12 h8 v3.5 h-8 z" fill="#fffaf0" opacity=".4"/>
+              </symbol>
+              <symbol id="mark-0" viewBox="-12 -12 24 24">
+                <circle r="7" fill="currentColor"/>
+              </symbol>
+              <symbol id="mark-1" viewBox="-12 -12 24 24">
+                <path d="M0 -8.5 L8.5 6.5 H-8.5 Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              </symbol>
+              <symbol id="mark-2" viewBox="-12 -12 24 24">
+                <path d="M0 -9.5 L8.5 0 L0 9.5 L-8.5 0 Z" fill="currentColor"/>
+              </symbol>
+              <symbol id="mark-3" viewBox="-12 -12 24 24">
+                <path d="M0 -9.5l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L0 4.4l-5.4 2.9 1.1-6.1L-8.8 -3.1l6.1-.8Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              </symbol>
+            </defs>
+
+            <!-- Belt shadow and loop -->
+            <path class="belt__shadow" d="M103 176 A57 57 0 0 1 103 62 H297 A57 57 0 0 1 297 176 Z"/>
+            <path class="belt__edge" d="M103 162 A57 57 0 0 1 103 48 H297 A57 57 0 0 1 297 162 Z"/>
+            <path class="belt__band" d="M103 162 A57 57 0 0 1 103 48 H297 A57 57 0 0 1 297 162 Z"/>
+            <path class="belt__dash" d="M103 162 A57 57 0 0 1 103 48 H297 A57 57 0 0 1 297 162 Z"/>
+            <!-- End rollers -->
+            <g transform="translate(46 105)" class="roller-wrap">
+              <g class="roller"><circle r="13" class="roller__face"/><path d="M-7 0H7M0 -7V7" class="roller__spoke"/></g>
+            </g>
+            <g transform="translate(354 105)" class="roller-wrap">
+              <g class="roller"><circle r="13" class="roller__face"/><path d="M-7 0H7M0 -7V7" class="roller__spoke"/></g>
+            </g>
+            <!-- Drop mark under the gate -->
+            <g class="gate-mark" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M94 200 l9 9 l9 -9"/>
+              <path d="M94 214 l9 9 l9 -9"/>
+            </g>
+            <!-- Gate timer ring -->
+            <circle class="gate-ring" id="gate-ring" cx="103" cy="140" r="27" hidden></circle>
+            <!-- Boxes ride here -->
+            <g id="boxes"></g>
+          </svg>
+        </section>
+
+        <section class="stacks" id="stacks" aria-label="Collection stacks"></section>
+
+        <div class="tools">
+          <button class="btn btn--slow" id="slow-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ic-clock"></use></svg>
+            <span class="btn__label" id="slow-label">Slow Belt</span>
+            <span class="slow-meter" aria-hidden="true"><span id="slow-fill"></span></span>
+          </button>
+          <p class="tools__note">Half speed for 8 s. It recharges on its own.</p>
+        </div>
+
+        <div class="fx" id="fx" aria-hidden="true"></div>
+
+        <!-- Start / level select -->
+        <div class="screen" id="start-screen" hidden>
+          <p class="screen__eyebrow">Sort the loop</p>
+          <h1 class="screen__title">Loop Master</h1>
+          <p class="screen__text">Tap the stack that matches the box at the gate.</p>
+          <p class="screen__best">Best <b id="start-best">0</b> · Endless best <b id="start-endless-best">0</b></p>
+          <div class="level-grid" id="level-grid"></div>
+          <div class="screen__actions">
+            <button class="btn btn--primary" id="play-next-btn" type="button">Play Level 1</button>
+            <button class="btn btn--ghost" id="endless-btn" type="button">Endless mode</button>
+          </div>
+          <p class="screen__small" id="endless-note"></p>
+        </div>
+
+        <!-- Level complete / failed -->
+        <div class="screen" id="result-screen" hidden>
+          <p class="screen__eyebrow" id="result-eyebrow">Level 1 complete</p>
+          <h2 class="screen__title" id="result-title">Orders filled!</h2>
+          <div class="stars" id="result-stars" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-star"></use></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-star"></use></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-star"></use></svg>
+          </div>
+          <p class="result-score">Score <b id="result-score">0</b></p>
+          <p class="result-best" id="result-best">Best 0</p>
+          <div class="screen__actions">
+            <button class="btn btn--primary" id="result-main" type="button">Next level</button>
+            <div class="screen__row">
+              <button class="btn btn--ghost" id="result-retry" type="button">Replay</button>
+              <button class="btn btn--ghost" id="result-levels" type="button">Levels</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Paused -->
+        <div class="screen screen--pause" id="pause-screen" hidden>
+          <p class="screen__eyebrow">Take a breath</p>
+          <h2 class="screen__title">Paused</h2>
+          <p class="screen__text" id="pause-text">The belt is stopped.</p>
+          <div class="screen__actions">
+            <button class="btn btn--primary" id="resume-btn" type="button">Resume</button>
+            <div class="screen__row">
+              <button class="btn btn--ghost" id="pause-restart" type="button">Restart level</button>
+              <button class="btn btn--ghost" id="pause-levels" type="button">Levels</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="hint-line" id="hint-line">Tap a stack, or press 1–4 on a keyboard. P pauses.</p>
+
+      <footer class="foot">
+        <a href="../">← All Bochek Games</a>
+        <span>games.bochek.com/loop-master</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Original mini icons -->
+  <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <symbol id="ic-back" viewBox="0 0 24 24">
+        <path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="ic-help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/>
+        <path d="M9.4 9.6a2.7 2.7 0 1 1 4.2 2.2c-.9.6-1.6 1.1-1.6 2.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="12" cy="17" r="1.3" fill="currentColor"/>
+      </symbol>
+      <symbol id="ic-pause" viewBox="0 0 24 24">
+        <rect x="6.2" y="4.8" width="4.2" height="14.4" rx="1.6" fill="currentColor"/>
+        <rect x="13.6" y="4.8" width="4.2" height="14.4" rx="1.6" fill="currentColor"/>
+      </symbol>
+      <symbol id="ic-play" viewBox="0 0 24 24">
+        <path d="M8 5.2 19 12 8 18.8Z" fill="currentColor"/>
+      </symbol>
+      <symbol id="ic-heart" viewBox="0 0 24 24">
+        <path d="M12 20.5C5.5 16 3 12.6 3 9.2 3 6.5 5.2 4.5 7.7 4.5c1.7 0 3.3.9 4.3 2.4 1-1.5 2.6-2.4 4.3-2.4C18.8 4.5 21 6.5 21 9.2c0 3.4-2.5 6.8-9 11.3Z" fill="currentColor" stroke="#172b45" stroke-width="1.8" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="ic-star" viewBox="0 0 24 24">
+        <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9L3.5 9.7l5.9-.8Z" fill="currentColor" stroke="#172b45" stroke-width="1.8" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="ic-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="2.4"/>
+        <path d="M12 7.6V12l3 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="ic-join" viewBox="0 0 32 32">
+        <path d="M10 16a6 6 0 0 1 6-6h6a6 6 0 0 1 0 12h-2" fill="none" stroke="#f6ecd8" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M22 16a6 6 0 0 1-6 6h-6a6 6 0 0 1 0-12h2" fill="none" stroke="#f6ecd8" stroke-width="3.4" stroke-linecap="round"/>
+        <rect x="13.5" y="13.5" width="5" height="5" rx="1.4" fill="#172b45"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- How to play -->
+  <div class="overlay" id="help-modal" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <button class="dialog__x" id="help-close" type="button" aria-label="Close">×</button>
+      <p class="dialog__eyebrow">How to play</p>
+      <h2 id="help-title">Welcome to Loop Master</h2>
+      <ol class="help-list">
+        <li><strong>Watch the gate.</strong> Boxes loop along the belt and stop at the gate, one at a time. The next boxes wait behind it.</li>
+        <li><strong>Tap the matching stack.</strong> Each stack takes one color and shape. A correct box flies to its stack, stacks up, and scores points.</li>
+        <li><strong>Mind the ring.</strong> The gold ring around the gate box shows its time. If time runs out, the box slips past and you lose a heart.</li>
+        <li><strong>A wrong tap costs one heart</strong> and jams the belt for a moment. You start each level with 3 hearts.</li>
+        <li><strong>Fill an order.</strong> When a stack reaches its goal, it bursts, scores a bonus and starts a new order.</li>
+        <li><strong>Clear the level.</strong> Finish all orders to win. No hearts lost earns 3 stars.</li>
+        <li><strong>Slow Belt.</strong> Tap it for half speed on the gate timer. It recharges by itself. Pause any time.</li>
+        <li><strong>Endless mode.</strong> Clear Level 8 to open it. There is no order goal. Play until the belt jams.</li>
+      </ol>
+      <button class="btn btn--primary btn--wide" id="help-done" type="button">Got it</button>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="game.js"></script>
+  <script>
+    // This worker caches only the Loop Master files under /loop-master/.
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
