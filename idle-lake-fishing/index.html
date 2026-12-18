@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Idle Lake Fishing — Free Idle Fishing Game</title>
+  <meta name="description" content="Idle Lake Fishing is a free idle fishing game set on a cozy Lake Country lake. Fish from the dock and the boat, catch 13 chunky fish, upgrade your rod, bait and boat, hire helpers, unlock lake hotspots and collect your catch even while you are away. No ads, no paid coins.">
+  <meta name="theme-color" content="#f6ecd8">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Idle Lake Fishing">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="ic-back" viewBox="0 0 24 24">
+      <path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-help" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/>
+      <path d="M9.4 9.4a2.7 2.7 0 1 1 3.9 2.4c-.9.5-1.3 1-1.3 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="12" cy="16.8" r="1.2" fill="currentColor"/>
+    </symbol>
+    <symbol id="ic-fish" viewBox="0 0 24 24">
+      <ellipse cx="13.6" cy="12" rx="8.4" ry="5.6" fill="currentColor"/>
+      <path d="M5.8 12 1.4 7.2v9.6Z" fill="currentColor"/>
+      <circle cx="17.2" cy="10.6" r="1.5" fill="#172b45"/>
+    </symbol>
+    <symbol id="ic-coin" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.4" fill="#f2b632" stroke="#172b45" stroke-width="2.2"/>
+      <circle cx="12" cy="12" r="5.8" fill="none" stroke="#b07413" stroke-width="1.8"/>
+      <path d="M12 8.4v7.2M9.6 10.2h4.8" fill="none" stroke="#7a4f0a" stroke-width="1.9" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-star" viewBox="0 0 24 24">
+      <path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9Z" fill="#f2b632" stroke="#172b45" stroke-width="2" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-gift" viewBox="0 0 24 24">
+      <rect x="4" y="10.4" width="16" height="10.2" rx="2" fill="#c9562a" stroke="#172b45" stroke-width="2"/>
+      <rect x="3" y="7" width="18" height="4.6" rx="1.8" fill="#f2b632" stroke="#172b45" stroke-width="2"/>
+      <path d="M12 7v13.6" stroke="#172b45" stroke-width="2"/>
+      <path d="M12 6.6C10 2.6 5.4 3.4 7 6.6ZM12 6.6c2-4 6.6-3.2 5 0Z" fill="#f2b632" stroke="#172b45" stroke-width="1.9" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-rod" viewBox="0 0 24 24">
+      <path d="M3.6 20.6 19 5.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M19 5.2c.2 5.2-.8 9-4 11.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M15 17c-1.8.8-2.8 2.6-1.6 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="8" cy="16" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="ic-bait" viewBox="0 0 24 24">
+      <path d="M12 3v11a4 4 0 1 1-8 0v-2" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+      <circle cx="12" cy="3" r="1.9" fill="currentColor"/>
+      <path d="M12 14.4l2.4 2.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-boat" viewBox="0 0 24 24">
+      <path d="M2.6 15.4h18.8l-3.2 5.2H5.8Z" fill="currentColor"/>
+      <path d="M12.6 3.4v11.6M13 5.2l6 8h-6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M11.4 5.2 6.6 13.2h4.8Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="ic-people" viewBox="0 0 24 24">
+      <circle cx="9" cy="8" r="3.4" fill="currentColor"/>
+      <path d="M2.8 19.4c0-3.4 2.8-5.4 6.2-5.4s6.2 2 6.2 5.4Z" fill="currentColor"/>
+      <circle cx="16.8" cy="9.4" r="2.6" fill="currentColor" opacity=".75"/>
+      <path d="M14.6 19.4c.2-3 1.6-4.6 3.8-4.6 2.2 0 3.6 1.8 3.8 4.6Z" fill="currentColor" opacity=".75"/>
+    </symbol>
+    <symbol id="ic-map" viewBox="0 0 24 24">
+      <path d="M3 6.2 9 4l6 2.2L21 4v13.8L15 20l-6-2.2L3 20Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
+      <path d="M9 4v13.8M15 6.2V20" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="ic-book" viewBox="0 0 24 24">
+      <path d="M4 5c3-1.4 6-1.4 8 0 2-1.4 5-1.4 8 0v13.4c-3-1.4-6-1.4-8 0-2-1.4-5-1.4-8 0Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M12 5v13.4" fill="none" stroke="currentColor" stroke-width="2"/>
+    </symbol>
+    <symbol id="ic-flag" viewBox="0 0 24 24">
+      <path d="M6 21V3.6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+      <path d="M6 4.4h11.4l-2.6 4.2 2.6 4.2H6Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="ic-sound" viewBox="0 0 24 24">
+      <path d="M3.4 9.4h3.4L11 5.6v12.8l-4.2-3.8H3.4Z" fill="currentColor"/>
+      <path d="M14.4 9.2a4 4 0 0 1 0 5.6M17.2 6.6a8 8 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-mute" viewBox="0 0 24 24">
+      <path d="M3.4 9.4h3.4L11 5.6v12.8l-4.2-3.8H3.4Z" fill="currentColor"/>
+      <path d="M15 9.4l5 5.2M20 9.4l-5 5.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-close" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
+  <div class="app">
+    <header class="topbar">
+      <a class="topbar__back" href="../" aria-label="Back to all Bochek Games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-back"></use></svg>
+        <span>Games</span>
+      </a>
+      <div class="topbar__title">
+        <span class="topbar__badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><use href="#ic-fish"></use></svg>
+        </span>
+        <h1>Idle Lake Fishing</h1>
+      </div>
+      <div class="topbar__actions">
+        <button class="icon-btn" id="sound-btn" type="button" aria-label="Sound on or off" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-sound" id="sound-icon"></use></svg>
+        </button>
+        <button class="icon-btn" id="help-btn" type="button" aria-label="How to play">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-help"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="wallet">
+      <div class="chip chip--coins" id="coin-chip" aria-label="Coins">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-coin"></use></svg>
+        <div class="chip__text">
+          <b id="coin-count">40</b>
+          <span id="income-rate">≈ +0/min</span>
+        </div>
+      </div>
+      <div class="chip chip--season" id="season-chip" aria-label="Season">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-star"></use></svg>
+        <div class="chip__text">
+          <b id="season-label">Season 1</b>
+          <span id="season-bonus">No stars yet</span>
+        </div>
+      </div>
+      <button class="gift-btn" id="gift-btn" type="button" aria-label="Daily gift">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-gift"></use></svg>
+        <span class="gift-btn__dot" id="gift-dot" hidden></span>
+      </button>
+    </div>
+
+    <main class="layout">
+      <section class="pond-panel" aria-label="Loonbottom Lake">
+        <div class="scene" id="scene">
+          <div class="scene__art" id="scene-art"></div>
+          <button class="spot spot--dock" id="spot-dock" type="button" aria-label="Dock fishing spot">
+            <span class="spot__bobber" id="dock-bobber"></span>
+            <span class="spot__tag" id="dock-tag">Dock</span>
+          </button>
+          <button class="spot spot--boat" id="spot-boat" type="button" aria-label="Boat fishing spot">
+            <span class="spot__boat" id="boat-art"></span>
+            <span class="spot__bobber" id="boat-bobber"></span>
+            <span class="spot__tag" id="boat-tag">Boat</span>
+          </button>
+          <div class="catch-pop" id="catch-pop" aria-hidden="true"></div>
+        </div>
+        <button class="btn btn--primary btn--sell" id="sell-btn" type="button" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-coin"></use></svg>
+          <span class="btn--sell__text">
+            <b id="sell-title">Sell catch</b>
+            <small id="sell-sub">Tap a bite to fill the cooler</small>
+          </span>
+        </button>
+        <p class="pond-hint" id="pond-hint">Tap a bobbing spot to reel in a fish. Leftover fish stay in the cooler until you sell them.</p>
+      </section>
+
+      <section class="desk" aria-label="Lake controls">
+        <div class="desk__grid">
+          <button class="tile-btn" id="upgrades-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-rod"></use></svg>
+            <span>Upgrades</span>
+            <small id="rod-level">Rod Lv 1</small>
+          </button>
+          <button class="tile-btn" id="helpers-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-people"></use></svg>
+            <span>Helpers</span>
+            <small id="helper-count">None yet</small>
+          </button>
+          <button class="tile-btn" id="map-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-map"></use></svg>
+            <span>Lake map</span>
+            <small id="map-count">1 of 6</small>
+          </button>
+          <button class="tile-btn" id="book-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-book"></use></svg>
+            <span>Fish book</span>
+            <small id="book-count">0 of 13</small>
+          </button>
+          <button class="tile-btn" id="goals-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-flag"></use></svg>
+            <span>Goals</span>
+            <i class="badge" id="goals-badge" hidden>0</i>
+          </button>
+          <button class="tile-btn" id="season-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-star"></use></svg>
+            <span>Fresh season</span>
+            <small id="season-tile">Season 1</small>
+          </button>
+        </div>
+        <div class="desk-card desk-stats">
+          <div><span>Season</span><b id="stat-season">1</b></div>
+          <div><span>Fish caught</span><b id="stat-caught">0</b></div>
+          <div><span>Best catch</span><b id="stat-best">—</b></div>
+        </div>
+        <div class="desk-card desk-goals">
+          <h2>Next goals</h2>
+          <ul class="desk-goals__list" id="desk-goal-list"></ul>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <footer class="foot">
+      <a href="../">← All Bochek Games</a>
+      <span>games.bochek.com/idle-lake-fishing</span>
+    </footer>
+  </div>
+
+  <div class="overlay" id="modal" hidden>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"></div>
+  </div>
+
+  <script src="game.js"></script>
+  <script src="art.js"></script>
+  <script src="game-ui.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
