@@ -7,7 +7,10 @@ The games menu for [games.bochek.com](https://games.bochek.com). It is plain HTM
 - `index.html` — the page, the game list at the top of the `<script>`, the card code, and the original SVG icons and artwork.
 - `styles.css` — colors, type, card layout, and phone rules.
 - `favicon.svg` — the small crown icon in the browser tab.
-- `town/` — Lake Country, the idle town builder. It has its own `index.html`, `styles.css`, `game.js`, and `favicon.svg`.
+- `manifest.webmanifest` — the home screen app info for the menu (name, start page, colors, icons).
+- `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` — the menu home screen icons.
+- `sw.js` — the menu service worker. It caches the menu files so the menu opens offline, and it stays out of game folders.
+- `town/` — Lake Country, the idle town builder. It has its own `index.html`, `styles.css`, `game.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `README.md` — this guide.
 
 ## Add a new game
@@ -75,3 +78,72 @@ Open `index.html` in a browser. To serve it locally instead, run `python3 -m htt
 ## Lake Country (`town/`)
 
 Lake Country is a small idle town builder. It saves in the browser with `localStorage`, so there is no backend. To change the shops, costs, managers or milestones, open `town/game.js` and edit the `BUILDINGS` and `MILESTONES` lists near the top. To change the town picture, edit the SVG inside `town/index.html`.
+
+## Home screen icons and offline workers
+
+Each page can be added to a phone home screen as its own icon. The menu and Lake Country each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
+
+### Files for the menu (site root)
+
+- `manifest.webmanifest`
+- `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` (180×180)
+- `sw.js`
+
+### Files for Lake Country (`town/`)
+
+- `town/manifest.webmanifest`
+- `town/icon-192.png`, `town/icon-512.png`, `town/icon-maskable-512.png`, `town/apple-touch-icon.png` (180×180)
+- `town/sw.js`
+
+### Give a new game its own icon and offline worker
+
+Put the new game in its own folder, for example `word/`. Then:
+
+1. Make four PNG icons in that folder: `icon-192.png` (192×192), `icon-512.png` (512×512), `icon-maskable-512.png` (512×512, with the art kept inside the middle 80% so a round mask does not cut it), and `apple-touch-icon.png` (180×180). Use the game's own art and colors so it is easy to tell apart from the menu icon. Keep the background full, with no transparent edges.
+2. Add `word/manifest.webmanifest`:
+
+```json
+{
+  "name": "Your Game",
+  "short_name": "Your Game",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6ecd8",
+  "theme_color": "#f6ecd8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
+```
+
+3. Copy `town/sw.js` to `word/sw.js`. Change `CACHE_NAME` to a new name, for example `"your-game-v1"`, and change the `GAME_FILES` list to the files in that folder (page, styles, scripts, favicon, manifest, icons). Keep the scope check as it is. The browser limits this worker to its own folder, so it cannot control the menu or other games.
+4. In `word/index.html`, add these lines in the `<head>`:
+
+```html
+<meta name="theme-color" content="#f6ecd8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Your Game">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+```
+
+5. Register the worker at the end of `word/index.html`, just before `</body>`:
+
+```html
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {});
+    });
+  }
+</script>
+```
+
+6. Do not add the game folder to the root `sw.js`. The root worker skips any path with a slash after the site root, so game folders are left to their own workers.
+
+When you change a cached file later, change the cache name (for example `v1` to `v2`) so phones pick up the new files.
