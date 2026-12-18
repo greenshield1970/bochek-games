@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="15" fill="#172b45"/>
+  <circle cx="54" cy="9" r="17" fill="#1e3a59"/>
+  <circle cx="6" cy="60" r="18" fill="#1c3654"/>
+  <!-- a chunky ivory tile with a blue bubble ring and a number, one red tile peeking behind -->
+  <g stroke="#0e1f33" stroke-width="2.6" stroke-linejoin="round">
+    <rect x="21" y="16" width="34" height="42" rx="8" fill="#c9562a" transform="rotate(9 38 37)"/>
+    <rect x="11" y="10" width="36" height="44" rx="8.5" fill="#fffaf0"/>
+  </g>
+  <path d="M19 15.5h20" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+  <circle cx="29" cy="27" r="8.2" fill="none" stroke="#1d5fa6" stroke-width="3.4"/>
+  <circle cx="29" cy="27" r="3" fill="#1d5fa6"/>
+  <text x="29" y="46.5" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="15" text-anchor="middle" dominant-baseline="central" fill="#172b45">3</text>
+</svg>

@@ -1,0 +1,16 @@
+{
+  "name": "Mahjong Solitaire",
+  "short_name": "Mahjong",
+  "description": "A free tile-matching solitaire on the classic turtle layout of 144 tiles. Tap a free tile, then its matching twin, and clear the board. Hints, shuffle and undo included.",
+  "start_url": "/mahjong/",
+  "scope": "/mahjong/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6ecd8",
+  "theme_color": "#f6ecd8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
