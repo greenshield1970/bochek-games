@@ -36,7 +36,9 @@
         <h2 id="games-title">Games</h2>
         <p class="game-count" id="game-count"></p>
       </div>
+      <div class="genre-filter" id="genre-filter" role="group" aria-label="Filter games by genre"></div>
       <div class="game-grid" id="game-grid"></div>
+      <p class="game-empty" id="game-empty" hidden></p>
       <noscript>
         <p class="noscript">Turn on JavaScript to see the game cards, or go straight to <a href="https://chessstrategia.bochek.com/">ChessStrategia</a> or <a href="town/">Lake Country</a>.</p>
       </noscript>
@@ -181,27 +183,76 @@
     // Add one entry per game. Copy an entry, change its details, save.
     // icon is optional: "crown", "lake" or "spark". Games without an icon use "spark".
     // url can be a full https link or a relative path like "town/".
+    // genres: one or more ids from the genres list below, for example ["idle", "building"].
     const games = [
       {
         name: "ChessStrategia",
         description: "A chess variant game where pieces evolve and kings multiply.",
         url: "https://chessstrategia.bochek.com/",
-        icon: "crown"
+        icon: "crown",
+        genres: ["strategy", "board"]
       },
       {
         name: "Lake Country",
         description: "A cozy idle town builder by the lake. Tap, upgrade the town, hire managers, and collect coins with no limit.",
         url: "town/",
-        icon: "lake"
+        icon: "lake",
+        genres: ["idle", "building"]
       }
+    ];
+    // ─────────────────────────────────────────────────────────────────
+
+    // ── Genre list ───────────────────────────────────────────────────
+    // The filter chips use this list and this order. To add a genre, add it here,
+    // then use its id in a game's genres list above.
+    const genres = [
+      { id: "idle", label: "Idle" },
+      { id: "building", label: "Building" },
+      { id: "strategy", label: "Strategy" },
+      { id: "word", label: "Word" },
+      { id: "puzzle", label: "Puzzle" },
+      { id: "cards", label: "Cards" },
+      { id: "board", label: "Board" }
     ];
     // ─────────────────────────────────────────────────────────────────
 
     (function renderGames() {
       const grid = document.getElementById("game-grid");
       const count = document.getElementById("game-count");
+      const filterRow = document.getElementById("genre-filter");
+      const emptyEl = document.getElementById("game-empty");
       const svgNS = "http://www.w3.org/2000/svg";
       const artIcons = ["crown", "lake", "spark"];
+      const cards = [];
+      let activeGenre = null;
+
+      function genreLabel(id) {
+        for (let i = 0; i < genres.length; i++) if (genres[i].id === id) return genres[i].label;
+        return "";
+      }
+
+      function gameGenres(game) {
+        return Array.isArray(game.genres) ? game.genres.map(function (g) { return String(g).toLowerCase(); }) : [];
+      }
+
+      // Build the filter chips: All first, then one chip per genre.
+      function addChip(id, label) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "genre-chip";
+        chip.dataset.genre = id;
+        chip.textContent = label;
+        chip.setAttribute("aria-pressed", "false");
+        chip.addEventListener("click", function () {
+          const next = id === "" ? null : id;
+          // Tapping the active chip again clears the filter.
+          setFilter(activeGenre === next ? null : next, true);
+        });
+        filterRow.appendChild(chip);
+        return chip;
+      }
+      const chips = [addChip("", "All")];
+      genres.forEach(function (g) { chips.push(addChip(g.id, g.label)); });
 
       function makeIcon(symbolId, viewBox, className) {
         const svg = document.createElementNS(svgNS, "svg");
@@ -275,19 +326,61 @@
 
         card.appendChild(body);
         card.appendChild(art);
+        cards.push({ card: card, genres: gameGenres(game) });
         grid.appendChild(card);
       });
 
       grid.classList.toggle("game-grid--single", games.length === 1);
       if (games.length === 0) {
         count.textContent = "";
-        const empty = document.createElement("p");
-        empty.className = "game-empty";
-        empty.textContent = "The first game is almost ready. Check back soon.";
-        grid.appendChild(empty);
-      } else {
-        count.textContent = games.length === 1 ? "1 game ready to play" : games.length + " games ready to play";
+        emptyEl.textContent = "The first game is almost ready. Check back soon.";
+        emptyEl.hidden = false;
       }
+
+      function genreFromUrl() {
+        let raw = "";
+        try {
+          raw = (new URLSearchParams(window.location.search).get("genre") || "").toLowerCase();
+        } catch (error) {
+          raw = "";
+        }
+        return genreLabel(raw) ? raw : null;
+      }
+
+      function setFilter(genreId, push) {
+        activeGenre = genreId && genreLabel(genreId) ? genreId : null;
+        chips.forEach(function (chip) {
+          const on = (chip.dataset.genre || null) === activeGenre;
+          chip.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        let shown = 0;
+        cards.forEach(function (entry) {
+          const show = !activeGenre || entry.genres.indexOf(activeGenre) !== -1;
+          entry.card.hidden = !show;
+          if (show) shown += 1;
+        });
+        if (games.length > 0) {
+          if (activeGenre) {
+            count.textContent = shown + (shown === 1 ? " game" : " games") + " in " + genreLabel(activeGenre);
+            emptyEl.hidden = shown !== 0;
+            if (shown === 0) emptyEl.textContent = "No " + genreLabel(activeGenre) + " games yet. More games are on the way.";
+          } else {
+            count.textContent = games.length === 1 ? "1 game ready to play" : games.length + " games ready to play";
+            emptyEl.hidden = true;
+          }
+        }
+        if (push) {
+          try {
+            const url = new URL(window.location.href);
+            if (activeGenre) url.searchParams.set("genre", activeGenre);
+            else url.searchParams.delete("genre");
+            window.history.pushState({ genre: activeGenre || "" }, "", url.pathname + url.search + url.hash);
+          } catch (error) { /* file:// or old browser: the filter still works */ }
+        }
+      }
+
+      window.addEventListener("popstate", function () { setFilter(genreFromUrl(), false); });
+      setFilter(genreFromUrl(), false);
     })();
   </script>
 </body>
