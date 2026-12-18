@@ -1,274 +1,34 @@
-/* Lake Country — a small idle town builder. Plain JavaScript, no build step. */
+/* Lake Country — shops, actions, input and start. Load after core.js. */
 (function () {
   "use strict";
+  var LC = window.LC;
+  var state = LC.state;
+  var SAVE_KEY = LC.SAVE_KEY, UNLOCK_LEVEL = LC.UNLOCK_LEVEL, SEASON_BONUS = LC.SEASON_BONUS, SEASON_UNLOCK_INDEX = LC.SEASON_UNLOCK_INDEX;
+  var OFFLINE_MIN_SECONDS = LC.OFFLINE_MIN_SECONDS, EVENT_SHOP_STEP = LC.EVENT_SHOP_STEP, EVENT_SHOP_MAX = LC.EVENT_SHOP_MAX;
+  var PERK_MAX = LC.PERK_MAX, RUSH_MS = LC.RUSH_MS, RUSH_GAP_MS = LC.RUSH_GAP_MS;
+  var EVENTS = LC.EVENTS, ACHIEVEMENTS = LC.ACHIEVEMENTS, PERKS = LC.PERKS, BUILDINGS = LC.BUILDINGS, MILESTONES = LC.MILESTONES;
+  var $ = LC.$;
+  var fmt = LC.fmt, fmtRate = LC.fmtRate, fmtTime = LC.fmtTime, fmtClock = LC.fmtClock;
+  var chainBoost = LC.chainBoost, rate = LC.rate, totalRate = LC.totalRate, tapValue = LC.tapValue, offlineMult = LC.offlineMult;
+  var upgradeCost = LC.upgradeCost, managerCost = LC.managerCost, isUnlocked = LC.isUnlocked, totalLevels = LC.totalLevels;
+  var globalMult = LC.globalMult, milestoneBonus = LC.milestoneBonus, achievementBonus = LC.achievementBonus, eventShopBonus = LC.eventShopBonus;
+  var currentEvent = LC.currentEvent, syncEvent = LC.syncEvent, eventReward = LC.eventReward, eventShopPrice = LC.eventShopPrice, perkCost = LC.perkCost;
+  var tierFor = LC.tierFor, freshState = LC.freshState, copyState = LC.copyState, loadState = LC.loadState, save = LC.save;
+  var setText = LC.setText, bounce = LC.bounce, floatAt = LC.floatAt, sparkAt = LC.sparkAt, rippleAt = LC.rippleAt, toast = LC.toast;
+  var openModal = LC.openModal, closeModal = LC.closeModal;
+  var render = LC.render, updateScene = LC.updateScene, scenePoint = LC.scenePoint, buildAchievements = LC.buildAchievements;
+  var cardEls = LC.cardEls, sceneEls = LC.sceneEls, prevTiers = LC.prevTiers, achEls = LC.achEls;
+  var hintEl = LC.hintEl, hintClose = LC.hintClose, sceneWrap = LC.sceneWrap, sceneFloats = LC.sceneFloats;
+  var eventClaim = LC.eventClaim, eventShopBtn = LC.eventShopBtn, perkTapBtn = LC.perkTapBtn, perkOfflineBtn = LC.perkOfflineBtn, rushBtn = LC.rushBtn;
+  var seasonBtn = LC.seasonBtn, seasonModal = LC.seasonModal, seasonModalText = LC.seasonModalText, seasonConfirm = LC.seasonConfirm, seasonCancel = LC.seasonCancel, seasonCancelX = LC.seasonCancelX;
+  var helpBtn = LC.helpBtn, helpModal = LC.helpModal, helpClose = LC.helpClose, helpDone = LC.helpDone;
+  var settingsBtn = LC.settingsBtn, settingsModal = LC.settingsModal, settingsClose = LC.settingsClose;
+  var resetStart = LC.resetStart, resetConfirm = LC.resetConfirm, resetCancel = LC.resetCancel, resetErase = LC.resetErase;
+  var awayModal = LC.awayModal, awayTime = LC.awayTime, awayCoins = LC.awayCoins, awayBtn = LC.awayBtn;
+  var shopsEl = LC.shopsEl;
 
-  // ── Tuning ───────────────────────────────────────────────────────
-  var SAVE_KEY = "lakeCountrySave_v1";
-  var UPGRADE_GROWTH = 1.16;      // each level costs this much more than the last
-  var UNLOCK_LEVEL = 5;           // level a shop needs to open the next shop
-  var CHAIN_BOOST = 0.12;         // +12% income per level of the shop before it
-  var MANAGER_COST_MULT = 8;      // manager costs this many times the base cost
-  var SEASON_BONUS = 0.25;        // permanent +25% coins per finished season
-  var TAP_RATE_SHARE = 0.05;      // a tap also earns 5% of base income per second
-  var OFFLINE_MIN_SECONDS = 45;   // shorter breaks are credited quietly
-  var SEASON_UNLOCK_INDEX = 4;    // the Shoreline Supper Club opens New Season
-
-  // ── The chain of shops ───────────────────────────────────────────
-  // Each shop feeds the next. Raise one to level 5 to open the next.
-  var BUILDINGS = [
-    { id: "farm",     name: "Farm Stand",            blurb: "Sweet corn and tomatoes, straight from the field.",   baseCost: 15,        baseRate: 0.5 },
-    { id: "bakery",   name: "Corn Crib Bakery",      blurb: "Bakes farm stand corn into pies and warm bread.",     baseCost: 110,       baseRate: 3 },
-    { id: "creamery", name: "Lake Creamery",         blurb: "Churns local dairy into custard and ice cream.",      baseCost: 1200,      baseRate: 16 },
-    { id: "market",   name: "Main Street Market",    blurb: "Sells the whole town's goods under one roof.",       baseCost: 13000,     baseRate: 90 },
-    { id: "supper",   name: "Shoreline Supper Club", blurb: "Friday fish fry and pie with a lake view.",          baseCost: 150000,    baseRate: 500 },
-    { id: "dock",     name: "Bay Boat Dock",         blurb: "Rents pontoons and kayaks to lake visitors.",        baseCost: 1800000,   baseRate: 2800 },
-    { id: "brewery",  name: "Lakeside Brewery",      blurb: "Brews a cold one for every dock chair.",             baseCost: 22000000,  baseRate: 16000 },
-    { id: "resort",   name: "Grand View Resort",     blurb: "Cabins, sunsets, and a dock for every boat.",        baseCost: 260000000, baseRate: 95000 }
-  ];
-
-  // Town milestones: total shop levels reached, bonus kept forever.
-  var MILESTONES = [
-    { levels: 15,  name: "Harvest Fair",            bonus: 0.10 },
-    { levels: 30,  name: "Pie Contest",             bonus: 0.15 },
-    { levels: 60,  name: "Fireworks over the Lake", bonus: 0.25 },
-    { levels: 120, name: "Town Hall Clock",         bonus: 0.40 },
-    { levels: 240, name: "Grand Lake Light",        bonus: 0.60 }
-  ];
-
-  var SUFFIXES = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc", "UDc", "DDc", "TDc", "QaDc", "QiDc", "SxDc", "SpDc", "OcDc", "NoDc", "Vg"];
-
-  // ── Number and time formatting ───────────────────────────────────
-  function fmt(n) {
-    if (!isFinite(n) || n <= 0) return "0";
-    if (n < 1000) return String(Math.floor(n));
-    var tier = Math.floor(Math.log10(n) / 3);
-    if (tier >= SUFFIXES.length) return n.toExponential(2);
-    var v = n / Math.pow(1000, tier);
-    var digits = v < 10 ? 2 : v < 100 ? 1 : 0;
-    var s = v.toFixed(digits);
-    if (s.indexOf(".") !== -1) s = s.replace(/\.?0+$/, "");
-    if (Number(s) >= 1000) {
-      tier += 1;
-      v = v / 1000;
-      if (tier >= SUFFIXES.length) return n.toExponential(2);
-      s = v.toFixed(2).replace(/\.?0+$/, "");
-    }
-    return s + SUFFIXES[tier];
-  }
-
-  function fmtRate(n) {
-    if (!isFinite(n) || n <= 0) return "0";
-    if (n < 10) return (Math.floor(n * 10) / 10).toFixed(1).replace(/\.0$/, "");
-    if (n < 1000) return String(Math.floor(n));
-    return fmt(n);
-  }
-
-  function fmtTime(seconds) {
-    var sec = Math.max(0, Math.floor(seconds));
-    if (sec < 60) return sec + (sec === 1 ? " second" : " seconds");
-    var units = [["week", 604800], ["day", 86400], ["hour", 3600], ["minute", 60]];
-    var parts = [];
-    var rest = sec;
-    for (var u = 0; u < units.length && parts.length < 2; u++) {
-      var q = Math.floor(rest / units[u][1]);
-      if (q > 0) {
-        parts.push(q + " " + units[u][0] + (q > 1 ? "s" : ""));
-        rest -= q * units[u][1];
-      }
-    }
-    return parts.join(", ");
-  }
-
-  function num(v) {
-    return typeof v === "number" && isFinite(v) && v > 0 ? v : 0;
-  }
-  function clampInt(v, max) {
-    return typeof v === "number" && isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0;
-  }
-
-  // ── State ────────────────────────────────────────────────────────
-  function freshState() {
-    return {
-      coins: 0,
-      levels: BUILDINGS.map(function () { return 0; }),
-      managers: BUILDINGS.map(function () { return false; }),
-      pending: BUILDINGS.map(function () { return 0; }),
-      seasons: 0,
-      milestones: MILESTONES.map(function () { return false; }),
-      hintDone: false,
-      totalTaps: 0,
-      lastSeen: Date.now()
-    };
-  }
-
-  var state = freshState();
-
-  function loadState() {
-    try {
-      var raw = localStorage.getItem(SAVE_KEY);
-      if (!raw) return null;
-      var data = JSON.parse(raw);
-      if (!data || typeof data !== "object") return null;
-      var s = freshState();
-      s.coins = num(data.coins);
-      s.levels = BUILDINGS.map(function (b, i) { return clampInt(data.levels && data.levels[i], 99999); });
-      s.managers = BUILDINGS.map(function (b, i) { return !!(data.managers && data.managers[i]); });
-      s.pending = BUILDINGS.map(function (b, i) { return num(data.pending && data.pending[i]); });
-      s.seasons = clampInt(data.seasons, 99999);
-      s.milestones = MILESTONES.map(function (m, i) { return !!(data.milestones && data.milestones[i]); });
-      s.hintDone = !!data.hintDone;
-      s.totalTaps = clampInt(data.totalTaps, 1e12);
-      s.lastSeen = typeof data.lastSeen === "number" && isFinite(data.lastSeen) ? data.lastSeen : Date.now();
-      // A manager always keeps its shop clean.
-      for (var i = 0; i < BUILDINGS.length; i++) {
-        if (s.managers[i] && s.pending[i] > 0) { s.coins += s.pending[i]; s.pending[i] = 0; }
-      }
-      return s;
-    } catch (e) {
-      return null;
-    }
-  }
-
-  function save() {
-    try {
-      if (!document.hidden) state.lastSeen = Date.now();
-      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-    } catch (e) { /* private mode or full storage: the game still plays */ }
-  }
-
-  // ── Derived numbers ──────────────────────────────────────────────
-  function milestoneBonus() {
-    var b = 0;
-    for (var i = 0; i < MILESTONES.length; i++) if (state.milestones[i]) b += MILESTONES[i].bonus;
-    return b;
-  }
-  function globalMult() {
-    return (1 + SEASON_BONUS * state.seasons) * (1 + milestoneBonus());
-  }
-  function chainBoost(i) {
-    return i === 0 ? 0 : CHAIN_BOOST * state.levels[i - 1];
-  }
-  function baseRate(i) {
-    var l = state.levels[i];
-    if (l <= 0) return 0;
-    return BUILDINGS[i].baseRate * l * (1 + chainBoost(i));
-  }
-  function rate(i) {
-    return baseRate(i) * globalMult();
-  }
-  function totalBaseRate() {
-    var sum = 0;
-    for (var i = 0; i < BUILDINGS.length; i++) sum += baseRate(i);
-    return sum;
-  }
-  function totalRate() {
-    return totalBaseRate() * globalMult();
-  }
-  function tapValue() {
-    return (1 + TAP_RATE_SHARE * totalBaseRate()) * globalMult();
-  }
-  function upgradeCost(i) {
-    return Math.ceil(BUILDINGS[i].baseCost * Math.pow(UPGRADE_GROWTH, state.levels[i]));
-  }
-  function managerCost(i) {
-    return Math.ceil(BUILDINGS[i].baseCost * MANAGER_COST_MULT);
-  }
-  function isUnlocked(i) {
-    return i === 0 || state.levels[i - 1] >= UNLOCK_LEVEL;
-  }
-  function totalLevels() {
-    var sum = 0;
-    for (var i = 0; i < BUILDINGS.length; i++) sum += state.levels[i];
-    return sum;
-  }
-
-  // ── DOM refs ─────────────────────────────────────────────────────
-  var $ = function (id) { return document.getElementById(id); };
-  var coinTotal = $("coin-total");
-  var rateTotal = $("rate-total");
-  var tapTotal = $("tap-total");
-  var seasonPill = $("season-pill");
-  var multPill = $("mult-pill");
-  var hintEl = $("hint");
-  var hintClose = $("hint-close");
-  var sceneWrap = $("scene-wrap");
-  var sceneFloats = $("scene-floats");
-  var shopsEl = $("shops");
-  var shopsNote = $("shops-note");
-  var milesNext = $("miles-next");
-  var milesBar = $("miles-bar");
-  var milesFill = $("miles-fill");
-  var milesDone = $("miles-done");
-  var seasonText = $("season-text");
-  var seasonPreview = $("season-preview");
-  var seasonBtn = $("season-btn");
-  var settingsBtn = $("settings-btn");
-  var settingsModal = $("settings-modal");
-  var settingsClose = $("settings-close");
-  var resetStart = $("reset-start");
-  var resetConfirm = $("reset-confirm");
-  var resetCancel = $("reset-cancel");
-  var resetErase = $("reset-erase");
-  var seasonModal = $("season-modal");
-  var seasonModalText = $("season-modal-text");
-  var seasonConfirm = $("season-confirm");
-  var seasonCancel = $("season-cancel");
-  var seasonCancelX = $("season-cancel-x");
-  var awayModal = $("away-modal");
-  var awayTime = $("away-time");
-  var awayCoins = $("away-coins");
-  var awayBtn = $("away-collect");
-  var toastsEl = $("toasts");
-
-  var sceneEls = [];
-  var cardEls = [];
-  var lastFocus = null;
-  var awayGain = 0;
-
-  // ── Small helpers ────────────────────────────────────────────────
-  function bounce(el, cls) {
-    if (!el) return;
-    el.classList.remove(cls);
-    void el.offsetWidth;
-    el.classList.add(cls);
-    setTimeout(function () { el.classList.remove(cls); }, 420);
-  }
-
-  function floatAt(host, text, x, y, big) {
-    var span = document.createElement("span");
-    span.className = "float" + (big ? " float--big" : "");
-    span.textContent = text;
-    span.style.left = x + "px";
-    span.style.top = y + "px";
-    host.appendChild(span);
-    var kill = function () { if (span.parentNode) span.parentNode.removeChild(span); };
-    span.addEventListener("animationend", kill);
-    setTimeout(kill, 1400);
-  }
-
-  function toast(text) {
-    var t = document.createElement("div");
-    t.className = "toast";
-    t.textContent = text;
-    toastsEl.appendChild(t);
-    while (toastsEl.children.length > 3) toastsEl.removeChild(toastsEl.firstElementChild);
-    setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 3300);
-  }
-
-  function openModal(overlay, focusEl) {
-    lastFocus = document.activeElement;
-    overlay.hidden = false;
-    requestAnimationFrame(function () { overlay.classList.add("is-open"); });
-    document.body.classList.add("modal-open");
-    setTimeout(function () { if (focusEl) focusEl.focus(); }, 40);
-  }
-
-  function closeModal(overlay) {
-    overlay.classList.remove("is-open");
-    document.body.classList.remove("modal-open");
-    setTimeout(function () { overlay.hidden = true; }, 180);
-    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
-  }
+  LC.renderCard = renderCard;
+  LC.checkAchievements = checkAchievements;
 
   // ── Cards ────────────────────────────────────────────────────────
   function cardHTML(i) {
@@ -339,11 +99,11 @@
     c.root.classList.toggle("is-owned", owned);
     c.root.classList.toggle("is-locked", !owned && !unlocked);
 
-    c.rateNum.textContent = owned ? fmtRate(rate(i)) : "—";
-    c.rateUnit.textContent = owned ? "/sec" : "";
+    setText(c.rateNum, owned ? fmtRate(rate(i)) : "—");
+    setText(c.rateUnit, owned ? "/sec" : "");
 
-    if (owned) c.level.textContent = "Level " + lvl;
-    else c.level.textContent = unlocked ? "Ready to build" : "Locked";
+    if (owned) setText(c.level, "Level " + lvl);
+    else setText(c.level, unlocked ? "Ready to build" : "Locked");
 
     var chainText = "";
     if (owned) {
@@ -352,12 +112,12 @@
     } else if (!unlocked) {
       chainText = "Opens after " + BUILDINGS[i - 1].name;
     }
-    c.chain.textContent = chainText;
+    setText(c.chain, chainText);
 
     // Pending pile (only for shops without a manager)
     var showPile = owned && !state.managers[i] && state.pending[i] >= 1;
     c.pile.classList.toggle("is-on", showPile);
-    if (showPile) c.pileNum.textContent = fmt(state.pending[i]);
+    if (showPile) setText(c.pileNum, fmt(state.pending[i]));
     c.root.classList.toggle("is-collectable", showPile);
 
     // Progress bar
@@ -386,23 +146,23 @@
     }
     c.prog.hidden = !showProg;
     if (showProg) {
-      c.progText.textContent = progText;
+      setText(c.progText, progText);
       c.fill.style.width = pct + "%";
     }
 
     // Actions
     c.actions.hidden = !owned && !unlocked;
     if (!owned) {
-      c.buyLabel.textContent = i === 0 ? "Build" : "Open";
-      c.buyCost.textContent = fmt(upgradeCost(i));
+      setText(c.buyLabel, i === 0 ? "Build" : "Open");
+      setText(c.buyCost, fmt(upgradeCost(i)));
       c.buy.disabled = state.coins < upgradeCost(i);
       c.hire.hidden = true;
       c.hire.style.display = "none";
       c.auto.classList.remove("is-on");
     } else {
       var cost = upgradeCost(i);
-      c.buyLabel.textContent = "Upgrade";
-      c.buyCost.textContent = fmt(cost);
+      setText(c.buyLabel, "Upgrade");
+      setText(c.buyCost, fmt(cost));
       c.buy.disabled = state.coins < cost;
       if (state.managers[i]) {
         c.hire.hidden = true;
@@ -412,84 +172,9 @@
         var mcost = managerCost(i);
         c.hire.hidden = false;
         c.hire.style.display = "";
-        c.hireCost.textContent = fmt(mcost);
+        setText(c.hireCost, fmt(mcost));
         c.hire.disabled = state.coins < mcost;
         c.auto.classList.remove("is-on");
-      }
-    }
-  }
-
-  function render() {
-    coinTotal.textContent = fmt(state.coins);
-    rateTotal.textContent = "+" + fmtRate(totalRate()) + " /sec";
-    tapTotal.textContent = fmtRate(tapValue());
-    seasonPill.textContent = "Season " + (state.seasons + 1);
-    multPill.textContent = "×" + globalMult().toFixed(2);
-
-    var lastOwned = -1;
-    var openCount = 0;
-    for (var i = 0; i < BUILDINGS.length; i++) {
-      if (state.levels[i] > 0) { lastOwned = i; openCount += 1; }
-    }
-    for (var j = 0; j < BUILDINGS.length; j++) renderCard(j, lastOwned);
-
-    var lvCount = totalLevels();
-    shopsNote.textContent = openCount === 0
-      ? "No shops yet"
-      : openCount + (openCount === 1 ? " shop open" : " shops open") + " · " + lvCount + (lvCount === 1 ? " level" : " levels");
-
-    // Milestones
-    var tl = totalLevels();
-    var nextIdx = -1;
-    var earned = [];
-    for (var m = 0; m < MILESTONES.length; m++) {
-      if (state.milestones[m]) earned.push(MILESTONES[m]);
-      else if (nextIdx === -1) nextIdx = m;
-    }
-    if (nextIdx === -1) {
-      milesNext.textContent = "Every town milestone is done. All coin bonuses are active.";
-      milesBar.hidden = true;
-    } else {
-      var ms = MILESTONES[nextIdx];
-      milesBar.hidden = false;
-      milesNext.textContent = "Next: " + ms.name + " — reach " + ms.levels + " total shop levels for +" + Math.round(ms.bonus * 100) + "% coins. You have " + tl + ".";
-      milesFill.style.width = Math.min(100, tl / ms.levels * 100) + "%";
-    }
-    milesDone.textContent = earned.length
-      ? earned.length + " of " + MILESTONES.length + " earned (" + earned.map(function (e) { return e.name + " +" + Math.round(e.bonus * 100) + "%"; }).join(", ") + "). Bonuses stay forever."
-      : "No milestones yet. Every shop level counts toward the first one.";
-
-    // New Season
-    var seasonOpen = state.seasons > 0 || state.levels[SEASON_UNLOCK_INDEX] > 0;
-    if (!seasonOpen) {
-      var sup = BUILDINGS[SEASON_UNLOCK_INDEX].name;
-      seasonText.textContent = "A New Season opens once you build the " + sup + ". Then you can start fresh for a permanent coin boost.";
-      seasonPreview.textContent = "Build the " + sup + " to open it. It costs " + fmt(BUILDINGS[SEASON_UNLOCK_INDEX].baseCost) + " coins after " + BUILDINGS[SEASON_UNLOCK_INDEX - 1].name + " reaches level " + UNLOCK_LEVEL + ".";
-      seasonBtn.disabled = true;
-      seasonBtn.textContent = "Opens with the Supper Club";
-    } else {
-      var before = globalMult();
-      var after = (1 + SEASON_BONUS * (state.seasons + 1)) * (1 + milestoneBonus());
-      seasonText.textContent = "Start fresh: your coins, shops, managers and upgrades reset to zero. In return, every coin you earn from now on gets a permanent boost. Each season you finish adds +25% to all coins, forever.";
-      seasonPreview.textContent = "Season " + (state.seasons + 1) + " gives ×" + before.toFixed(2) + " coins now. After a reset, Season " + (state.seasons + 2) + " will give ×" + after.toFixed(2) + ". Your milestones stay.";
-      seasonBtn.disabled = false;
-      seasonBtn.textContent = "Start Season " + (state.seasons + 2);
-    }
-  }
-
-  function updateScene(popIndex) {
-    for (var i = 0; i < BUILDINGS.length; i++) {
-      var g = sceneEls[i];
-      if (!g) continue;
-      var lvl = state.levels[i];
-      var built = lvl > 0;
-      g.classList.toggle("is-built", built);
-      g.setAttribute("data-tier", String(lvl >= 10 ? 3 : lvl >= 5 ? 2 : built ? 1 : 0));
-      if (popIndex === i && built) {
-        g.classList.remove("is-popping");
-        void g.getBoundingClientRect();
-        g.classList.add("is-popping");
-        (function (el) { setTimeout(function () { el.classList.remove("is-popping"); }, 620); })(g);
       }
     }
   }
@@ -508,6 +193,28 @@
     return changed;
   }
 
+  function checkAchievements() {
+    var changed = false;
+    for (var i = 0; i < ACHIEVEMENTS.length; i++) {
+      if (!state.achievements[i] && ACHIEVEMENTS[i].test()) {
+        state.achievements[i] = true;
+        changed = true;
+        toast("Achievement: " + ACHIEVEMENTS[i].name + "! All coins +2% forever.");
+      }
+    }
+    return changed;
+  }
+
+  function addEventProgress(kind, n) {
+    var ev = currentEvent();
+    if (state.event.claimed || ev.goalType !== kind) return;
+    var before = state.event.goal;
+    state.event.goal = Math.min(ev.goal, state.event.goal + n);
+    if (before < ev.goal && state.event.goal >= ev.goal) {
+      toast(ev.name + " goal done! Claim your reward below.");
+    }
+  }
+
   function hideHint() {
     if (state.hintDone) return;
     state.hintDone = true;
@@ -523,7 +230,8 @@
     var was = state.levels[i];
     state.levels[i] += 1;
     bounce(cardEls[i].root, "is-bouncing");
-    updateScene(was === 0 ? i : -1);
+    updateScene();
+    addEventProgress("upgrade", 1);
     if (was === 0) {
       toast(i === 0 ? "The Farm Stand is open!" : BUILDINGS[i].name + " is open for business!");
       if (i === SEASON_UNLOCK_INDEX) toast("New Season is now open below. It is always your choice.");
@@ -532,6 +240,7 @@
       toast(BUILDINGS[i + 1].name + " is ready to build!");
     }
     checkMilestones();
+    checkAchievements();
     if (state.levels[1] > 0) hideHint();
     save();
     render();
@@ -545,6 +254,7 @@
     state.managers[i] = true;
     if (state.pending[i] > 0) { state.coins += state.pending[i]; state.pending[i] = 0; }
     bounce(cardEls[i].root, "is-bouncing");
+    checkAchievements();
     toast(BUILDINGS[i].name + " has a manager now. It earns on its own.");
     save();
     render();
@@ -564,6 +274,7 @@
       y = ev.clientY - r.top;
     }
     floatAt(el, "+" + fmt(amt), x, y, false);
+    sparkAt(el, x, y, 5);
     bounce(el, "is-bouncing");
     save();
     render();
@@ -581,15 +292,73 @@
       }
     }
     state.coins += collected;
+    addEventProgress("tap", 1);
     bounce(sceneWrap, "is-bouncing");
+    rippleAt(sceneFloats, x, y);
+    sparkAt(sceneFloats, x, y, 3);
     floatAt(sceneFloats, "+" + fmtRate(gain), x, y, true);
     if (collected >= 1) floatAt(sceneFloats, "Collected +" + fmt(collected), x, y - 36, false);
   }
 
+  // ── Event, perks, Rush Hour ──────────────────────────────────────
+  eventClaim.addEventListener("click", function () {
+    var ev = currentEvent();
+    if (state.event.claimed || state.event.goal < ev.goal) return;
+    var reward = eventReward();
+    state.coins += reward;
+    state.event.claimed = true;
+    state.eventWins += 1;
+    checkAchievements();
+    var pt = scenePoint(500, 300);
+    floatAt(sceneFloats, "+" + fmt(reward), pt.x, pt.y, true);
+    sparkAt(sceneFloats, pt.x, pt.y, 8);
+    toast("Event reward: +" + fmt(reward) + " coins!");
+    save();
+    render();
+  });
+
+  eventShopBtn.addEventListener("click", function () {
+    if (state.event.shopLevel >= EVENT_SHOP_MAX) return;
+    var cost = eventShopPrice();
+    if (state.coins < cost) return;
+    state.coins -= cost;
+    state.event.shopLevel += 1;
+    var ev = currentEvent();
+    toast(ev.shopName + " bought! All coins +" + Math.round(EVENT_SHOP_STEP * 100) + "% this week.");
+    save();
+    render();
+  });
+
+  function buyPerk(id) {
+    var lvl = state.perks[id] || 0;
+    if (lvl >= PERK_MAX) return;
+    var cost = perkCost(id);
+    if (state.coins < cost) return;
+    state.coins -= cost;
+    state.perks[id] = lvl + 1;
+    var pk = id === "tap" ? PERKS[0] : PERKS[1];
+    toast(pk.name + " is now level " + (lvl + 1) + ".");
+    save();
+    render();
+  }
+  perkTapBtn.addEventListener("click", function () { buyPerk("tap"); });
+  perkOfflineBtn.addEventListener("click", function () { buyPerk("offline"); });
+
+  rushBtn.addEventListener("click", function () {
+    var now = Date.now();
+    if (now < state.rushUntil || now < state.rushReadyAt) return;
+    state.rushUntil = now + RUSH_MS;
+    state.rushReadyAt = state.rushUntil + RUSH_GAP_MS;
+    toast("Rush Hour! All coins ×2 for 2 minutes.");
+    bounce(sceneWrap, "is-bouncing");
+    save();
+    render();
+  });
+
   // ── Offline earnings (no cap) ────────────────────────────────────
   function settleAway(seconds) {
     if (!(seconds > 0)) return;
-    var gain = totalRate() * seconds;
+    var gain = totalRate() * seconds * offlineMult();
     if (gain > 0) {
       state.coins += gain;
       if (seconds >= OFFLINE_MIN_SECONDS) {
@@ -608,6 +377,7 @@
     closeModal(awayModal);
     if (awayGain > 0) {
       floatAt(sceneFloats, "+" + fmt(awayGain), sceneWrap.offsetWidth / 2, sceneWrap.offsetHeight / 2, true);
+      sparkAt(sceneFloats, sceneWrap.offsetWidth / 2, sceneWrap.offsetHeight / 2, 8);
     }
     awayGain = 0;
     bounce(sceneWrap, "is-bouncing");
@@ -615,7 +385,7 @@
 
   // ── New Season ───────────────────────────────────────────────────
   function globalMultAfterReset() {
-    return (1 + SEASON_BONUS * (state.seasons + 1)) * (1 + milestoneBonus());
+    return (1 + SEASON_BONUS * (state.seasons + 1)) * (1 + milestoneBonus()) * (1 + achievementBonus()) * (1 + eventShopBonus()) * currentEvent().coinMult;
   }
 
   seasonBtn.addEventListener("click", function () {
@@ -636,12 +406,26 @@
     state.managers = BUILDINGS.map(function () { return false; });
     state.pending = BUILDINGS.map(function () { return 0; });
     closeModal(seasonModal);
-    updateScene(-1);
+    updateScene();
+    checkAchievements();
     render();
     save();
     toast("Season " + (state.seasons + 1) + " has begun! All coins are now ×" + globalMult().toFixed(2) + ".");
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
+
+  // ── Help sheet ───────────────────────────────────────────────────
+  function openHelp() {
+    openModal(helpModal, helpClose);
+    if (!state.helpSeen) {
+      state.helpSeen = true;
+      helpBtn.classList.remove("is-new");
+      save();
+    }
+  }
+  helpBtn.addEventListener("click", openHelp);
+  helpClose.addEventListener("click", function () { closeModal(helpModal); });
+  helpDone.addEventListener("click", function () { closeModal(helpModal); });
 
   // ── Settings and reset save ──────────────────────────────────────
   settingsBtn.addEventListener("click", function () {
@@ -662,9 +446,11 @@
   });
   resetErase.addEventListener("click", function () {
     try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
-    state = freshState();
-    updateScene(-1);
+    copyState(freshState());
+    syncEvent(Date.now());
+    updateScene();
     hintEl.hidden = false;
+    helpBtn.classList.add("is-new");
     closeModal(settingsModal);
     render();
     save();
@@ -677,6 +463,7 @@
     if (!settingsModal.hidden) closeModal(settingsModal);
     if (!seasonModal.hidden) closeModal(seasonModal);
     if (!awayModal.hidden) closeModal(awayModal);
+    if (!helpModal.hidden) closeModal(helpModal);
   });
 
   // ── Input on cards and scene ─────────────────────────────────────
@@ -711,6 +498,7 @@
 
   // ── Game loop ────────────────────────────────────────────────────
   var lastTick = performance.now();
+  var lastWeekCheck = 0;
 
   function advance(dt) {
     for (var i = 0; i < BUILDINGS.length; i++) {
@@ -735,6 +523,13 @@
     } else if (elapsed > 0) {
       advance(elapsed);
     }
+    if (now - lastWeekCheck > 5000) {
+      lastWeekCheck = now;
+      if (syncEvent(Date.now())) {
+        save();
+        toast("A new town event has started: " + currentEvent().name + "!");
+      }
+    }
     render();
     requestAnimationFrame(tick);
   }
@@ -753,7 +548,12 @@
 
   // ── Start ────────────────────────────────────────────────────────
   function init() {
+    var sceneEl = sceneWrap.querySelector(".scene");
+    if (sceneEl && !sceneEl.firstElementChild && window.LC_SCENE_A) {
+      sceneEl.innerHTML = window.LC_SCENE_A + (window.LC_SCENE_B || "");
+    }
     buildCards();
+    buildAchievements();
     for (var i = 0; i < BUILDINGS.length; i++) {
       var g = document.querySelector('.bldg[data-id="' + BUILDINGS[i].id + '"]');
       if (g) sceneEls.push(g);
@@ -761,17 +561,20 @@
 
     var loaded = loadState();
     var awaySeconds = 0;
+    var now = Date.now();
     if (loaded) {
-      state = loaded;
-      var now = Date.now();
+      copyState(loaded);
       awaySeconds = Math.max(0, (now - state.lastSeen) / 1000);
-      state.lastSeen = now;
     } else {
-      state = freshState();
+      copyState(freshState());
     }
+    state.lastSeen = now;
+    syncEvent(Date.now());
+    for (var t = 0; t < BUILDINGS.length; t++) prevTiers[t] = tierFor(state.levels[t]);
 
     hintEl.hidden = state.hintDone;
-    updateScene(-1);
+    helpBtn.classList.toggle("is-new", !state.helpSeen);
+    updateScene();
     render();
 
     if (awaySeconds >= 1) settleAway(awaySeconds);
