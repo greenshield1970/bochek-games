@@ -1,7 +1,7 @@
 /* Bochek Games menu service worker.
    It caches only the menu files at the site root so the menu opens offline.
    It never handles pages in game folders such as /town/. Those folders use their own workers. */
-const CACHE_NAME = "bochek-games-menu-v8";
+const CACHE_NAME = "bochek-games-menu-v9";
 const MENU_FILES = [
   "./",
   "./index.html",
@@ -10,6 +10,7 @@ const MENU_FILES = [
   "./menu-art-2.js",
   "./menu-art-wordle.js",
   "./menu-art-connections.js",
+  "./menu-art-strands.js",
   "./favicon.svg",
   "./manifest.webmanifest",
   "./icon-192.png",
