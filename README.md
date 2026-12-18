@@ -5,7 +5,7 @@ The games menu for [games.bochek.com](https://games.bochek.com). It is plain HTM
 ## Files
 
 - `index.html` — the page, the game list at the top of the `<script>`, and the card code.
-- `menu-art.js`, `menu-art-2.js`, `menu-art-wordle.js`, `menu-art-connections.js`, `menu-art-strands.js`, `menu-art-mini.js`, `menu-art-tiny-tower.js`, `menu-art-lake-fishing.js` — the original SVG icons and card artwork. `index.html` loads them before the menu script. `menu-art-wordle.js` adds the Daily Wordle card symbol to the sprite, `menu-art-connections.js` adds the Daily Connections card symbol, `menu-art-strands.js` adds the Daily Strands card symbol, `menu-art-mini.js` adds the Daily Mini Crossword card symbol, `menu-art-tiny-tower.js` adds the Tiny Tower card symbol, and `menu-art-lake-fishing.js` adds the Idle Lake Fishing card symbol.
+- `menu-art.js`, `menu-art-2.js`, `menu-art-wordle.js`, `menu-art-connections.js`, `menu-art-strands.js`, `menu-art-mini.js`, `menu-art-tiny-tower.js`, `menu-art-lake-fishing.js`, `menu-art-2048.js` — the original SVG icons and card artwork. `index.html` loads them before the menu script. `menu-art-wordle.js` adds the Daily Wordle card symbol to the sprite, `menu-art-connections.js` adds the Daily Connections card symbol, `menu-art-strands.js` adds the Daily Strands card symbol, `menu-art-mini.js` adds the Daily Mini Crossword card symbol, `menu-art-tiny-tower.js` adds the Tiny Tower card symbol, `menu-art-lake-fishing.js` adds the Idle Lake Fishing card symbol, and `menu-art-2048.js` adds the 2048 card symbol.
 - `styles.css` — colors, type, card layout, and phone rules.
 - `favicon.svg` — the small crown icon in the browser tab.
 - `manifest.webmanifest` — the home screen app info for the menu (name, start page, colors, icons).
@@ -22,6 +22,7 @@ The games menu for [games.bochek.com](https://games.bochek.com). It is plain HTM
 - `mini/` — Daily Mini Crossword, the daily 5 by 5 crossword. It has its own `index.html`, `styles.css`, `puzzles.js`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `tiny-tower/` — Tiny Tower, the cozy idle tower builder. It has its own `index.html`, `styles.css`, `game.js`, `art.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `idle-lake-fishing/` — Idle Lake Fishing, the cozy idle lake fishing game. It has its own `index.html`, `styles.css`, `game.js`, `art.js`, `art-2.js`, `game-ui.js`, `game-ui-sheets.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
+- `2048/` — 2048, the number slide-and-merge puzzle. It has its own `index.html`, `styles.css`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `README.md` — this guide.
 
 ## Add a new game
@@ -118,6 +119,13 @@ const games = [
     genres: ["idle"]
   },
   {
+    name: "2048",
+    description: "A quick number slide and merge puzzle. Swipe or use the arrow keys, join two equal tiles into one, and chase a high score.",
+    url: "2048/",
+    icon: "2048",
+    genres: ["puzzle"]
+  },
+  {
     name: "Your New Game",
     description: "One short line about the game.",
     url: "https://yourgame.bochek.com/",
@@ -130,7 +138,7 @@ const games = [
 - `name` becomes the card title and the "Play ..." button text.
 - `description` is the one short line under the title. Keep it to one sentence.
 - `url` is a full `https://` link for another site, or a relative path like `"town/"` for a game in a folder on this site.
-- `icon` is optional. Use `"crown"`, `"lake"`, `"loop"`, `"merge"`, `"swarm"`, `"block"`, `"wordle"`, `"connections"`, `"strands"`, `"mini"`, `"tower"`, `"fishing"` or `"spark"`. If you leave it out, the card uses `"spark"`.
+- `icon` is optional. Use `"crown"`, `"lake"`, `"loop"`, `"merge"`, `"swarm"`, `"block"`, `"wordle"`, `"connections"`, `"strands"`, `"mini"`, `"tower"`, `"fishing"`, `"2048"` or `"spark"`. If you leave it out, the card uses `"spark"`.
 - `badge` is optional. It replaces the small "Ready to play" line on the card, for example `badge: "New"`.
 - `genres` is a list of one or more genre ids from the genre list below. A game shows under every genre in its list. If you leave `genres` out, the game only shows under "All".
 
@@ -146,7 +154,7 @@ The genre list lives in `index.html`, in the `const genres = [` block just below
 | Building | `building` | Lake Country, Merge Inn, Tiny Tower |
 | Strategy | `strategy` | ChessStrategia, Swarm Battle |
 | Word | `word` | Daily Wordle, Connections, Strands, Mini Crossword, Spelling Bee |
-| Puzzle | `puzzle` | Loop Master, Merge Inn, Block Puzzle, 2048, Sudoku, Minesweeper, Nonogram, Mahjong, Match three |
+| Puzzle | `puzzle` | Loop Master, Merge Inn, Block Puzzle, Sudoku, Minesweeper, Nonogram, Mahjong, Match three |
 | Cards | `cards` | Klondike |
 | Board | `board` | ChessStrategia |
 
@@ -232,9 +240,15 @@ The game is free and fair: no paid currency, no coin packs and no forced ads. Th
 
 `idle-lake-fishing/game.js` holds `LakeCore`: the fish list, rarities, helpers, hotspots, goals, bite clocks, offline catch, fresh season and the save (`fixState` / `load` / `save`). To tune the game, edit `FISH`, `HELPERS`, `HOTSPOTS`, `GOALS` and the cost and bonus constants near the top of that file. `idle-lake-fishing/art.js` and `idle-lake-fishing/art-2.js` hold `LakeArt`, the original SVG art for the fish, boats, lake scene, lake map, hotspots, helpers and gift box. `idle-lake-fishing/game-ui.js` and `idle-lake-fishing/game-ui-sheets.js` hold `LakeUI` and `LakeUISheets`: the scene, bite spots, catch popups, sheet content, sounds and the game loop. Colors and layout live in `idle-lake-fishing/styles.css`. The page, styles and scripts are cached by `idle-lake-fishing/sw.js` (cache name `idle-lake-fishing-v1`) so the game opens offline.
 
+## 2048 (`2048/`)
+
+2048 is a quick number slide-and-merge puzzle on a classic 4 by 4 board. Swipe on a phone, or use the arrow keys or W A S D on a computer, to slide every tile as far as it goes. Two equal tiles that meet join into one tile worth double, and each tile can merge only once per move. Every move that changes the board adds a new tile, a 2 most times and a 4 now and then. Each merge adds the value of the new tile to the score. After the 2048 tile appears the game keeps going, so you can chase a higher score.
+
+The screen shows the score and the best score, both saved with `localStorage` under the game's own key `game2048Save_v1`. Refresh keeps the board and scores. Undo takes back one move. New game keeps the best score. When no move is left, a Game over sheet shows the score, the best score and a Try again button. Sounds are small synth blips that the sound button turns off and on. The game is free and fair: no paid currency, no coin packs and no forced ads. `2048/game.js` holds `Core2048` (rules and save, no DOM); `2048/game-ui.js` holds the screen, animation, input and sounds; `2048/styles.css` holds the look. The page, styles and scripts are cached by `2048/sw.js` (cache name `2048-v1`, manifest `start_url` `/2048/`) so the game opens offline after the first load.
+
 ## Home screen icons and offline workers
 
-Each page can be added to a phone home screen as its own icon. The menu, Lake Country, Loop Master, Merge Inn, Swarm Battle, Block Puzzle, Daily Wordle, Daily Connections, Daily Strands, Daily Mini Crossword, Tiny Tower and Idle Lake Fishing each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
+Each page can be added to a phone home screen as its own icon. The menu, Lake Country, Loop Master, Merge Inn, Swarm Battle, Block Puzzle, Daily Wordle, Daily Connections, Daily Strands, Daily Mini Crossword, Tiny Tower, Idle Lake Fishing and 2048 each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
 
 ### Files for the menu (site root)
 
@@ -315,6 +329,13 @@ Each page can be added to a phone home screen as its own icon. The menu, Lake Co
 - `idle-lake-fishing/manifest.webmanifest`
 - `idle-lake-fishing/icon-192.png`, `idle-lake-fishing/icon-512.png`, `idle-lake-fishing/icon-maskable-512.png`, `idle-lake-fishing/apple-touch-icon.png` (180×180)
 - `idle-lake-fishing/sw.js` (cache name `idle-lake-fishing-v1`)
+
+### Files for 2048 (`2048/`)
+
+- `2048/index.html`, `2048/styles.css`, `2048/game.js`, `2048/game-ui.js`, `2048/favicon.svg`
+- `2048/manifest.webmanifest` (`start_url` and `scope` `/2048/`)
+- `2048/icon-192.png`, `2048/icon-512.png`, `2048/icon-maskable-512.png`, `2048/apple-touch-icon.png` (180×180)
+- `2048/sw.js` (cache name `2048-v1`)
 
 ### Give a new game its own icon and offline worker
 
