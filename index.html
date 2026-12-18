@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bochek Games</title>
-  <meta name="description" content="Bochek Games is a small menu of online games by Rudy Bochek. Play ChessStrategia, a chess variant game, in your browser.">
+  <meta name="description" content="Bochek Games is a small menu of online games by Rudy Bochek. Play ChessStrategia, a chess variant game, and Lake Country, a cozy idle town builder, in your browser.">
   <meta name="theme-color" content="#f6ecd8">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
@@ -38,7 +38,7 @@
       </div>
       <div class="game-grid" id="game-grid"></div>
       <noscript>
-        <p class="noscript">Turn on JavaScript to see the game cards, or go straight to <a href="https://chessstrategia.bochek.com/">ChessStrategia</a>.</p>
+        <p class="noscript">Turn on JavaScript to see the game cards, or go straight to <a href="https://chessstrategia.bochek.com/">ChessStrategia</a> or <a href="town/">Lake Country</a>.</p>
       </noscript>
     </section>
   </main>
@@ -115,19 +115,84 @@
         <circle cx="94" cy="104" r="8" fill="#c9562a"/>
         <circle cx="404" cy="238" r="6" fill="#f6ecd8" opacity=".8"/>
       </symbol>
+
+      <!-- Lake, farm stand and sailboat: the Lake Country card. -->
+      <symbol id="art-lake" viewBox="0 0 480 360" preserveAspectRatio="xMidYMid slice">
+        <rect width="480" height="360" fill="#172b45"/>
+        <circle cx="386" cy="80" r="112" fill="#1e3a59"/>
+        <circle cx="386" cy="80" r="74" fill="#f0b54a" opacity=".22"/>
+        <circle cx="386" cy="80" r="48" fill="#f0b54a"/>
+        <g fill="#fffaf0" opacity=".9">
+          <circle cx="70" cy="64" r="15"/><circle cx="94" cy="54" r="19"/><circle cx="120" cy="64" r="13"/><rect x="52" y="62" width="84" height="16" rx="8"/>
+        </g>
+        <rect x="0" y="206" width="480" height="86" fill="#2c6076"/>
+        <g fill="none" stroke="#f6ecd8" stroke-opacity=".55" stroke-width="4" stroke-linecap="round">
+          <path d="M60 232q9-7 18 0t18 0"/>
+          <path d="M250 246q9-7 18 0t18 0"/>
+          <path d="M420 226q8-6 16 0t16 0"/>
+          <path d="M300 222q8-6 16 0t16 0"/>
+        </g>
+        <g fill="#f0b56a" opacity=".8">
+          <rect x="372" y="216" width="30" height="6" rx="3"/>
+          <rect x="379" y="230" width="17" height="5" rx="2.5"/>
+        </g>
+        <path d="M0 280 C 80 266 150 286 230 280 C 310 274 380 260 480 274 L480 360 L0 360 Z" fill="#f3e6cf"/>
+        <g stroke="#172b45" stroke-width="5" stroke-linejoin="round">
+          <rect x="56" y="306" width="9" height="22" rx="2" fill="#172b45"/>
+          <path d="M60 262 L84 306 H36 Z" fill="#35655c"/>
+          <path d="M60 284 L92 326 H28 Z" fill="#35655c"/>
+          <rect x="102" y="316" width="7" height="16" rx="2" fill="#172b45"/>
+          <path d="M105 284 L124 318 H86 Z" fill="#35655c"/>
+        </g>
+        <g>
+          <path d="M366 258 q22 17 46 0 l-5 10 q-18 7 -36 0 Z" fill="#c9562a" stroke="#172b45" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M389 254 V216" stroke="#172b45" stroke-width="5" stroke-linecap="round"/>
+          <path d="M392 218 L417 250 H392 Z" fill="#fffaf0" stroke="#172b45" stroke-width="5" stroke-linejoin="round"/>
+        </g>
+        <g>
+          <rect x="166" y="230" width="8" height="92" rx="3" fill="#172b45"/>
+          <rect x="258" y="230" width="8" height="92" rx="3" fill="#172b45"/>
+          <path d="M150 230 L166 180 H266 L282 230 Z" fill="#fff6e4"/>
+          <path d="M172 230 L182 180 L202 180 L194 230 Z" fill="#c9562a"/>
+          <path d="M214 230 L216 180 L232 180 L232 230 Z" fill="#c9562a"/>
+          <path d="M252 230 L246 180 L264 180 L272 230 Z" fill="#c9562a"/>
+          <path d="M150 230 L166 180 H266 L282 230 Z" fill="none" stroke="#172b45" stroke-width="6" stroke-linejoin="round"/>
+          <rect x="160" y="266" width="112" height="54" rx="7" fill="#fffaf0" stroke="#172b45" stroke-width="6"/>
+          <path d="M162 284 H270" stroke="#c9562a" stroke-width="10"/>
+          <g stroke="#172b45" stroke-width="4">
+            <ellipse cx="190" cy="254" rx="9" ry="15" fill="#f2c14e" transform="rotate(-16 190 254)"/>
+            <circle cx="222" cy="258" r="9" fill="#d54a2c"/>
+            <circle cx="242" cy="258" r="9" fill="#8fb069"/>
+            <circle cx="262" cy="256" r="11" fill="#e07a2f"/>
+          </g>
+          <rect x="204" y="164" width="44" height="30" rx="7" fill="#fffaf0" stroke="#172b45" stroke-width="6"/>
+          <path d="M214 179 q6-9 12 0 q6-9 12 0" fill="none" stroke="#c9562a" stroke-width="5" stroke-linecap="round"/>
+        </g>
+        <ellipse cx="216" cy="332" rx="84" ry="9" fill="#172b45" opacity=".13"/>
+        <g fill="#c9562a">
+          <circle cx="318" cy="316" r="5"/><circle cx="338" cy="306" r="4"/><circle cx="430" cy="312" r="5" fill="#f0b54a"/>
+        </g>
+      </symbol>
     </defs>
   </svg>
 
   <script>
     // ── Add a game here ──────────────────────────────────────────────
     // Add one entry per game. Copy an entry, change its details, save.
-    // icon is optional: "crown" or "spark". Games without an icon use "spark".
+    // icon is optional: "crown", "lake" or "spark". Games without an icon use "spark".
+    // url can be a full https link or a relative path like "town/".
     const games = [
       {
         name: "ChessStrategia",
         description: "A chess variant game where pieces evolve and kings multiply.",
         url: "https://chessstrategia.bochek.com/",
         icon: "crown"
+      },
+      {
+        name: "Lake Country",
+        description: "A cozy idle town builder by the lake. Tap, upgrade the town, hire managers, and collect coins with no limit.",
+        url: "town/",
+        icon: "lake"
       }
     ];
     // ─────────────────────────────────────────────────────────────────
@@ -136,7 +201,7 @@
       const grid = document.getElementById("game-grid");
       const count = document.getElementById("game-count");
       const svgNS = "http://www.w3.org/2000/svg";
-      const artIcons = ["crown", "spark"];
+      const artIcons = ["crown", "lake", "spark"];
 
       function makeIcon(symbolId, viewBox, className) {
         const svg = document.createElementNS(svgNS, "svg");
@@ -184,10 +249,14 @@
         body.appendChild(cta);
 
         let host = "";
-        try {
-          host = new URL(game.url).hostname.replace(/^www\./, "");
-        } catch (error) {
-          host = "";
+        if (/^https?:\/\//i.test(game.url)) {
+          try {
+            host = new URL(game.url).hostname.replace(/^www\./, "");
+          } catch (error) {
+            host = "";
+          }
+        } else {
+          host = "On this site · " + game.url.replace(/\/$/, "");
         }
         if (host) {
           const meta = document.createElement("span");
