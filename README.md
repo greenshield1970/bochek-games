@@ -4,7 +4,8 @@ The games menu for [games.bochek.com](https://games.bochek.com). It is plain HTM
 
 ## Files
 
-- `index.html` — the page, the game list at the top of the `<script>`, the card code, and the original SVG icons and artwork.
+- `index.html` — the page, the game list at the top of the `<script>`, and the card code.
+- `menu-art.js`, `menu-art-2.js` — the original SVG icons and card artwork. `index.html` loads them before the menu script.
 - `styles.css` — colors, type, card layout, and phone rules.
 - `favicon.svg` — the small crown icon in the browser tab.
 - `manifest.webmanifest` — the home screen app info for the menu (name, start page, colors, icons).
