@@ -1,0 +1,15 @@
+{
+  "name": "Tiny Tower",
+  "short_name": "Tiny Tower",
+  "description": "A free idle tower building game. Stack small town shops floor by floor, restock them with a busy lift, hire odd residents with funny traits, and collect coins even while you are away.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6ecd8",
+  "theme_color": "#f6ecd8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
