@@ -5,7 +5,7 @@ The games menu for [games.bochek.com](https://games.bochek.com). It is plain HTM
 ## Files
 
 - `index.html` — the page, the game list at the top of the `<script>`, and the card code.
-- `menu-art.js`, `menu-art-2.js`, `menu-art-wordle.js`, `menu-art-connections.js` — the original SVG icons and card artwork. `index.html` loads them before the menu script. `menu-art-wordle.js` adds the Daily Wordle card symbol to the sprite, and `menu-art-connections.js` adds the Daily Connections card symbol.
+- `menu-art.js`, `menu-art-2.js`, `menu-art-wordle.js`, `menu-art-connections.js`, `menu-art-strands.js` — the original SVG icons and card artwork. `index.html` loads them before the menu script. `menu-art-wordle.js` adds the Daily Wordle card symbol to the sprite, `menu-art-connections.js` adds the Daily Connections card symbol, and `menu-art-strands.js` adds the Daily Strands card symbol.
 - `styles.css` — colors, type, card layout, and phone rules.
 - `favicon.svg` — the small crown icon in the browser tab.
 - `manifest.webmanifest` — the home screen app info for the menu (name, start page, colors, icons).
@@ -18,6 +18,7 @@ The games menu for [games.bochek.com](https://games.bochek.com). It is plain HTM
 - `block-puzzle/` — Block Puzzle, the tile clear puzzle. It has its own `index.html`, `styles.css`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `wordle/` — Daily Wordle, the daily 5-letter word puzzle. It has its own `index.html`, `styles.css`, `words-answers.js`, `words-guesses-a.js`, `words-guesses-b.js`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `connections/` — Daily Connections, the daily word grouping puzzle. It has its own `index.html`, `styles.css`, `puzzles-a.js`, `puzzles-b.js`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
+- `strands/` — Daily Strands, the daily hidden word grid puzzle. It has its own `index.html`, `styles.css`, `words-a.js`, `words-b.js`, `puzzles-a.js`, `puzzles-b.js`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `README.md` — this guide.
 
 ## Add a new game
@@ -86,6 +87,13 @@ const games = [
     genres: ["word"]
   },
   {
+    name: "Strands",
+    description: "A free daily word search on a grid of letters. Trace the hidden theme words and the gold Spangram.",
+    url: "strands/",
+    icon: "strands",
+    genres: ["word"]
+  },
+  {
     name: "Your New Game",
     description: "One short line about the game.",
     url: "https://yourgame.bochek.com/",
@@ -98,7 +106,7 @@ const games = [
 - `name` becomes the card title and the "Play ..." button text.
 - `description` is the one short line under the title. Keep it to one sentence.
 - `url` is a full `https://` link for another site, or a relative path like `"town/"` for a game in a folder on this site.
-- `icon` is optional. Use `"crown"`, `"lake"`, `"loop"`, `"merge"`, `"swarm"`, `"block"`, `"wordle"`, `"connections"` or `"spark"`. If you leave it out, the card uses `"spark"`.
+- `icon` is optional. Use `"crown"`, `"lake"`, `"loop"`, `"merge"`, `"swarm"`, `"block"`, `"wordle"`, `"connections"`, `"strands"` or `"spark"`. If you leave it out, the card uses `"spark"`.
 - `badge` is optional. It replaces the small "Ready to play" line on the card, for example `badge: "New"`.
 - `genres` is a list of one or more genre ids from the genre list below. A game shows under every genre in its list. If you leave `genres` out, the game only shows under "All".
 
@@ -162,9 +170,19 @@ One puzzle is set for each local day and is the same for everyone. Puzzle #1 is 
 
 `connections/game.js` holds the day number, puzzle pick, group check, one-away hint, share text and save; `connections/game-ui.js` holds the screen. Puzzles are in `connections/puzzles-a.js` (1 to 30) and `connections/puzzles-b.js` (31 to 60), one group per line in color order: `"Category name: WORD,WORD,WORD,WORD"`. To test another day, run `ConnectionsCore.setTestDate("2027-01-01")` then `ConnectionsUI.checkDay()`; `ConnectionsCore.setTestDate(null)` goes back. Styles are in `connections/styles.css`; `connections/sw.js` (cache `connections-v1`) caches the game for offline play.
 
+## Daily Strands (`strands/`)
+
+Daily Strands is a daily hidden word puzzle on a 6 by 8 grid of letters (48 cells). Trace a theme word by touching letters side by side or diagonal. No letter can be used twice in one word, and a word needs at least 4 letters. Drag across the letters and let go to hand in a word; drag back over the last letter to take one letter off. On a tap: tap letters one by one, then tap the last letter again to hand in the word. A right theme word snaps into the list with a blue chip and stays on the board in blue. One theme word is the Spangram: it runs from one side of the grid to the other, names the theme, and turns gold. The Spangram counts as one of the theme words.
+
+A real word from the word list that is not a theme word does not join the list. Each one gives a clue token. Three clue tokens unlock one hint. Press Hint and the letters of a theme word not found yet glow gold. A word that is not in the list shakes and clears; a word under 4 letters is not taken. Find every theme word, the Spangram too, to win. The win sheet shows the full list, the theme title, a share text with no letters (colored squares), a Share button, and your stats: played, win %, current streak, max streak and hints used. Every letter of the grid belongs to one theme word, so the set of theme words uses all 48 letters.
+
+One puzzle is set for each local day and is the same for everyone. Puzzle #1 is 2026-01-01. The 30 puzzles take turns, so each is used once before any repeats. The game saves stats, today's board (found words, picked letters, clue tokens, hints), and the help flag in `localStorage` under its own key `strandsSave_v1`. Refresh keeps the day's board.
+
+`strands/game.js` holds the day number, puzzle pick, path checks, group check, clue tokens, hints, share text and save; `strands/game-ui.js` holds the screen. Puzzles are in `strands/puzzles-a.js` (1 to 15) and `strands/puzzles-b.js` (16 to 30). Each puzzle has a theme title, the Spangram, the 6 by 8 letter grid, and the path for each word (`"WORD:cell,cell,..."`, cell 0 is top-left). `game.js` checks every word path, checks that the Spangram spans the grid, and checks that every cell belongs to one word. The valid non-theme word list is in `strands/words-a.js` and `strands/words-b.js` (5,000 common words, 4 to 12 letters). To test another day, run `StrandsCore.setTestDate("2027-01-01")` then `StrandsUI.checkDay()`; `StrandsCore.setTestDate(null)` goes back. Styles are in `strands/styles.css`; `strands/sw.js` (cache `strands-v1`) caches the game for offline play.
+
 ## Home screen icons and offline workers
 
-Each page can be added to a phone home screen as its own icon. The menu, Lake Country, Loop Master, Merge Inn, Swarm Battle, Block Puzzle, Daily Wordle and Daily Connections each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
+Each page can be added to a phone home screen as its own icon. The menu, Lake Country, Loop Master, Merge Inn, Swarm Battle, Block Puzzle, Daily Wordle, Daily Connections and Daily Strands each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
 
 ### Files for the menu (site root)
 
@@ -217,6 +235,13 @@ Each page can be added to a phone home screen as its own icon. The menu, Lake Co
 - `connections/manifest.webmanifest`
 - `connections/icon-192.png`, `connections/icon-512.png`, `connections/icon-maskable-512.png`, `connections/apple-touch-icon.png` (180×180)
 - `connections/sw.js` (cache name `connections-v1`)
+
+### Files for Daily Strands (`strands/`)
+
+- `strands/index.html`, `strands/styles.css`, `strands/words-a.js`, `strands/words-b.js`, `strands/puzzles-a.js`, `strands/puzzles-b.js`, `strands/game.js`, `strands/game-ui.js`, `strands/favicon.svg`
+- `strands/manifest.webmanifest`
+- `strands/icon-192.png`, `strands/icon-512.png`, `strands/icon-maskable-512.png`, `strands/apple-touch-icon.png` (180×180)
+- `strands/sw.js` (cache name `strands-v1`)
 
 ### Give a new game its own icon and offline worker
 
