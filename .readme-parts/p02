@@ -1,0 +1,30 @@
+To tag a new game, add its genre ids to its `genres` list, for example `genres: ["word", "puzzle"]`. Use the ids from the list, in lowercase. To add a new genre, add one line to the `genres` list, like `{ id: "racing", label: "Racing" }`, then use that id in a game entry.
+
+The filter row shows "All" plus every genre in the list. A genre with no live games yet shows a short note when picked. The chosen genre is kept in the link, for example `index.html?genre=idle`, so a shared link opens with the same filter. Tapping the active chip again, or "All", clears the filter.
+
+## Check it on your computer
+
+Open `index.html` in a browser. To serve it locally instead, run `python3 -m http.server 8000` in this folder and open `http://localhost:8000`.
+
+## Lake Country (`town/`)
+
+Lake Country is a small idle town builder. It saves in the browser with `localStorage`, so there is no backend. To change the shops, costs, managers or milestones, open `town/game.js` and edit the `BUILDINGS` and `MILESTONES` lists near the top. The weekly town events, achievements and perks live in the `EVENTS`, `ACHIEVEMENTS` and `PERKS` lists in the same file. To change the town picture, edit the SVG inside `town/index.html`; its colors and motion live in `town/styles.css`. Old saves keep working because `loadState` fills in any new fields with defaults.
+
+## Loop Master (`loop-master/`)
+
+Loop Master is a conveyor box sort puzzle. Boxes loop along the belt to a gate and you tap the matching stack. The game saves its best scores, stars and unlocked levels in the browser with `localStorage`, under its own key `loopMasterSave_v1`, so other games' saves are not touched. To tune the game, open `loop-master/game.js` and edit the `LEVELS` and `ENDLESS` lists near the top. Colors live in `COLORS`, and the belt loop shape lives in the SVG inside `loop-master/index.html` plus the matching `loopPoint` helper in `game.js`. The page, styles and script are cached by `loop-master/sw.js` (cache name `loop-master-v1`) so the game opens offline.
+
+## Merge Inn (`merge-inn/`)
+
+Merge Inn is a cozy merge puzzle. Drag two matching items together to make the next item in the chain, tap generators to place new items, fill guest orders for coins and experience, and spend coins on generators, closed tiles and inn rooms. It saves in the browser with `localStorage` under its own key `mergeInnSave_v1`, so other games' saves are not touched. To tune the game, open `merge-inn/items.js` and edit the `CHAINS`, `ROOMS` and `LEVEL_VALUE` lists. Item names and original SVG art live in the same file. The board layout, orders, generator timers and offline gift live in `merge-inn/game.js`. The inn scene is the SVG inside `merge-inn/index.html`; each room is a group marked with `data-room`. The page, styles and scripts are cached by `merge-inn/sw.js` (cache name `merge-inn-v1`) so the game opens offline.
+
+## Swarm Battle (`swarm-battle/`)
+
+Swarm Battle is a quick tower rush game. Your orange home tower sits on the left, the rival blue home tower on the right, and 4 to 6 neutral grey towers zigzag along the road between them. Drag from one of your towers to a target tower (or tap your tower, then tap the target) to send a messy swarm down the road. If the swarm beats the defenders, the tower turns orange and sends units forward by itself when it is full. The match ends when a home tower is captured. Each win raises the level: more towers, a faster rival and bigger rival swarms. A loss resets the streak. "Send all" sends a swarm from every front tower, and Brutes unlock after 2 wins. The game saves its streak, best streak, wins, losses and first-run help flag in the browser with `localStorage`, under its own key `swarmBattleSave_v1`, so other games' saves are not touched. To tune the game, open `swarm-battle/game.js` and edit `diffFor` (towers, rival speed, rival spawn rate, rival swarm sizes, neutral defenders) and `UNIT` (grunt and brute health, damage, speed and size) near the top. That file holds the round, the swarm movement, the fights and the rival plan. Canvas drawing lives in `swarm-battle/game-draw.js`; input, HUD, dialogs and start-up live in `swarm-battle/game-ui.js`. Colors and layout live in `swarm-battle/styles.css` and the canvas drawing code. The page, styles and scripts are cached by `swarm-battle/sw.js` (cache name `swarm-battle-v1`) so the game opens offline.
+
+## Block Puzzle (`block-puzzle/`)
+
+Block Puzzle is a quick tile clear puzzle. Drag shaped blocks from the tray onto the 8 by 8 grid (or tap a block, then tap a cell), fill a whole row or column and it flashes and clears for points. Clear several lines at once or on two placements in a row for bonus points. Three new blocks come when the tray is empty. If none of the blocks fit, the tray reshuffles once; when no block fits and the reshuffle is used, the game ends. Undo takes back the last block and gains a charge each time lines clear, up to 3. The game saves its best score and first-run help flag in the browser with `localStorage`, under its own key `blockPuzzleSave_v1`, so other games' saves are not touched. To tune the game, open `block-puzzle/game.js` and edit the `SHAPES` list (shape rows, colors and families) and `scoreFor` (points and combo bonus). That file holds the board, placing, line clears, the fair tray and the save. Drag, tap, board and tray drawing, HUD and dialogs live in `block-puzzle/game-ui.js`. Colors and layout live in `block-puzzle/styles.css`. The page, styles and scripts are cached by `block-puzzle/sw.js` (cache name `block-puzzle-v1`) so the game opens offline.
+
+## Daily Wordle (`wordle/`)
+
