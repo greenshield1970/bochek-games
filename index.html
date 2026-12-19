@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bochek Games</title>
-  <meta name="description" content="Bochek Games is a small menu of online games by Rudy Bochek. Play ChessStrategia, a chess variant game, Lake Country, a cozy idle town builder, Loop Master, a fast conveyor box sort puzzle, Merge Inn, a cozy merge puzzle, Swarm Battle, a quick tower rush game, Block Puzzle, a quick tile clear game, Daily Wordle, a free daily word puzzle, Daily Connections, a free daily word grouping puzzle, and Daily Strands, a free daily word search on a grid of letters, Daily Mini Crossword, a free daily mini crossword, Tiny Tower, a cozy idle tower building game, Idle Lake Fishing, a cozy idle lake fishing game, 2048, a quick number slide and merge puzzle, Mahjong Solitaire, a classic tile-matching solitaire on the turtle layout, Match Three, a swap-and-match puzzle with small level goals, and Klondike Solitaire, a classic card game, in your browser.">
+  <meta name="description" content="Bochek Games is a small menu of online games by Rudy Bochek. Play ChessStrategia, a chess variant game, Lake Country, a cozy idle town builder, Loop Master, a fast conveyor box sort puzzle, Merge Inn, a cozy merge puzzle, Swarm Battle, a quick tower rush game, Block Puzzle, a quick tile clear game, Daily Wordle, a free daily word puzzle, Daily Connections, a free daily word grouping puzzle, and Daily Strands, a free daily word search on a grid of letters, Daily Mini Crossword, a free daily mini crossword, Tiny Tower, a cozy idle tower building game, Idle Lake Fishing, a cozy idle lake fishing game, 2048, a quick number slide and merge puzzle, Mahjong Solitaire, a classic tile-matching solitaire on the turtle layout, Match Three, a swap-and-match puzzle with small level goals, Klondike Solitaire, a classic card game, and Daily Sudoku, a free daily number puzzle, in your browser.">
   <meta name="theme-color" content="#f6ecd8">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -58,7 +58,7 @@
     </div>
   </footer>
 
-  <!-- Original SVG artwork and icons live in menu-art.js, menu-art-2.js, menu-art-wordle.js, menu-art-connections.js, menu-art-strands.js, menu-art-mini.js, menu-art-tiny-tower.js, menu-art-lake-fishing.js, menu-art-2048.js, menu-art-mahjong.js, menu-art-match-three.js and menu-art-klondike.js. Add a new <symbol> there to use a new card icon. -->
+  <!-- Original SVG artwork and icons live in menu-art.js, menu-art-2.js, menu-art-wordle.js, menu-art-connections.js, menu-art-strands.js, menu-art-mini.js, menu-art-tiny-tower.js, menu-art-lake-fishing.js, menu-art-2048.js, menu-art-mahjong.js, menu-art-match-three.js, menu-art-klondike.js and menu-art-sudoku.js. Add a new <symbol> there to use a new card icon. -->
   <script src="menu-art.js"></script>
   <script src="menu-art-2.js"></script>
   <script src="menu-art-wordle.js"></script>
@@ -71,10 +71,11 @@
   <script src="menu-art-mahjong.js"></script>
   <script src="menu-art-match-three.js"></script>
   <script src="menu-art-klondike.js"></script>
+  <script src="menu-art-sudoku.js"></script>
   <script>
     // ── Add a game here ──────────────────────────────────────────────
     // Add one entry per game. Copy an entry, change its details, save.
-    // icon is optional: "crown", "lake", "loop", "merge", "swarm", "block", "wordle", "connections", "strands", "mini", "tower", "fishing", "2048", "mahjong", "match-three", "klondike" or "spark". Games without an icon use "spark".
+    // icon is optional: "crown", "lake", "loop", "merge", "swarm", "block", "wordle", "connections", "strands", "mini", "tower", "fishing", "2048", "mahjong", "match-three", "klondike", "sudoku" or "spark". Games without an icon use "spark".
     // badge is optional, for example "New". It replaces "Ready to play" on the card.
     // url can be a full https link or a relative path like "town/".
     // genres: one or more ids from the genres list below, for example ["idle", "building"].
@@ -191,6 +192,13 @@
         url: "klondike/",
         icon: "klondike",
         genres: ["cards"]
+      },
+      {
+        name: "Daily Sudoku",
+        description: "A free daily number puzzle. Fill the 9 by 9 grid so every row, column and box holds 1 to 9. One puzzle a day for everyone, easy on Monday to expert on Sunday, with notes, undo and a safe hint.",
+        url: "sudoku/",
+        icon: "sudoku",
+        genres: ["puzzle"]
       }
     ];
     // ─────────────────────────────────────────────────────────────────
@@ -215,7 +223,7 @@
       const filterRow = document.getElementById("genre-filter");
       const emptyEl = document.getElementById("game-empty");
       const svgNS = "http://www.w3.org/2000/svg";
-      const artIcons = ["crown", "lake", "loop", "merge", "swarm", "block", "wordle", "connections", "strands", "mini", "tower", "fishing", "2048", "mahjong", "match-three", "klondike", "spark"];
+      const artIcons = ["crown", "lake", "loop", "merge", "swarm", "block", "wordle", "connections", "strands", "mini", "tower", "fishing", "2048", "mahjong", "match-three", "klondike", "sudoku", "spark"];
       const cards = [];
       let activeGenre = null;
 
