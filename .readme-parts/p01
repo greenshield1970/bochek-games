@@ -1,0 +1,143 @@
+3. Add one entry to the list. Remember the comma after the entry above it.
+
+```js
+const games = [
+  {
+    name: "ChessStrategia",
+    description: "A chess variant game where pieces evolve and kings multiply.",
+    url: "https://chessstrategia.bochek.com/",
+    icon: "crown",
+    genres: ["strategy", "board"]
+  },
+  {
+    name: "Lake Country",
+    description: "A cozy idle town builder by the lake. Tap, upgrade the town, hire managers, and collect coins with no limit.",
+    url: "town/",
+    icon: "lake",
+    genres: ["idle", "building"]
+  },
+  {
+    name: "Loop Master",
+    description: "A fast conveyor puzzle. Tap the matching stack as boxes loop along the belt, fill orders and keep the line moving.",
+    url: "loop-master/",
+    icon: "loop",
+    genres: ["puzzle"],
+    badge: "New"
+  },
+  {
+    name: "Merge Inn",
+    description: "A cozy merge puzzle. Drag matching items together, fill guest orders, earn coins and repair the inn.",
+    url: "merge-inn/",
+    icon: "merge",
+    genres: ["puzzle", "idle", "building"]
+  },
+  {
+    name: "Swarm Battle",
+    description: "A quick tower rush. Drag from your tower to send a swarm, grab towers and take the rival home.",
+    url: "swarm-battle/",
+    icon: "swarm",
+    genres: ["strategy"]
+  },
+  {
+    name: "Block Puzzle",
+    description: "A quick tile puzzle. Drag shaped blocks onto the 8 by 8 grid, fill rows and columns, and clear them for points.",
+    url: "block-puzzle/",
+    icon: "block",
+    genres: ["puzzle"]
+  },
+  {
+    name: "Daily Wordle",
+    description: "A free daily word puzzle. Guess the 5-letter word in 6 tries and share your squares.",
+    url: "wordle/",
+    icon: "wordle",
+    genres: ["word"]
+  },
+  {
+    name: "Connections",
+    description: "A free daily word grouping puzzle. Sort 16 words into 4 hidden sets of 4 and share your colored squares.",
+    url: "connections/",
+    icon: "connections",
+    genres: ["word"]
+  },
+  {
+    name: "Strands",
+    description: "A free daily word search on a grid of letters. Trace the hidden theme words and the gold Spangram.",
+    url: "strands/",
+    icon: "strands",
+    genres: ["word"]
+  },
+  {
+    name: "Mini Crossword",
+    description: "A free daily mini crossword. Fill a 5 by 5 grid from Across and Down clues, check or reveal letters, and share your time.",
+    url: "mini/",
+    icon: "mini",
+    genres: ["word"]
+  },
+  {
+    name: "Tiny Tower",
+    description: "A cozy idle tower builder. Stack town shops floor by floor, restock them with the lift, hire odd residents and collect coins while you are away.",
+    url: "tiny-tower/",
+    icon: "tower",
+    genres: ["idle", "building"]
+  },
+  {
+    name: "Idle Lake Fishing",
+    description: "A cozy idle fishing game on a Lake Country lake. Fish from the dock and boat, upgrade your gear, hire helpers, unlock hotspots and collect your catch while away.",
+    url: "idle-lake-fishing/",
+    icon: "fishing",
+    genres: ["idle"]
+  },
+  {
+    name: "2048",
+    description: "A quick number slide and merge puzzle. Swipe or use the arrow keys, join two equal tiles into one, and chase a high score.",
+    url: "2048/",
+    icon: "2048",
+    genres: ["puzzle"]
+  },
+  {
+    name: "Mahjong",
+    description: "A classic tile-matching solitaire on the turtle layout. Tap a free tile, then its matching twin, and clear all 144 tiles. Hints, shuffle and undo included.",
+    url: "mahjong/",
+    icon: "mahjong",
+    genres: ["board"]
+  },
+  {
+    name: "Match Three",
+    description: "A swap-and-match puzzle. Swap two neighbours to line up three or more chunky tiles, reach small level goals in a limited number of moves, and earn stars.",
+    url: "match-three/",
+    icon: "match-three",
+    genres: ["puzzle"]
+  },
+  {
+    name: "Your New Game",
+    description: "One short line about the game.",
+    url: "https://yourgame.bochek.com/",
+    icon: "spark",
+    genres: ["puzzle"]
+  }
+];
+```
+
+- `name` becomes the card title and the "Play ..." button text.
+- `description` is the one short line under the title. Keep it to one sentence.
+- `url` is a full `https://` link for another site, or a relative path like `"town/"` for a game in a folder on this site.
+- `icon` is optional. Use `"crown"`, `"lake"`, `"loop"`, `"merge"`, `"swarm"`, `"block"`, `"wordle"`, `"connections"`, `"strands"`, `"mini"`, `"tower"`, `"fishing"`, `"2048"`, `"mahjong"`, `"match-three"`, `"klondike"`, `"sudoku"`, `"minesweeper"` or `"spark"`. If you leave it out, the card uses `"spark"`.
+- `badge` is optional. It replaces the small "Ready to play" line on the card, for example `badge: "New"`.
+- `genres` is a list of one or more genre ids from the genre list below. A game shows under every genre in its list. If you leave `genres` out, the game only shows under "All".
+
+Save the file and reload the page. The new card appears and the game count updates. On wide screens, one game shows a wide feature card and two or more games show a two-column grid. On phones, cards stack in one column.
+
+## Genres and the filter chips
+
+The genre list lives in `index.html`, in the `const genres = [` block just below the `games` list. It sets the chip labels and their order. The current list is:
+
+| Chip | id | Planned games |
+| --- | --- | --- |
+| Idle | `idle` | Lake Country, Merge Inn, Tiny Tower, Idle Lake Fishing |
+| Building | `building` | Lake Country, Merge Inn, Tiny Tower |
+| Strategy | `strategy` | ChessStrategia, Swarm Battle |
+| Word | `word` | Daily Wordle, Connections, Strands, Mini Crossword, Spelling Bee |
+| Puzzle | `puzzle` | Loop Master, Merge Inn, Block Puzzle, 2048, Daily Sudoku, Daily Minesweeper, Nonogram, Mahjong, Match Three |
+| Cards | `cards` | Klondike |
+| Board | `board` | ChessStrategia, Mahjong |
+
