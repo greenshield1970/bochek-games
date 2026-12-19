@@ -25,6 +25,11 @@
   display: none !important;
 }
 
+/* Genre filter: a hidden game card never takes space or shows, whatever layout rule comes later. */
+.game-card[hidden] {
+  display: none !important;
+}
+
 html {
   scroll-behavior: smooth;
 }
