@@ -1,0 +1,15 @@
+5. Register the worker at the end of `word/index.html`, just before `</body>`:
+
+```html
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {});
+    });
+  }
+</script>
+```
+
+6. Do not add the game folder to the root `sw.js`. The root worker skips any path with a slash after the site root, so game folders are left to their own workers.
+
+When you change a cached file later, change the cache name (for example `v1` to `v2`) so phones pick up the new files.
