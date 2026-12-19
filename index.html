@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bochek Games</title>
-  <meta name="description" content="Bochek Games is a small menu of online games by Rudy Bochek. Play ChessStrategia, a chess variant game, Lake Country, a cozy idle town builder, Loop Master, a fast conveyor box sort puzzle, Merge Inn, a cozy merge puzzle, Swarm Battle, a quick tower rush game, Block Puzzle, a quick tile clear game, Daily Wordle, a free daily word puzzle, Daily Connections, a free daily word grouping puzzle, and Daily Strands, a free daily word search on a grid of letters, Daily Mini Crossword, a free daily mini crossword, Daily Spelling Bee, a free daily word game with seven letters and a new puzzle every day, Bus Station Jam, a free bus routing puzzle with 28 hand-made levels, Tiny Tower, a cozy idle tower building game, Idle Lake Fishing, a cozy idle lake fishing game, 2048, a quick number slide and merge puzzle, Mahjong Solitaire, a classic tile-matching solitaire on the turtle layout, Match Three, a swap-and-match puzzle with small level goals, Klondike Solitaire, a classic card game, Daily Sudoku, a free daily number puzzle, Daily Minesweeper, a free daily minefield puzzle, and Daily Nonogram, a free daily picture logic puzzle, in your browser.">
+  <meta name="description" content="Bochek Games is a small menu of online games by Rudy Bochek. Play ChessStrategia, a chess variant game, Lake Country, a cozy idle town builder, Loop Master, a fast conveyor box sort puzzle, Merge Inn, a cozy merge puzzle, Swarm Battle, a quick tower rush game, Block Puzzle, a quick tile clear game, Daily Wordle, a free daily word puzzle, Daily Connections, a free daily word grouping puzzle, and Daily Strands, a free daily word search on a grid of letters, Daily Mini Crossword, a free daily mini crossword, Daily Spelling Bee, a free daily word game with seven letters and a new puzzle every day, Bus Station Jam, a free bus routing puzzle with 28 hand-made levels, Tiny Tower, a cozy idle tower building game, Idle Lake Fishing, a cozy idle lake fishing game, Laundry Rush, a free idle laundry shop game where customers bring baskets and shoes, 2048, a quick number slide and merge puzzle, Mahjong Solitaire, a classic tile-matching solitaire on the turtle layout, Match Three, a swap-and-match puzzle with small level goals, Klondike Solitaire, a classic card game, Daily Sudoku, a free daily number puzzle, Daily Minesweeper, a free daily minefield puzzle, and Daily Nonogram, a free daily picture logic puzzle, in your browser.">
   <meta name="theme-color" content="#f6ecd8">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -58,7 +58,7 @@
     </div>
   </footer>
 
-  <!-- Original SVG artwork and icons live in menu-art.js, menu-art-2.js, menu-art-wordle.js, menu-art-connections.js, menu-art-strands.js, menu-art-mini.js, menu-art-tiny-tower.js, menu-art-lake-fishing.js, menu-art-2048.js, menu-art-mahjong.js, menu-art-match-three.js, menu-art-klondike.js, menu-art-sudoku.js, menu-art-minesweeper.js, menu-art-nonogram.js menu-art-spelling-bee.js and menu-art-bus-station-jam.js. Add a new <symbol> there to use a new card icon. -->
+  <!-- Original SVG artwork and icons live in menu-art.js, menu-art-2.js, menu-art-wordle.js, menu-art-connections.js, menu-art-strands.js, menu-art-mini.js, menu-art-tiny-tower.js, menu-art-lake-fishing.js, menu-art-2048.js, menu-art-mahjong.js, menu-art-match-three.js, menu-art-klondike.js, menu-art-sudoku.js, menu-art-minesweeper.js, menu-art-nonogram.js, menu-art-spelling-bee.js, menu-art-bus-station-jam.js and menu-art-laundry-rush.js. Add a new <symbol> there to use a new card icon. -->
   <script src="menu-art.js"></script>
   <script src="menu-art-2.js"></script>
   <script src="menu-art-wordle.js"></script>
@@ -76,10 +76,11 @@
   <script src="menu-art-nonogram.js"></script>
   <script src="menu-art-spelling-bee.js"></script>
   <script src="menu-art-bus-station-jam.js"></script>
+  <script src="menu-art-laundry-rush.js"></script>
   <script>
     // ── Add a game here ──────────────────────────────────────────────
     // Add one entry per game. Copy an entry, change its details, save.
-    // icon is optional: "crown", "lake", "loop", "merge", "swarm", "block", "wordle", "connections", "strands", "mini", "tower", "fishing", "2048", "mahjong", "match-three", "klondike", "sudoku", "minesweeper", "nonogram", "spelling-bee", "bus-station-jam" or "spark". Games without an icon use "spark".
+    // icon is optional: "crown", "lake", "loop", "merge", "swarm", "block", "wordle", "connections", "strands", "mini", "tower", "fishing", "2048", "mahjong", "match-three", "klondike", "sudoku", "minesweeper", "nonogram", "spelling-bee", "bus-station-jam", "laundry-rush" or "spark". Games without an icon use "spark".
     // badge is optional, for example "New". It replaces "Ready to play" on the card.
     // url can be a full https link or a relative path like "town/".
     // genres: one or more ids from the genres list below, for example ["idle", "building"].
@@ -184,6 +185,13 @@
         genres: ["idle"]
       },
       {
+        name: "Laundry Rush",
+        description: "A colorful idle laundry game. Customers bring baskets and shoes, the shop washes, dries, folds and delivers for coins, and you upgrade every station, hire funny workers, unlock new rooms and keep earning while you are away.",
+        url: "laundry-rush/",
+        icon: "laundry-rush",
+        genres: ["idle"]
+      },
+      {
         name: "2048",
         description: "A quick number slide and merge puzzle. Swipe or use the arrow keys, join two equal tiles into one, and chase a high score.",
         url: "2048/",
@@ -255,7 +263,7 @@
       const filterRow = document.getElementById("genre-filter");
       const emptyEl = document.getElementById("game-empty");
       const svgNS = "http://www.w3.org/2000/svg";
-      const artIcons = ["crown", "lake", "loop", "merge", "swarm", "block", "wordle", "connections", "strands", "mini", "tower", "fishing", "2048", "mahjong", "match-three", "klondike", "sudoku", "minesweeper", "nonogram", "spelling-bee", "bus-station-jam", "spark"];
+      const artIcons = ["crown", "lake", "loop", "merge", "swarm", "block", "wordle", "connections", "strands", "mini", "tower", "fishing", "2048", "mahjong", "match-three", "klondike", "sudoku", "minesweeper", "nonogram", "spelling-bee", "bus-station-jam", "laundry-rush", "spark"];
       const cards = [];
       let activeGenre = null;
 
