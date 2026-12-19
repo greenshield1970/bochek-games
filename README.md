@@ -5,7 +5,7 @@ The games menu for [games.bochek.com](https://games.bochek.com). It is plain HTM
 ## Files
 
 - `index.html` — the page, the game list at the top of the `<script>`, and the card code.
-- `menu-art.js`, `menu-art-2.js`, `menu-art-wordle.js`, `menu-art-connections.js`, `menu-art-strands.js`, `menu-art-mini.js`, `menu-art-tiny-tower.js`, `menu-art-lake-fishing.js`, `menu-art-2048.js`, `menu-art-mahjong.js`, `menu-art-match-three.js` — the original SVG icons and card artwork. `index.html` loads them before the menu script. `menu-art-wordle.js` adds the Daily Wordle card symbol to the sprite, `menu-art-connections.js` adds the Daily Connections card symbol, `menu-art-strands.js` adds the Daily Strands card symbol, `menu-art-mini.js` adds the Daily Mini Crossword card symbol, `menu-art-tiny-tower.js` adds the Tiny Tower card symbol, `menu-art-lake-fishing.js` adds the Idle Lake Fishing card symbol, `menu-art-2048.js` adds the 2048 card symbol, `menu-art-mahjong.js` adds the Mahjong card symbol, and `menu-art-match-three.js` adds the Match Three card symbol.
+- `menu-art.js`, `menu-art-2.js`, `menu-art-wordle.js`, `menu-art-connections.js`, `menu-art-strands.js`, `menu-art-mini.js`, `menu-art-tiny-tower.js`, `menu-art-lake-fishing.js`, `menu-art-2048.js`, `menu-art-mahjong.js`, `menu-art-match-three.js`, `menu-art-klondike.js` — the original SVG icons and card artwork. `index.html` loads them before the menu script. `menu-art-wordle.js` adds the Daily Wordle card symbol to the sprite, `menu-art-connections.js` adds the Daily Connections card symbol, `menu-art-strands.js` adds the Daily Strands card symbol, `menu-art-mini.js` adds the Daily Mini Crossword card symbol, `menu-art-tiny-tower.js` adds the Tiny Tower card symbol, `menu-art-lake-fishing.js` adds the Idle Lake Fishing card symbol, `menu-art-2048.js` adds the 2048 card symbol, `menu-art-mahjong.js` adds the Mahjong card symbol, `menu-art-match-three.js` adds the Match Three card symbol, and `menu-art-klondike.js` adds the Klondike card symbol.
 - `styles.css` — colors, type, card layout, and phone rules.
 - `favicon.svg` — the small crown icon in the browser tab.
 - `manifest.webmanifest` — the home screen app info for the menu (name, start page, colors, icons).
@@ -25,6 +25,7 @@ The games menu for [games.bochek.com](https://games.bochek.com). It is plain HTM
 - `2048/` — 2048, the number slide-and-merge puzzle. It has its own `index.html`, `styles.css`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `mahjong/` — Mahjong solitaire, the tile-matching puzzle on the turtle layout. It has its own `index.html`, `styles.css`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `match-three/` — Match Three, the swap-and-match puzzle with small level goals. It has its own `index.html`, `styles.css`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
+- `klondike/` — Klondike solitaire, the classic card game. It has its own `index.html`, `styles.css`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `README.md` — this guide.
 
 ## Add a new game
@@ -115,7 +116,7 @@ const games = [
   },
   {
     name: "Idle Lake Fishing",
-    description: "A cozy idle lake fishing game on a Lake Country lake. Fish from the dock and boat, upgrade your gear, hire helpers, unlock hotspots and collect your catch while away.",
+    description: "A cozy idle fishing game on a Lake Country lake. Fish from the dock and boat, upgrade your gear, hire helpers, unlock hotspots and collect your catch while away.",
     url: "idle-lake-fishing/",
     icon: "fishing",
     genres: ["idle"]
@@ -154,7 +155,7 @@ const games = [
 - `name` becomes the card title and the "Play ..." button text.
 - `description` is the one short line under the title. Keep it to one sentence.
 - `url` is a full `https://` link for another site, or a relative path like `"town/"` for a game in a folder on this site.
-- `icon` is optional. Use `"crown"`, `"lake"`, `"loop"`, `"merge"`, `"swarm"`, `"block"`, `"wordle"`, `"connections"`, `"strands"`, `"mini"`, `"tower"`, `"fishing"`, `"2048"`, `"mahjong"`, `"match-three"` or `"spark"`. If you leave it out, the card uses `"spark"`.
+- `icon` is optional. Use `"crown"`, `"lake"`, `"loop"`, `"merge"`, `"swarm"`, `"block"`, `"wordle"`, `"connections"`, `"strands"`, `"mini"`, `"tower"`, `"fishing"`, `"2048"`, `"mahjong"`, `"match-three"`, `"klondike"` or `"spark"`. If you leave it out, the card uses `"spark"`.
 - `badge` is optional. It replaces the small "Ready to play" line on the card, for example `badge: "New"`.
 - `genres` is a list of one or more genre ids from the genre list below. A game shows under every genre in its list. If you leave `genres` out, the game only shows under "All".
 
@@ -278,160 +279,3 @@ There are twelve short levels. Each level asks for a small goal in a limited num
 
 The board, current level, moves left, score, goal tally, stars and best score for each level, levels opened and the sound setting are saved in `localStorage` under the game's own key `matchThreeSave_v1`. Reload keeps the game, and a reload on a won or lost level shows the same sheet again. Sounds are small synth blips that the sound button turns off and on. The game is free and fair: no paid currency, no coin packs and no forced ads. `match-three/game.js` holds `MatchThreeCore` (board, matches, swaps, cascades, goals, stars, levels and save, no DOM); `match-three/game-ui.js` holds the 64 tile buttons, tap and swipe input, clear, fall and refill animation, the win and try-again sheets, the level map and sounds; `match-three/styles.css` holds the look, with every tile symbol drawn as an inline SVG in `match-three/index.html`. The page, styles, scripts and icons are cached by `match-three/sw.js` (cache name `match-three-v1`, manifest `start_url` `/match-three/`) so the game opens offline after the first load.
 
-## Home screen icons and offline workers
-
-Each page can be added to a phone home screen as its own icon. The menu, Lake Country, Loop Master, Merge Inn, Swarm Battle, Block Puzzle, Daily Wordle, Daily Connections, Daily Strands, Daily Mini Crossword, Tiny Tower, Idle Lake Fishing, 2048, Mahjong and Match Three each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
-
-### Files for the menu (site root)
-
-- `manifest.webmanifest`
-- `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` (180×180)
-- `sw.js`
-
-### Files for Lake Country (`town/`)
-
-- `town/manifest.webmanifest`
-- `town/icon-192.png`, `town/icon-512.png`, `town/icon-maskable-512.png`, `town/apple-touch-icon.png` (180×180)
-- `town/sw.js`
-
-### Files for Loop Master (`loop-master/`)
-
-- `loop-master/manifest.webmanifest`
-- `loop-master/icon-192.png`, `loop-master/icon-512.png`, `loop-master/icon-maskable-512.png`, `loop-master/apple-touch-icon.png` (180×180)
-- `loop-master/sw.js` (cache name `loop-master-v1`)
-
-### Files for Merge Inn (`merge-inn/`)
-
-- `merge-inn/manifest.webmanifest`
-- `merge-inn/icon-192.png`, `merge-inn/icon-512.png`, `merge-inn/icon-maskable-512.png`, `merge-inn/apple-touch-icon.png` (180×180)
-- `merge-inn/sw.js` (cache name `merge-inn-v1`)
-
-### Files for Swarm Battle (`swarm-battle/`)
-
-- `swarm-battle/index.html`, `swarm-battle/styles.css`, `swarm-battle/game.js`, `swarm-battle/game-draw.js`, `swarm-battle/game-ui.js`, `swarm-battle/favicon.svg`
-- `swarm-battle/manifest.webmanifest`
-- `swarm-battle/icon-192.png`, `swarm-battle/icon-512.png`, `swarm-battle/icon-maskable-512.png`, `swarm-battle/apple-touch-icon.png` (180×180)
-- `swarm-battle/sw.js` (cache name `swarm-battle-v1`)
-
-### Files for Block Puzzle (`block-puzzle/`)
-
-- `block-puzzle/index.html`, `block-puzzle/styles.css`, `block-puzzle/game.js`, `block-puzzle/game-ui.js`, `block-puzzle/favicon.svg`
-- `block-puzzle/manifest.webmanifest`
-- `block-puzzle/icon-192.png`, `block-puzzle/icon-512.png`, `block-puzzle/icon-maskable-512.png`, `block-puzzle/apple-touch-icon.png` (180×180)
-- `block-puzzle/sw.js` (cache name `block-puzzle-v1`)
-
-### Files for Daily Wordle (`wordle/`)
-
-- `wordle/index.html`, `wordle/styles.css`, `wordle/words-answers.js`, `wordle/words-guesses-a.js`, `wordle/words-guesses-b.js`, `wordle/game.js`, `wordle/game-ui.js`, `wordle/favicon.svg`
-- `wordle/manifest.webmanifest`
-- `wordle/icon-192.png`, `wordle/icon-512.png`, `wordle/icon-maskable-512.png`, `wordle/apple-touch-icon.png` (180×180)
-- `wordle/sw.js` (cache name `wordle-v1`)
-
-### Files for Daily Connections (`connections/`)
-
-- `connections/index.html`, `connections/styles.css`, `connections/puzzles-a.js`, `connections/puzzles-b.js`, `connections/game.js`, `connections/game-ui.js`, `connections/favicon.svg`
-- `connections/manifest.webmanifest`
-- `connections/icon-192.png`, `connections/icon-512.png`, `connections/icon-maskable-512.png`, `connections/apple-touch-icon.png` (180×180)
-- `connections/sw.js` (cache name `connections-v1`)
-
-### Files for Daily Strands (`strands/`)
-
-- `strands/index.html`, `strands/styles.css`, `strands/words-a.js`, `strands/words-b.js`, `strands/puzzles-a.js`, `strands/puzzles-b.js`, `strands/game.js`, `strands/game-ui.js`, `strands/favicon.svg`
-- `strands/manifest.webmanifest`
-- `strands/icon-192.png`, `strands/icon-512.png`, `strands/icon-maskable-512.png`, `strands/apple-touch-icon.png` (180×180)
-- `strands/sw.js` (cache name `strands-v1`)
-
-### Files for Daily Mini Crossword (`mini/`)
-
-- `mini/index.html`, `mini/styles.css`, `mini/puzzles.js`, `mini/game.js`, `mini/game-ui.js`, `mini/favicon.svg`
-- `mini/manifest.webmanifest`
-- `mini/icon-192.png`, `mini/icon-512.png`, `mini/icon-maskable-512.png`, `mini/apple-touch-icon.png` (180×180)
-- `mini/sw.js` (cache name `mini-v1`)
-
-### Files for Tiny Tower (`tiny-tower/`)
-
-- `tiny-tower/index.html`, `tiny-tower/styles.css`, `tiny-tower/game.js`, `tiny-tower/art.js`, `tiny-tower/game-ui.js`, `tiny-tower/favicon.svg`
-- `tiny-tower/manifest.webmanifest`
-- `tiny-tower/icon-192.png`, `tiny-tower/icon-512.png`, `tiny-tower/icon-maskable-512.png`, `tiny-tower/apple-touch-icon.png` (180×180)
-- `tiny-tower/sw.js` (cache name `tiny-tower-v1`)
-
-### Files for Idle Lake Fishing (`idle-lake-fishing/`)
-
-- `idle-lake-fishing/index.html`, `idle-lake-fishing/styles.css`, `idle-lake-fishing/game.js`, `idle-lake-fishing/art.js`, `idle-lake-fishing/art-2.js`, `idle-lake-fishing/game-ui.js`, `idle-lake-fishing/game-ui-sheets.js`, `idle-lake-fishing/favicon.svg`
-- `idle-lake-fishing/manifest.webmanifest`
-- `idle-lake-fishing/icon-192.png`, `idle-lake-fishing/icon-512.png`, `idle-lake-fishing/icon-maskable-512.png`, `idle-lake-fishing/apple-touch-icon.png` (180×180)
-- `idle-lake-fishing/sw.js` (cache name `idle-lake-fishing-v1`)
-
-### Files for 2048 (`2048/`)
-
-- `2048/index.html`, `2048/styles.css`, `2048/game.js`, `2048/game-ui.js`, `2048/favicon.svg`
-- `2048/manifest.webmanifest` (`start_url` and `scope` `/2048/`)
-- `2048/icon-192.png`, `2048/icon-512.png`, `2048/icon-maskable-512.png`, `2048/apple-touch-icon.png` (180×180)
-- `2048/sw.js` (cache name `2048-v1`)
-
-### Files for Mahjong (`mahjong/`)
-
-- `mahjong/index.html`, `mahjong/styles.css`, `mahjong/game.js`, `mahjong/game-ui.js`, `mahjong/favicon.svg`
-- `mahjong/manifest.webmanifest` (`start_url` and `scope` `/mahjong/`)
-- `mahjong/icon-192.png`, `mahjong/icon-512.png`, `mahjong/icon-maskable-512.png`, `mahjong/apple-touch-icon.png` (180×180)
-- `mahjong/sw.js` (cache name `mahjong-v1`)
-
-### Files for Match Three (`match-three/`)
-
-- `match-three/index.html`, `match-three/styles.css`, `match-three/game.js`, `match-three/game-ui.js`, `match-three/favicon.svg`
-- `match-three/manifest.webmanifest` (`start_url` and `scope` `/match-three/`)
-- `match-three/icon-192.png`, `match-three/icon-512.png`, `match-three/icon-maskable-512.png`, `match-three/apple-touch-icon.png` (180×180)
-- `match-three/sw.js` (cache name `match-three-v1`)
-
-### Give a new game its own icon and offline worker
-
-Put the new game in its own folder, for example `word/`. Then:
-
-1. Make four PNG icons in that folder: `icon-192.png` (192×192), `icon-512.png` (512×512), `icon-maskable-512.png` (512×512, with the art kept inside the middle 80% so a round mask does not cut it), and `apple-touch-icon.png` (180×180). Use the game's own art and colors so it is easy to tell apart from the menu icon. Keep the background full, with no transparent edges.
-2. Add `word/manifest.webmanifest`:
-
-```json
-{
-  "name": "Your Game",
-  "short_name": "Your Game",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#f6ecd8",
-  "theme_color": "#f6ecd8",
-  "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
-  ]
-}
-```
-
-3. Copy `town/sw.js` to `word/sw.js`. Change `CACHE_NAME` to a new name, for example `"your-game-v1"`, and change the `GAME_FILES` list to the files in that folder (page, styles, scripts, favicon, manifest, icons). Keep the scope check as it is. The browser limits this worker to its own folder, so it cannot control the menu or other games.
-4. In `word/index.html`, add these lines in the `<head>`:
-
-```html
-<meta name="theme-color" content="#f6ecd8">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Your Game">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-```
-
-5. Register the worker at the end of `word/index.html`, just before `</body>`:
-
-```html
-<script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {});
-    });
-  }
-</script>
-```
-
-6. Do not add the game folder to the root `sw.js`. The root worker skips any path with a slash after the site root, so game folders are left to their own workers.
-
-When you change a cached file later, change the cache name (for example `v1` to `v2`) so phones pick up the new files.
