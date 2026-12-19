@@ -1,0 +1,34 @@
+name: Join README
+on:
+  push:
+    paths:
+      - ".readme-rest-*.md"
+permissions:
+  contents: write
+jobs:
+  join:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join README chunks
+        run: |
+          python3 - <<'PY'
+          import glob
+          chunks = sorted(glob.glob('.readme-rest-*.md'))
+          if not chunks:
+              print('no chunks, nothing to do')
+              raise SystemExit(0)
+          s = open('README.md', encoding='utf-8').read()
+          base = s.split('\n## Lake Country', 1)[0]
+          base = base.replace('```\n\n\n- `name`', '```\n\n- `name`', 1).rstrip('\n')
+          rest = ''.join(open(f, encoding='utf-8').read() for f in chunks)
+          open('README.md', 'w', encoding='utf-8').write(base + '\n\n' + rest)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          for f in .readme-rest-*.md; do git rm -q "$f"; done
+          if git diff --cached --quiet; then echo no change; exit 0; fi
+          git commit -m "Update README for Daily Spelling Bee, Bus Station Jam and Laundry Rush"
+          git push origin HEAD:main
