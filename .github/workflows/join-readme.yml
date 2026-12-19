@@ -15,20 +15,23 @@ jobs:
         run: |
           python3 - <<'PY'
           import glob
-          chunks = sorted(glob.glob('.readme-rest-*.md'))
-          if not chunks:
-              print('no chunks, nothing to do')
-              raise SystemExit(0)
           s = open('README.md', encoding='utf-8').read()
-          base = s.split('\n## Lake Country', 1)[0]
-          base = base.replace('```\n\n\n- `name`', '```\n\n- `name`', 1).rstrip('\n')
-          rest = ''.join(open(f, encoding='utf-8').read() for f in chunks)
-          open('README.md', 'w', encoding='utf-8').write(base + '\n\n' + rest)
+          orig = s
+          s = s.replace('`bus-station-jam/game-ui.js`, `bus-station-jam/game-ui.js`', '`bus-station-jam/game-ui.js`')
+          s = s.replace('first load.\n## Home screen icons and offline workers', 'first load.\n\n## Home screen icons and offline workers')
+          chunks = sorted(glob.glob('.readme-rest-*.md'))
+          if chunks and '## Lake Country (`town/`)' not in s:
+              a = ''.join(open(f, encoding='utf-8').read() for f in chunks)
+              marker = '## Tiny Tower (`tiny-tower/`)'
+              if marker in s:
+                  s = s.replace(marker, a.rstrip('\n') + '\n\n' + marker, 1)
+          if s != orig:
+              open('README.md', 'w', encoding='utf-8').write(s)
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add README.md
-          for f in .readme-rest-*.md; do git rm -q "$f"; done
+          for f in .readme-rest-*.md; do [ -f "$f" ] && git rm -q "$f"; done
           if git diff --cached --quiet; then echo no change; exit 0; fi
           git commit -m "Update README for Daily Spelling Bee, Bus Station Jam and Laundry Rush"
           git push origin HEAD:main
