@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Daily Spelling Bee · Bochek Games</title>
+  <meta name="description" content="Daily Spelling Bee is a free word puzzle. Make words of four or more letters from seven letters, always using the gold letter in the middle. Every day has a new puzzle for everyone, with a pangram in every puzzle. Play past days or free play, earn ranks from Beginner to Genius, and play offline. No ads, no coin packs, no subscriptions.">
+  <meta name="theme-color" content="#f6ecd8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Spelling Bee">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the puzzle</a>
+
+  <div class="app">
+    <header class="topbar">
+      <a class="back" href="../index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-back"></use></svg>
+        <span>All games</span>
+      </a>
+      <div class="brand">
+        <span class="brand__badge" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ic-badge"></use></svg></span>
+        <h1>Daily Spelling Bee</h1>
+      </div>
+      <div class="topbar__actions">
+        <button type="button" class="icon-btn" id="stats-btn" aria-label="Stats" title="Stats">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-stats"></use></svg>
+        </button>
+        <button type="button" class="icon-btn" id="sound-btn" aria-pressed="true" aria-label="Sound on" title="Sound on">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use id="sound-use" href="#ic-sound-on"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- Home -->
+      <section id="screen-home" class="screen" aria-label="Home">
+        <article class="daily-card">
+          <p class="kicker" id="daily-kicker">Today</p>
+          <h2 class="daily-card__title">Daily Spelling Bee</h2>
+          <p class="daily-card__text">Make words of four or more letters from the seven letters. Every word must use the gold letter in the middle. Find the pangram that uses all seven letters.</p>
+          <div class="letters-mini" id="daily-letters" aria-hidden="true"></div>
+          <p class="daily-card__status" id="daily-status"></p>
+          <div class="daily-card__buttons">
+            <button type="button" class="btn btn--primary" id="daily-play">Play today’s puzzle</button>
+            <button type="button" class="btn btn--ghost" id="archive-btn">Past days</button>
+            <button type="button" class="btn btn--ghost" id="free-btn">Free play</button>
+          </div>
+        </article>
+
+        <section class="how" aria-labelledby="how-title">
+          <h3 id="how-title">How to play</h3>
+          <ul>
+            <li>Each puzzle has seven letters. Every word must use the gold letter in the middle.</li>
+            <li>Words need four or more letters. You can use a letter more than once.</li>
+            <li>A pangram uses all seven letters. Every puzzle has at least one.</li>
+            <li>Find more words to climb the ranks, from Beginner to Genius. There is no timer.</li>
+          </ul>
+        </section>
+
+        <p class="home-note">New puzzle every day for everyone. Free to play: no ads, no coin packs, no subscriptions.</p>
+      </section>
+
+      <!-- Play -->
+      <section id="screen-play" class="screen" hidden aria-label="Puzzle">
+        <div class="play-head">
+          <button type="button" class="btn btn--ghost btn--small" id="play-back">‹ Home</button>
+          <div class="play-head__titles">
+            <p class="kicker" id="play-kicker">Daily #1</p>
+            <h2 id="play-title">Spelling Bee</h2>
+          </div>
+        </div>
+
+        <div class="rank-card">
+          <div class="rank-card__top">
+            <div class="rank-card__rank">
+              <span class="rank-card__label">Rank</span>
+              <b class="rank-card__name" id="rank-name">Beginner</b>
+            </div>
+            <div class="rank-card__left">
+              <b class="rank-card__num" id="left-count">0</b>
+              <span class="rank-card__unit" id="left-label">words left</span>
+            </div>
+          </div>
+          <div class="rank-bar" id="rank-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progress to the next rank"><i id="rank-fill"></i></div>
+          <p class="rank-card__next" id="rank-next"></p>
+        </div>
+
+        <div class="word-row" id="word-row" aria-live="polite" aria-label="Your word"></div>
+        <p class="msg" id="msg" role="status" aria-live="polite"></p>
+
+        <div class="ring" id="ring" role="group" aria-label="Letters"></div>
+
+        <div class="controls" role="group" aria-label="Word actions">
+          <button type="button" class="ctrl" id="shuffle-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-shuffle"></use></svg><span>Shuffle</span>
+          </button>
+          <button type="button" class="ctrl" id="delete-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-delete"></use></svg><span>Delete</span>
+          </button>
+          <button type="button" class="ctrl ctrl--enter" id="enter-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-enter"></use></svg><span>Enter</span>
+          </button>
+        </div>
+
+        <section class="found" aria-labelledby="found-title">
+          <div class="found__head">
+            <h3 id="found-title">Found words</h3>
+            <p class="found__count" id="found-count">0 of 0</p>
+          </div>
+          <p class="found__empty" id="found-empty">Words you find show here. Pangrams are gold with a star.</p>
+          <ol class="found__list" id="found-list"></ol>
+        </section>
+
+        <p class="hint" id="play-hint">Tap the letters, or type on a keyboard. Backspace deletes, Enter sends the word. A letter not in this puzzle cannot be typed.</p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <a href="../index.html">← All Bochek Games</a>
+      <span>games.bochek.com/spelling-bee</span>
+    </footer>
+  </div>
+
+  <div class="pangram" id="pangram-banner" role="status" hidden>
+    <span class="pangram__star" aria-hidden="true">★</span>
+    <span class="pangram__text">Pangram! <b id="pangram-word"></b> uses all 7 letters</span>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Past days -->
+  <div class="overlay" id="archive-sheet" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="archive-title">
+      <div class="sheet__head">
+        <h2 id="archive-title">Past days</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close past days">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-close"></use></svg>
+        </button>
+      </div>
+      <p class="sheet__note">The last 28 days, newest first. Tap a day to play it. Days in progress are saved.</p>
+      <div class="day-list" id="archive-list"></div>
+    </div>
+  </div>
+
+  <!-- Free play -->
+  <div class="overlay" id="free-sheet" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="free-title">
+      <div class="sheet__head">
+        <h2 id="free-title">Free play</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close free play">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-close"></use></svg>
+        </button>
+      </div>
+      <p class="sheet__note">Pick any set of letters and play at your own pace. Use Shuffle in the puzzle to move the letters around the ring.</p>
+      <div class="day-list" id="free-list"></div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="overlay" id="stats-sheet" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="stats-title">
+      <div class="sheet__head">
+        <h2 id="stats-title">Stats</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close stats">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-close"></use></svg>
+        </button>
+      </div>
+      <div class="result-row">
+        <div class="stat stat--big"><span class="stat__label">Days played</span><b class="stat__value" id="stats-played">0</b></div>
+        <div class="stat stat--big"><span class="stat__label">Genius days</span><b class="stat__value" id="stats-genius">0</b></div>
+        <div class="stat stat--big"><span class="stat__label">Pangrams</span><b class="stat__value" id="stats-pangrams">0</b></div>
+      </div>
+      <ul class="stat-list" id="stats-list"></ul>
+      <p class="sheet__note">Genius days are daily puzzles where you reached the Genius rank. Free play words count in the word totals.</p>
+    </div>
+  </div>
+
+  <!-- All words found -->
+  <div class="overlay" id="win-sheet" hidden>
+    <div class="sheet sheet--center" role="dialog" aria-modal="true" aria-labelledby="win-title">
+      <span class="kicker" id="win-kicker">Daily #1</span>
+      <h2 id="win-title">You found every word!</h2>
+      <p class="win-rank" id="win-rank">Genius</p>
+      <div class="result-row">
+        <div class="stat stat--big"><span class="stat__label">Words</span><b class="stat__value" id="win-words">0</b></div>
+        <div class="stat stat--big"><span class="stat__label">Pangrams</span><b class="stat__value" id="win-pangrams">0</b></div>
+        <div class="stat stat--big"><span class="stat__label">Longest</span><b class="stat__value" id="win-longest">—</b></div>
+      </div>
+      <p class="result-note" id="win-note"></p>
+      <div class="sheet__buttons">
+        <button type="button" class="btn btn--primary" id="win-next">Next day</button>
+        <button type="button" class="btn btn--ghost" id="win-home">Back to home</button>
+      </div>
+    </div>
+  </div>
+
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <symbol id="ic-back" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="ic-badge" viewBox="0 0 24 24"><ellipse cx="12" cy="13.4" rx="6.2" ry="7.4" fill="currentColor"/><path d="M12 6.4c0-1.7 1.2-2.6 3-2.6-.1 1.7-1 2.6-3 2.6Zm0 0c0-1.7-1.2-2.6-3-2.6.1 1.7 1 2.6 3 2.6Z" fill="currentColor"/><path d="M8.4 9.2 4 7.4M8.2 12.6H3.8M8.6 16l-4 2M15.6 9.2l4.4-1.8M15.8 12.6h4.4M15.4 16l4 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9.6 12.6v4.6M14.4 12.6v4.6" fill="none" stroke="#f2b632" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="ic-stats" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4.5M19 20V9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+      <symbol id="ic-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
+      <symbol id="ic-sound-on" viewBox="0 0 24 24"><path d="M4 9.4h3.6L12 5.4v13.2l-4.4-4H4z" fill="currentColor"/><path d="M15.4 8.6a5 5 0 0 1 0 6.8M18.2 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+      <symbol id="ic-sound-off" viewBox="0 0 24 24"><path d="M4 9.4h3.6L12 5.4v13.2l-4.4-4H4z" fill="currentColor"/><path d="m15.4 9.4 5.2 5.2M20.6 9.4l-5.2 5.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+      <symbol id="ic-shuffle" viewBox="0 0 24 24"><path d="M4 7h3.2c1.7 0 2.8.8 3.7 2.3l2.4 4c.9 1.5 2 2.7 3.7 2.7H20M4 17h3.2c1.4 0 2.4-.6 3.3-1.7M20 7h-3c-1.4 0-2.4.6-3.3 1.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="m17.4 4.2 2.8 2.8-2.8 2.8M17.4 13.2l2.8 2.8-2.8 2.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="ic-delete" viewBox="0 0 24 24"><path d="M9.2 5.4h9.3a2 2 0 0 1 2 2v9.2a2 2 0 0 1-2 2H9.2L3.6 12l5.6-6.6Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="m11.6 9.4 5.2 5.2M16.8 9.4l-5.2 5.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+      <symbol id="ic-enter" viewBox="0 0 24 24"><path d="m5 12.6 4.7 4.7L19 7.4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </defs>
+  </svg>
+
+  <script src="words.js"></script>
+  <script src="game.js"></script>
+  <script src="game-ui.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
