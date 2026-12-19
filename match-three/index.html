@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Match Three — Free Swap-and-Match Puzzle</title>
+  <meta name="description" content="Match Three is a free swap-and-match puzzle. Swap two neighbours on the 8 by 8 board to line up three or more chunky tiles, reach small level goals in a limited number of moves, and earn stars. Twelve levels, no ads, no sign-up, plays offline.">
+  <meta name="theme-color" content="#f6ecd8">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Match Three">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="ic-back" viewBox="0 0 24 24">
+      <path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-badge" viewBox="0 0 24 24">
+      <rect x="2.2" y="6.4" width="6.6" height="6.6" rx="2" fill="#f2a51e" stroke="#0e1f33" stroke-width="1.4"/>
+      <rect x="8.7" y="10.4" width="6.6" height="6.6" rx="2" fill="#4b9fe8" stroke="#0e1f33" stroke-width="1.4"/>
+      <rect x="15.2" y="6.4" width="6.6" height="6.6" rx="2" fill="#56b85f" stroke="#0e1f33" stroke-width="1.4"/>
+    </symbol>
+    <symbol id="ic-levels" viewBox="0 0 24 24">
+      <rect x="3.2" y="3.2" width="7.4" height="7.4" rx="2.2" fill="currentColor"/>
+      <rect x="13.4" y="3.2" width="7.4" height="7.4" rx="2.2" fill="currentColor"/>
+      <rect x="3.2" y="13.4" width="7.4" height="7.4" rx="2.2" fill="currentColor"/>
+      <rect x="13.4" y="13.4" width="7.4" height="7.4" rx="2.2" fill="currentColor"/>
+    </symbol>
+    <symbol id="ic-refresh" viewBox="0 0 24 24">
+      <path d="M19.4 12a7.4 7.4 0 1 1-2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M19.9 4.4v4.8h-4.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-arrow" viewBox="0 0 24 24">
+      <path d="M4.6 12h14.2M13 6.2 18.8 12 13 17.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-sound" viewBox="0 0 24 24">
+      <path d="M3.4 9.4h3.4L11 5.6v12.8l-4.2-3.8H3.4Z" fill="currentColor"/>
+      <path d="M14.4 9.2a4 4 0 0 1 0 5.6M17.2 6.6a8 8 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-mute" viewBox="0 0 24 24">
+      <path d="M3.4 9.4h3.4L11 5.6v12.8l-4.2-3.8H3.4Z" fill="currentColor"/>
+      <path d="M15 9.4l5 5.2M20 9.4l-5 5.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-close" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ic-star" viewBox="0 0 24 24">
+      <path d="M12 2.9l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.3l-5.6 3 1.1-6.3L2.9 9.6l6.3-.9Z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-check" viewBox="0 0 24 24">
+      <path d="M5 12.6l4.6 4.6L19 7.4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="ic-lock" viewBox="0 0 24 24">
+      <rect x="5" y="10.4" width="14" height="10.2" rx="3" fill="currentColor"/>
+      <path d="M8.2 10.4V8a3.8 3.8 0 0 1 7.6 0v2.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Tile symbols, all drawn for this game. currentColor takes the tile's icon colour; --face is the tile colour. -->
+    <symbol id="m-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4.7" fill="currentColor"/>
+      <path d="M12 2.1v2.7M12 19.2v2.7M2.1 12h2.7M19.2 12h2.7M5 5l1.9 1.9M17.1 17.1 19 19M19 5l-1.9 1.9M6.9 17.1 5 19" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="m-drop" viewBox="0 0 24 24">
+      <path d="M12 2.4S5.2 10.2 5.2 14.8a6.8 6.8 0 0 0 13.6 0C18.8 10.2 12 2.4 12 2.4Z" fill="currentColor"/>
+      <path d="M8.7 14.4a3.5 3.5 0 0 0 2.4 3.4" fill="none" stroke="var(--face, #2f80d8)" stroke-width="1.9" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="m-leaf" viewBox="0 0 24 24">
+      <path d="M12 2.6c7.3 2.2 8.7 9.8.9 18.6h-1.8C3.3 12.4 4.7 4.8 12 2.6Z" fill="currentColor"/>
+      <path d="M12 7.2v11.2M12 11.4l3.3-2.5M12 15.2l-3.3-2.5" fill="none" stroke="var(--face, #3fa04b)" stroke-width="1.9" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="m-berry" viewBox="0 0 24 24">
+      <path d="M12 21.2C5.3 16.2 3 12.4 3 8.8a5 5 0 0 1 9-2.8 5 5 0 0 1 9 2.8c0 3.6-2.3 7.4-9 12.4Z" fill="currentColor"/>
+      <path d="M7.1 8.4a2.5 2.5 0 0 1 2.3-1.5" fill="none" stroke="var(--face, #d83d52)" stroke-width="1.9" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="m-bloom" viewBox="0 0 24 24">
+      <circle cx="12" cy="6.2" r="3.6" fill="currentColor"/>
+      <circle cx="17.6" cy="10.2" r="3.6" fill="currentColor"/>
+      <circle cx="15.5" cy="16.8" r="3.6" fill="currentColor"/>
+      <circle cx="8.5" cy="16.8" r="3.6" fill="currentColor"/>
+      <circle cx="6.4" cy="10.2" r="3.6" fill="currentColor"/>
+      <circle cx="12" cy="12" r="2.8" fill="var(--face, #9c54d8)"/>
+    </symbol>
+    <symbol id="m-gem" viewBox="0 0 24 24">
+      <path d="M12 2.4 20.4 9.2 12 21.6 3.6 9.2Z" fill="currentColor"/>
+      <path d="M3.6 9.2h16.8M12 2.4 8.4 9.2 12 21.6l3.6-12.4Z" fill="none" stroke="var(--face, #12a6a6)" stroke-width="1.6" stroke-linejoin="round"/>
+    </symbol>
+  </svg>
+
+  <div class="app">
+    <header class="topbar">
+      <a class="topbar__back" href="../" aria-label="Back to all Bochek Games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-back"></use></svg>
+        <span>Games</span>
+      </a>
+      <div class="topbar__title">
+        <span class="topbar__badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><use href="#ic-badge"></use></svg>
+        </span>
+        <h1>Match Three</h1>
+      </div>
+      <div class="topbar__actions">
+        <button class="icon-btn" id="levels-btn" type="button" aria-label="Open the level map">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-levels"></use></svg>
+        </button>
+        <button class="icon-btn" id="sound-btn" type="button" aria-label="Sound on or off" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-sound" id="sound-icon"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="hud">
+      <div class="chip chip--level"><span class="chip__label">Level</span><b id="level">1/12</b><span class="chip__sub" id="level-name">First Steps</span></div>
+      <div class="chip"><span class="chip__label">Moves left</span><b id="moves">15</b></div>
+      <div class="chip"><span class="chip__label">Score</span><b id="score">0</b></div>
+    </div>
+
+    <div class="goals" id="goals" aria-label="Level goals"></div>
+
+    <main class="stage">
+      <div class="board" id="board" role="group" aria-label="Match three board, 8 by 8 tiles. Swap two neighbours to line up three or more."></div>
+
+      <div class="controls">
+        <button class="btn btn--ghost" id="restart-btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-refresh"></use></svg>
+          <span>Restart level</span>
+        </button>
+        <button class="btn btn--ghost" id="levels-btn-2" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-levels"></use></svg>
+          <span>Levels</span>
+        </button>
+      </div>
+
+      <p class="hint">Tap two neighbours, or swipe one onto its neighbour, to swap them. Three in a row clears them. A line of four pays a bonus and a line of five pays more.</p>
+    </main>
+
+    <footer class="foot">
+      <a href="../">← All Bochek Games</a>
+      <span>games.bochek.com/match-three</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="over" id="over" hidden>
+    <div class="over__card" role="dialog" aria-modal="true" aria-labelledby="over-title">
+      <button class="over__close" id="over-close" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-close"></use></svg>
+      </button>
+      <span class="over__kicker" id="over-kicker">Level cleared</span>
+      <h2 id="over-title">Level 1 cleared!</h2>
+      <div class="over__stars" id="over-stars" hidden></div>
+      <div class="over__stats">
+        <div class="over__stat"><span>Score</span><b id="over-score">0</b></div>
+        <div class="over__stat"><span>Moves left</span><b id="over-moves">0</b></div>
+      </div>
+      <p class="over__note" id="over-note"></p>
+      <button class="btn btn--primary over__main" id="over-primary" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-arrow" id="over-primary-use"></use></svg>
+        <span id="over-primary-txt">Next level</span>
+      </button>
+      <button class="btn btn--ghost over__second" id="over-secondary" type="button">
+        <span id="over-secondary-txt">Replay level</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="over" id="levels" hidden>
+    <div class="over__card over__card--levels" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+      <button class="over__close" id="levels-close" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-close"></use></svg>
+      </button>
+      <span class="over__kicker">Level map</span>
+      <h2 id="levels-title">Levels</h2>
+      <ol class="lvl-list" id="lvl-list"></ol>
+      <p class="over__note">Win a level to open the next one. Each level keeps its best stars and best score.</p>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+  <script src="game-ui.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
