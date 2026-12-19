@@ -272,3 +272,231 @@ The daily puzzle uses the same calendar as Daily Sudoku and Daily Minesweeper: p
 Tap a square to fill it or empty it; drag across the board to paint a run of squares. Fill mode, X mode and Clear mode sit right under the board with big targets. On a computer, right-click toggles an X. Keyboard play: the arrow keys move the selection, Space or Enter fills, X marks, C or Delete clears, 1, 2 and 3 pick Fill, X or Clear, and L toggles line check. Line check can be turned on to colour each row or column clue teal when that line already matches the picture; a wrong line stays plain. The timer starts with the first mark and stops on the win; restart asks for a second tap. The win sheet shows the picture in colour, the time, the best time, and a button for the next picture in the same pack.
 
 The board in progress (marks, selection, timer), the tool, line check, sound, other games in progress, the solved pictures, the solved daily puzzles and the best times are saved in `localStorage` under the key `nonogramSave_v1`. A reload restores the board and timer; a finished board is not kept, so a reload after a win shows the album with the picture ticked. Sounds are small built-in synth blips that the sound button turns off and on, and a reduced-motion rule in the CSS turns off the sheet slide and the toast slide. The game is free and fair: no paid currency, no coin packs and no forced ads. `nonogram/game.js` holds `NonogramCore` (clues, marks, line check, win, timer, daily calendar, archive, stats and save, no DOM); `nonogram/game-ui.js` holds the album, board, tap and drag input, keyboard play, the sheets and the sound; `nonogram/styles.css` holds the look. The page, styles, picture bank, scripts and icons are cached by `nonogram/sw.js` (cache name `nonogram-v1`, manifest `start_url` `/nonogram/`) so the game opens offline after the first load. To test another day in the console, run `NonogramCore.setTestDate("2027-01-01")` then `NonogramCore.openSaved()`; run `NonogramCore.setTestDate(null)` then `NonogramCore.openSaved()` to go back to the real date.
+
+## Daily Spelling Bee (`spelling-bee/`)
+
+Daily Spelling Bee is a free daily word game. Each puzzle gives seven letters with one gold letter in the middle. Every word must be four letters or longer and must use the gold letter. Every puzzle has at least one pangram, a word that uses all seven letters. Finding more words climbs the ranks from Beginner to Genius. There is no timer. One puzzle is set for each local day for everyone, and past days and a free play mode are also on the home screen. The words found, the ranks and the solved days are saved in `localStorage` under the key `spellingBeeSave_v1`. The game has no ads, no coin packs and no subscriptions, and it opens offline after the first load through `spelling-bee/sw.js` (cache name `spelling-bee-v1`).
+
+## Bus Station Jam (`bus-station-jam/`)
+
+Bus Station Jam is a bus routing puzzle with 28 hand-made levels. Send the front bus around the loop, pick up passengers of its colour, fill every seat, and park buses in the bays to untangle the traffic. Each level can earn up to three stars, for 84 stars in all; fewer moves means more stars. There is no timer. One-step undo and restart are built in, the level picker shows the best stars on each level, and progress is saved in `localStorage` under the key `busStationJamSave_v1`. The game has no ads, no coin packs and no subscriptions, and it opens offline after the first load through `bus-station-jam/sw.js` (cache name `bus-station-jam-v1`).
+
+## Laundry Rush (`laundry-rush/`)
+
+Laundry Rush is an arcade idle game about a busy laundry shop. Customers bring dirty laundry and, later, shoes. The shop washes, dries, folds, presses and delivers them, and each job earns coins. Coins buy upgrades, workers, perks and new rooms, and the shop keeps earning while you are away.
+
+The shop is a line of stations. The Drop-off Counter takes in baskets and pays small tips. The Washer, Dryer, Folding Table and Steam Press move the laundry along, and the Delivery Cart pays coins for every parcel it takes out the door. The line only moves as fast as its slowest step, so the slowest station is named in a yellow hint above the rooms. Every station has upgrade levels: each level adds speed, and every 25 levels a station doubles. Tap any station to lend a hand and move a few items at once. The Shoe Spa adds a second, shorter line, the Shoe Scrubber and the Polish Wheel, which pay more per job. The Rooftop Neon Sign multiplies every coin by half again per level.
+
+Workers run a station for you. Each station can be trained up to worker level 5, and every worker level doubles that station. Perks are treats that help the whole shop: Fresh Linen Scent (+25% drop-off speed per level), Soap Opera (+25% Washer and Dryer speed per level), Customer Smiles (+20% coins from every job per level) and Squeaky Wheels (+25% Delivery Cart and Shoe Spa speed per level). Each perk has 10 levels.
+
+Rooms open as the shop grows: the Front Desk at the start, then the Wash Room (100 coins), the Folding Room (1,500), the Delivery Bay (12,000), the Shoe Spa (250,000) and the Rooftop Sign (2.5 million). Coins climb into big numbers: the screen writes 1.23K, 45.6M, 7.89B and so on, up to long scales and then powers of ten.
+
+The shop is saved in `localStorage` under the key `laundryRushSave_v1` every few seconds and when the page is hidden or closed. On return, the game pays the coins the shop earned for the whole time away, with no cap on that time, and a "While you were away" sheet shows the time and the coins. Bad or hand-edited saves are cleaned up without breaking the game.
+
+The look uses chunky original SVG art: a shop floor with a spinning washer, a dryer, a folding table, a delivery cart and a small customer at the counter, with rising bubbles. A reduced-motion rule turns off the bubbles, the spinning drum, the popups and the sheet slide. Buttons are big for thumbs at 390 pixels wide and the page never scrolls sideways. A How to play sheet opens on the first visit, and the sound button turns the built-in synth blips off and on. The game is free and fair: no ads, no coin packs and no subscriptions. `laundry-rush/game.js` holds `LaundryRushCore` (stations, rooms, perks, rates, costs, the simulation, saves and offline earnings, no DOM); `laundry-rush/game-ui.js` holds the shop cards, sheets, sound, keyboard and the game loop; `laundry-rush/styles.css` holds the look. The page, styles, scripts and icons are cached by `laundry-rush/sw.js` (cache name `laundry-rush-v1`, manifest `start_url` and `scope` `/laundry-rush/`) so the game opens offline after the first load.
+## Home screen icons and offline workers
+
+Each page can be added to a phone home screen as its own icon. The menu, Lake Country, Loop Master, Merge Inn, Swarm Battle, Block Puzzle, Daily Wordle, Daily Connections, Daily Strands, Daily Mini Crossword, Tiny Tower, Idle Lake Fishing, Daily Spelling Bee, Bus Station Jam, Laundry Rush, 2048, Mahjong, Match Three, Klondike, Daily Sudoku, Daily Minesweeper and Daily Nonogram each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
+
+### Files for the menu (site root)
+
+- `manifest.webmanifest`
+- `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` (180×180)
+- `sw.js`
+
+### Files for Lake Country (`town/`)
+
+- `town/manifest.webmanifest`
+- `town/icon-192.png`, `town/icon-512.png`, `town/icon-maskable-512.png`, `town/apple-touch-icon.png` (180×180)
+- `town/sw.js`
+
+### Files for Loop Master (`loop-master/`)
+
+- `loop-master/manifest.webmanifest`
+- `loop-master/icon-192.png`, `loop-master/icon-512.png`, `loop-master/icon-maskable-512.png`, `loop-master/apple-touch-icon.png` (180×180)
+- `loop-master/sw.js` (cache name `loop-master-v1`)
+
+### Files for Merge Inn (`merge-inn/`)
+
+- `merge-inn/manifest.webmanifest`
+- `merge-inn/icon-192.png`, `merge-inn/icon-512.png`, `merge-inn/icon-maskable-512.png`, `merge-inn/apple-touch-icon.png` (180×180)
+- `merge-inn/sw.js` (cache name `merge-inn-v1`)
+
+### Files for Swarm Battle (`swarm-battle/`)
+
+- `swarm-battle/index.html`, `swarm-battle/styles.css`, `swarm-battle/game.js`, `swarm-battle/game-draw.js`, `swarm-battle/game-ui.js`, `swarm-battle/favicon.svg`
+- `swarm-battle/manifest.webmanifest`
+- `swarm-battle/icon-192.png`, `swarm-battle/icon-512.png`, `swarm-battle/icon-maskable-512.png`, `swarm-battle/apple-touch-icon.png` (180×180)
+- `swarm-battle/sw.js` (cache name `swarm-battle-v1`)
+
+### Files for Block Puzzle (`block-puzzle/`)
+
+- `block-puzzle/index.html`, `block-puzzle/styles.css`, `block-puzzle/game.js`, `block-puzzle/game-ui.js`, `block-puzzle/favicon.svg`
+- `block-puzzle/manifest.webmanifest`
+- `block-puzzle/icon-192.png`, `block-puzzle/icon-512.png`, `block-puzzle/icon-maskable-512.png`, `block-puzzle/apple-touch-icon.png` (180×180)
+- `block-puzzle/sw.js` (cache name `block-puzzle-v1`)
+
+### Files for Daily Wordle (`wordle/`)
+
+- `wordle/index.html`, `wordle/styles.css`, `wordle/words-answers.js`, `wordle/words-guesses-a.js`, `wordle/words-guesses-b.js`, `wordle/game.js`, `wordle/game-ui.js`, `wordle/favicon.svg`
+- `wordle/manifest.webmanifest`
+- `wordle/icon-192.png`, `wordle/icon-512.png`, `wordle/icon-maskable-512.png`, `wordle/apple-touch-icon.png` (180×180)
+- `wordle/sw.js` (cache name `wordle-v1`)
+
+### Files for Daily Connections (`connections/`)
+
+- `connections/index.html`, `connections/styles.css`, `connections/puzzles-a.js`, `connections/puzzles-b.js`, `connections/game.js`, `connections/game-ui.js`, `connections/favicon.svg`
+- `connections/manifest.webmanifest`
+- `connections/icon-192.png`, `connections/icon-512.png`, `connections/icon-maskable-512.png`, `connections/apple-touch-icon.png` (180×180)
+- `connections/sw.js` (cache name `connections-v1`)
+
+### Files for Daily Strands (`strands/`)
+
+- `strands/index.html`, `strands/styles.css`, `strands/words-a.js`, `strands/words-b.js`, `strands/puzzles-a.js`, `strands/puzzles-b.js`, `strands/game.js`, `strands/game-ui.js`, `strands/favicon.svg`
+- `strands/manifest.webmanifest`
+- `strands/icon-192.png`, `strands/icon-512.png`, `strands/icon-maskable-512.png`, `strands/apple-touch-icon.png` (180×180)
+- `strands/sw.js` (cache name `strands-v1`)
+
+### Files for Daily Mini Crossword (`mini/`)
+
+- `mini/index.html`, `mini/styles.css`, `mini/puzzles.js`, `mini/game.js`, `mini/game-ui.js`, `mini/favicon.svg`
+- `mini/manifest.webmanifest`
+- `mini/icon-192.png`, `mini/icon-512.png`, `mini/icon-maskable-512.png`, `mini/apple-touch-icon.png` (180×180)
+- `mini/sw.js` (cache name `mini-v1`)
+
+### Files for Tiny Tower (`tiny-tower/`)
+
+- `tiny-tower/index.html`, `tiny-tower/styles.css`, `tiny-tower/game.js`, `tiny-tower/art.js`, `tiny-tower/game-ui.js`, `tiny-tower/favicon.svg`
+- `tiny-tower/manifest.webmanifest`
+- `tiny-tower/icon-192.png`, `tiny-tower/icon-512.png`, `tiny-tower/icon-maskable-512.png`, `tiny-tower/apple-touch-icon.png` (180×180)
+- `tiny-tower/sw.js` (cache name `tiny-tower-v1`)
+
+### Files for Idle Lake Fishing (`idle-lake-fishing/`)
+
+- `idle-lake-fishing/index.html`, `idle-lake-fishing/styles.css`, `idle-lake-fishing/game.js`, `idle-lake-fishing/art.js`, `idle-lake-fishing/art-2.js`, `idle-lake-fishing/game-ui.js`, `idle-lake-fishing/game-ui-sheets.js`, `idle-lake-fishing/favicon.svg`
+- `idle-lake-fishing/manifest.webmanifest`
+- `idle-lake-fishing/icon-192.png`, `idle-lake-fishing/icon-512.png`, `idle-lake-fishing/icon-maskable-512.png`, `idle-lake-fishing/apple-touch-icon.png` (180×180)
+- `idle-lake-fishing/sw.js` (cache name `idle-lake-fishing-v1`)
+
+### Files for 2048 (`2048/`)
+
+- `2048/index.html`, `2048/styles.css`, `2048/game.js`, `2048/game-ui.js`, `2048/favicon.svg`
+- `2048/manifest.webmanifest` (`start_url` and `scope` `/2048/`)
+- `2048/icon-192.png`, `2048/icon-512.png`, `2048/icon-maskable-512.png`, `2048/apple-touch-icon.png` (180×180)
+- `2048/sw.js` (cache name `2048-v1`)
+
+### Files for Mahjong (`mahjong/`)
+
+- `mahjong/index.html`, `mahjong/styles.css`, `mahjong/game.js`, `mahjong/game-ui.js`, `mahjong/favicon.svg`
+- `mahjong/manifest.webmanifest` (`start_url` and `scope` `/mahjong/`)
+- `mahjong/icon-192.png`, `mahjong/icon-512.png`, `mahjong/icon-maskable-512.png`, `mahjong/apple-touch-icon.png` (180×180)
+- `mahjong/sw.js` (cache name `mahjong-v1`)
+
+### Files for Match Three (`match-three/`)
+
+- `match-three/index.html`, `match-three/styles.css`, `match-three/game.js`, `match-three/game-ui.js`, `match-three/favicon.svg`
+- `match-three/manifest.webmanifest` (`start_url` and `scope` `/match-three/`)
+- `match-three/icon-192.png`, `match-three/icon-512.png`, `match-three/icon-maskable-512.png`, `match-three/apple-touch-icon.png` (180×180)
+- `match-three/sw.js` (cache name `match-three-v1`)
+
+### Files for Klondike (`klondike/`)
+
+- `klondike/index.html`, `klondike/styles.css`, `klondike/game.js`, `klondike/game-ui.js`, `klondike/favicon.svg`
+- `klondike/manifest.webmanifest` (`start_url` and `scope` `/klondike/`)
+- `klondike/icon-192.png`, `klondike/icon-512.png`, `klondike/icon-maskable-512.png`, `klondike/apple-touch-icon.png` (180×180)
+- `klondike/sw.js` (cache name `klondike-v1`)
+
+### Files for Daily Sudoku (`sudoku/`)
+
+- `sudoku/index.html`, `sudoku/styles.css`, `sudoku/puzzles.js`, `sudoku/game.js`, `sudoku/game-ui.js`, `sudoku/favicon.svg`
+- `sudoku/manifest.webmanifest` (`start_url` and `scope` `/sudoku/`)
+- `sudoku/icon-192.png`, `sudoku/icon-512.png`, `sudoku/icon-maskable-512.png`, `sudoku/apple-touch-icon.png` (180×180)
+- `sudoku/sw.js` (cache name `sudoku-v1`)
+
+### Files for Daily Minesweeper (`minesweeper/`)
+
+- `minesweeper/index.html`, `minesweeper/styles.css`, `minesweeper/game.js`, `minesweeper/game-ui.js`, `minesweeper/favicon.svg`
+- `minesweeper/manifest.webmanifest` (`start_url` and `scope` `/minesweeper/`)
+- `minesweeper/icon-192.png`, `minesweeper/icon-512.png`, `minesweeper/icon-maskable-512.png`, `minesweeper/apple-touch-icon.png` (180×180)
+- `minesweeper/sw.js` (cache name `minesweeper-v1`)
+
+### Files for Daily Nonogram (`nonogram/`)
+
+- `nonogram/index.html`, `nonogram/styles.css`, `nonogram/puzzles.js`, `nonogram/game.js`, `nonogram/game-ui.js`, `nonogram/favicon.svg`
+- `nonogram/manifest.webmanifest` (`start_url` and `scope` `/nonogram/`)
+- `nonogram/icon-192.png`, `nonogram/icon-512.png`, `nonogram/icon-maskable-512.png`, `nonogram/apple-touch-icon.png` (180×180)
+- `nonogram/sw.js` (cache name `nonogram-v1`)
+
+### Files for Daily Spelling Bee (`spelling-bee/`)
+
+- `spelling-bee/index.html`, `spelling-bee/styles.css`, `spelling-bee/words.js`, `spelling-bee/game.js`, `spelling-bee/game-ui.js`, `spelling-bee/favicon.svg`
+- `spelling-bee/manifest.webmanifest` (`start_url` and `scope` `/spelling-bee/`)
+- `spelling-bee/icon-192.png`, `spelling-bee/icon-512.png`, `spelling-bee/icon-maskable-512.png`, `spelling-bee/apple-touch-icon.png` (180×180)
+- `spelling-bee/sw.js` (cache name `spelling-bee-v1`)
+
+### Files for Bus Station Jam (`bus-station-jam/`)
+
+- `bus-station-jam/index.html`, `bus-station-jam/styles.css`, `bus-station-jam/levels.js`, `bus-station-jam/game.js`, `bus-station-jam/game-ui.js`, `bus-station-jam/game-ui.js`, `bus-station-jam/favicon.svg`
+- `bus-station-jam/manifest.webmanifest` (`start_url` and `scope` `/bus-station-jam/`)
+- `bus-station-jam/icon-192.png`, `bus-station-jam/icon-512.png`, `bus-station-jam/icon-maskable-512.png`, `bus-station-jam/apple-touch-icon.png` (180×180)
+- `bus-station-jam/sw.js` (cache name `bus-station-jam-v1`)
+
+### Files for Laundry Rush (`laundry-rush/`)
+
+- `laundry-rush/index.html`, `laundry-rush/styles.css`, `laundry-rush/game.js`, `laundry-rush/game-ui.js`, `laundry-rush/favicon.svg`
+- `laundry-rush/manifest.webmanifest` (`start_url` and `scope` `/laundry-rush/`)
+- `laundry-rush/icon-192.png`, `laundry-rush/icon-512.png`, `laundry-rush/icon-maskable-512.png`, `laundry-rush/apple-touch-icon.png` (180×180)
+- `laundry-rush/sw.js` (cache name `laundry-rush-v1`)
+
+### Give a new game its own icon and offline worker
+
+Put the new game in its own folder, for example `word/`. Then:
+
+1. Make four PNG icons in that folder: `icon-192.png` (192×192), `icon-512.png` (512×512), `icon-maskable-512.png` (512×512, with the art kept inside the middle 80% so a round mask does not cut it), and `apple-touch-icon.png` (180×180). Use the game's own art and colors so it is easy to tell apart from the menu icon. Keep the background full, with no transparent edges.
+2. Add `word/manifest.webmanifest`:
+
+```json
+{
+  "name": "Your Game",
+  "short_name": "Your Game",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6ecd8",
+  "theme_color": "#f6ecd8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
+```
+
+3. Copy `town/sw.js` to `word/sw.js`. Change `CACHE_NAME` to a new name, for example `"your-game-v1"`, and change the `GAME_FILES` list to the files in that folder (page, styles, scripts, favicon, manifest, icons). Keep the scope check as it is. The browser limits this worker to its own folder, so it cannot control the menu or other games.
+4. In `word/index.html`, add these lines in the `<head>`:
+
+```html
+<meta name="theme-color" content="#f6ecd8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Your Game">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+```
+
+5. Register the worker at the end of `word/index.html`, just before `</body>`:
+
+```html
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {});
+    });
+  }
+</script>
+```
+
+6. Do not add the game folder to the root `sw.js`. The root worker skips any path with a slash after the site root, so game folders are left to their own workers.
+
+When you change a cached file later, change the cache name (for example `v1` to `v2`) so phones pick up the new files.
