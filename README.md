@@ -5,7 +5,7 @@ The games menu for [games.bochek.com](https://games.bochek.com). It is plain HTM
 ## Files
 
 - `index.html` — the page, the game list at the top of the `<script>`, and the card code.
-- `menu-art.js`, `menu-art-2.js`, `menu-art-wordle.js`, `menu-art-connections.js`, `menu-art-strands.js`, `menu-art-mini.js`, `menu-art-tiny-tower.js`, `menu-art-lake-fishing.js`, `menu-art-2048.js`, `menu-art-mahjong.js`, `menu-art-match-three.js`, `menu-art-klondike.js`, `menu-art-sudoku.js` — the original SVG icons and card artwork. `index.html` loads them before the menu script. `menu-art-wordle.js` adds the Daily Wordle card symbol to the sprite, `menu-art-connections.js` adds the Daily Connections card symbol, `menu-art-strands.js` adds the Daily Strands card symbol, `menu-art-mini.js` adds the Daily Mini Crossword card symbol, `menu-art-tiny-tower.js` adds the Tiny Tower card symbol, `menu-art-lake-fishing.js` adds the Idle Lake Fishing card symbol, `menu-art-2048.js` adds the 2048 card symbol, `menu-art-mahjong.js` adds the Mahjong card symbol, `menu-art-match-three.js` adds the Match Three card symbol, `menu-art-klondike.js` adds the Klondike card symbol, and `menu-art-sudoku.js` adds the Daily Sudoku card symbol.
+- `menu-art.js`, `menu-art-2.js`, `menu-art-wordle.js`, `menu-art-connections.js`, `menu-art-strands.js`, `menu-art-mini.js`, `menu-art-tiny-tower.js`, `menu-art-lake-fishing.js`, `menu-art-2048.js`, `menu-art-mahjong.js`, `menu-art-match-three.js`, `menu-art-klondike.js`, `menu-art-sudoku.js`, `menu-art-minesweeper.js` — the original SVG icons and card artwork. `index.html` loads them before the menu script. `menu-art-wordle.js` adds the Daily Wordle card symbol to the sprite, `menu-art-connections.js` adds the Daily Connections card symbol, `menu-art-strands.js` adds the Daily Strands card symbol, `menu-art-mini.js` adds the Daily Mini Crossword card symbol, `menu-art-tiny-tower.js` adds the Tiny Tower card symbol, `menu-art-lake-fishing.js` adds the Idle Lake Fishing card symbol, `menu-art-2048.js` adds the 2048 card symbol, `menu-art-mahjong.js` adds the Mahjong card symbol, `menu-art-match-three.js` adds the Match Three card symbol, `menu-art-klondike.js` adds the Klondike card symbol, `menu-art-sudoku.js` adds the Daily Sudoku card symbol, and `menu-art-minesweeper.js` adds the Daily Minesweeper card symbol.
 - `styles.css` — colors, type, card layout, and phone rules.
 - `favicon.svg` — the small crown icon in the browser tab.
 - `manifest.webmanifest` — the home screen app info for the menu (name, start page, colors, icons).
@@ -27,6 +27,7 @@ The games menu for [games.bochek.com](https://games.bochek.com). It is plain HTM
 - `match-three/` — Match Three, the swap-and-match puzzle with small level goals. It has its own `index.html`, `styles.css`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `klondike/` — Klondike solitaire, the classic card game. It has its own `index.html`, `styles.css`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `sudoku/` — Daily Sudoku, the daily 9 by 9 number puzzle. It has its own `index.html`, `styles.css`, `puzzles.js`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
+- `minesweeper/` — Daily Minesweeper, the daily minefield puzzle. It has its own `index.html`, `styles.css`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `README.md` — this guide.
 
 ## Add a new game
@@ -156,7 +157,7 @@ const games = [
 - `name` becomes the card title and the "Play ..." button text.
 - `description` is the one short line under the title. Keep it to one sentence.
 - `url` is a full `https://` link for another site, or a relative path like `"town/"` for a game in a folder on this site.
-- `icon` is optional. Use `"crown"`, `"lake"`, `"loop"`, `"merge"`, `"swarm"`, `"block"`, `"wordle"`, `"connections"`, `"strands"`, `"mini"`, `"tower"`, `"fishing"`, `"2048"`, `"mahjong"`, `"match-three"`, `"klondike"`, `"sudoku"` or `"spark"`. If you leave it out, the card uses `"spark"`.
+- `icon` is optional. Use `"crown"`, `"lake"`, `"loop"`, `"merge"`, `"swarm"`, `"block"`, `"wordle"`, `"connections"`, `"strands"`, `"mini"`, `"tower"`, `"fishing"`, `"2048"`, `"mahjong"`, `"match-three"`, `"klondike"`, `"sudoku"`, `"minesweeper"` or `"spark"`. If you leave it out, the card uses `"spark"`.
 - `badge` is optional. It replaces the small "Ready to play" line on the card, for example `badge: "New"`.
 - `genres` is a list of one or more genre ids from the genre list below. A game shows under every genre in its list. If you leave `genres` out, the game only shows under "All".
 
@@ -172,7 +173,7 @@ The genre list lives in `index.html`, in the `const genres = [` block just below
 | Building | `building` | Lake Country, Merge Inn, Tiny Tower |
 | Strategy | `strategy` | ChessStrategia, Swarm Battle |
 | Word | `word` | Daily Wordle, Connections, Strands, Mini Crossword, Spelling Bee |
-| Puzzle | `puzzle` | Loop Master, Merge Inn, Block Puzzle, 2048, Daily Sudoku, Minesweeper, Nonogram, Mahjong, Match Three |
+| Puzzle | `puzzle` | Loop Master, Merge Inn, Block Puzzle, 2048, Daily Sudoku, Daily Minesweeper, Nonogram, Mahjong, Match Three |
 | Cards | `cards` | Klondike |
 | Board | `board` | ChessStrategia, Mahjong |
 
@@ -300,9 +301,21 @@ The screen shows the timer, the mistakes, the solved days and the current streak
 
 The active board, notes, timer, mistakes, hints, notes mode, the other boards in progress, the solved days and the best time are saved in `localStorage` under the game's own key `sudokuSave_v1`. A reload restores the board, notes, timer and mistakes, and a reload on a solved puzzle shows the win sheet again. The game is free and fair: no paid currency, no coin packs and no forced ads. `sudoku/puzzles.js` holds the bank of 56 puzzles (`level` and `p` as 81 cells, row by row, with `0` for an empty cell); `sudoku/game.js` holds `SudokuCore` (day number, puzzle pick, rules, notes, undo, hint, timer, stats, archive and save, no DOM); `sudoku/game-ui.js` holds the board, number pad, sheets and input; `sudoku/styles.css` holds the look. The page, styles, puzzle bank, scripts and icons are cached by `sudoku/sw.js` (cache name `sudoku-v1`, manifest `start_url` `/sudoku/`) so the game opens offline after the first load. To test another day in the console, run `SudokuCore.setTestDate("2027-01-01")` then `SudokuCore.checkDay()`; run `SudokuCore.setTestDate(null)` to go back to the real date.
 
+## Daily Minesweeper (`minesweeper/`)
+
+Daily Minesweeper is a daily minefield puzzle. Open every safe tile without hitting a mine; the number on an open tile says how many mines touch it. One board is set for each local day from a seeded shuffle of the day number, so the same seed is used for everyone. Puzzle #1 is 2026-01-01, the same calendar as Daily Sudoku. Monday and Tuesday are Easy (9 by 9, 10 mines), Wednesday and Thursday Medium (12 by 12, 22 mines), Friday and Saturday Hard (12 by 12, 30 mines), and Sunday Expert (16 by 16, 56 mines).
+
+The first tap is always safe: the mines are laid from the day's seeded shuffle when the first cell is opened, skipping a 5 by 5 box around that cell (clipped to the board), so the first tap is always a zero cell and opens a clear area. The layout depends only on the day number and that first cell, never on later moves, so two players who start on the same cell get the same board. A flag placed before the first open does not lay the mines.
+
+Tap a cell to open it. To place a flag, turn on Flag mode and tap cells, or long-press any closed cell (right-click works on a computer too); long-press works one-handed without changing mode. Tap an open number when the flags around it match its number to open its other neighbours (chording); a wrong flag can lose the game, and other flags stay where they are. The Flag mode button and the sound button sit right under the board, within reach of a thumb. Keyboard play: the arrow keys move the selection, Enter or Space opens or chords, F flags, and Escape closes a sheet or turns Flag mode off.
+
+The timer starts on the first tap and stops on the win or the loss. The screen shows the time, the flags left, the solved days and the current streak. A win adds the day to the solved days, keeps the fastest time as the best time for that difficulty, and keeps a streak of solved days ending today or yesterday. The win sheet shows the time, the best time for the level, the solved days and the streak. The loss sheet marks the mine you hit, shows the other mines and any wrong flags, and offers Try again for a fresh board on the same day. The archive button lists the last 28 days with level and status, so a past day can be played or continued, and a Today button returns to the current day. A finished board is not kept: reloading a won or lost day gives a fresh board, while the solved days and best times stay.
+
+The board in progress (opened cells, flags, mines, first tap, timer), Flag mode, the sound setting, other boards in progress, the solved days and the best times are saved in `localStorage` under the game's own key `minesweeperSave_v1`. Reload restores the opened cells, flags and timer. Bad or hand-edited saves are cleaned up or dropped without breaking the game, and at most 20 boards in progress are kept. Sounds are small built-in synth blips that the sound button turns off and on, and a reduced-motion rule in the CSS turns off the sheet slide, the nudge and the toast slide. The game is free and fair: no paid currency, no coin packs and no forced ads. `minesweeper/game.js` holds `MinesweeperCore` (day number, weekday level, seeded mine layout, opening, flood fill, flags, chording, win and loss, timer, stats, archive and save, no DOM); `minesweeper/game-ui.js` holds the board, tap and long-press input, keyboard play, the sheets and the sound; `minesweeper/styles.css` holds the look, with the eight numbers in distinct colors. The page, styles, scripts and icons are cached by `minesweeper/sw.js` (cache name `minesweeper-v1`, manifest `start_url` `/minesweeper/`) so the game opens offline after the first load. To test another day in the console, run `MinesweeperCore.setTestDate("2027-01-01")` then `MinesweeperCore.openSaved()`; run `MinesweeperCore.setTestDate(null)` then `MinesweeperCore.openSaved()` to go back to the real date.
+
 ## Home screen icons and offline workers
 
-Each page can be added to a phone home screen as its own icon. The menu, Lake Country, Loop Master, Merge Inn, Swarm Battle, Block Puzzle, Daily Wordle, Daily Connections, Daily Strands, Daily Mini Crossword, Tiny Tower, Idle Lake Fishing, 2048, Mahjong, Match Three, Klondike and Daily Sudoku each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
+Each page can be added to a phone home screen as its own icon. The menu, Lake Country, Loop Master, Merge Inn, Swarm Battle, Block Puzzle, Daily Wordle, Daily Connections, Daily Strands, Daily Mini Crossword, Tiny Tower, Idle Lake Fishing, 2048, Mahjong, Match Three, Klondike, Daily Sudoku and Daily Minesweeper each have their own manifest, icons, and service worker. The menu worker only handles files at the site root. It never handles anything in a game folder, so each game folder can have its own worker with its own scope.
 
 ### Files for the menu (site root)
 
@@ -418,6 +431,13 @@ Each page can be added to a phone home screen as its own icon. The menu, Lake Co
 - `sudoku/manifest.webmanifest` (`start_url` and `scope` `/sudoku/`)
 - `sudoku/icon-192.png`, `sudoku/icon-512.png`, `sudoku/icon-maskable-512.png`, `sudoku/apple-touch-icon.png` (180×180)
 - `sudoku/sw.js` (cache name `sudoku-v1`)
+
+### Files for Daily Minesweeper (`minesweeper/`)
+
+- `minesweeper/index.html`, `minesweeper/styles.css`, `minesweeper/game.js`, `minesweeper/game-ui.js`, `minesweeper/favicon.svg`
+- `minesweeper/manifest.webmanifest` (`start_url` and `scope` `/minesweeper/`)
+- `minesweeper/icon-192.png`, `minesweeper/icon-512.png`, `minesweeper/icon-maskable-512.png`, `minesweeper/apple-touch-icon.png` (180×180)
+- `minesweeper/sw.js` (cache name `minesweeper-v1`)
 
 ### Give a new game its own icon and offline worker
 
