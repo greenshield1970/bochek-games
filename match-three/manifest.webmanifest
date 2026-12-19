@@ -1,0 +1,16 @@
+{
+  "name": "Match Three",
+  "short_name": "Match Three",
+  "description": "A free swap-and-match puzzle. Swap two neighbours on the 8 by 8 board to line up three or more chunky tiles, reach small level goals in a limited number of moves, and earn stars across twelve levels.",
+  "start_url": "/match-three/",
+  "scope": "/match-three/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6ecd8",
+  "theme_color": "#f6ecd8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
