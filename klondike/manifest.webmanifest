@@ -1,0 +1,16 @@
+{
+  "name": "Klondike Solitaire",
+  "short_name": "Klondike",
+  "description": "A free classic Klondike solitaire card game. Build the four foundations from ace to king, move cards down the seven tableau piles in alternating colors, draw one or three cards at a time, undo, take a hint, and track your wins, best time, best moves and streak.",
+  "start_url": "/klondike/",
+  "scope": "/klondike/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6ecd8",
+  "theme_color": "#f6ecd8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

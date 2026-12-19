@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="15" fill="#2f7a5a"/>
+  <circle cx="55" cy="8" r="17" fill="#368664"/>
+  <circle cx="5" cy="61" r="18" fill="#2a6e52"/>
+  <!-- a navy card back tilted behind a chunky cream ace of hearts -->
+  <g transform="rotate(-15 26 33)">
+    <rect x="10" y="11" width="30" height="42" rx="6" fill="#1d3a5c" stroke="#0e1f33" stroke-width="3"/>
+    <rect x="14.5" y="15.5" width="21" height="33" rx="3.5" fill="none" stroke="#f2b632" stroke-width="2.4"/>
+  </g>
+  <g transform="rotate(7 40 34)">
+    <rect x="25" y="12" width="31" height="43" rx="6" fill="#fffaf0" stroke="#0e1f33" stroke-width="3"/>
+    <path d="M40.5 42.6C34.4 38.4 32 35.2 32 32c0-2.5 1.9-4.4 4.2-4.4 1.5 0 3 .7 3.9 1.9.9-1.2 2.4-1.9 3.9-1.9 2.4 0 4.2 1.9 4.2 4.4 0 3.2-2.4 6.4-8.5 10.6Z" fill="#c8332e"/>
+    <path d="M29.3 30.4c0-1.1.8-2 1.9-2M49.7 30.4c0-1.1-.8-2-1.9-2" fill="none" stroke="#c8332e" stroke-width="0"/>
+  </g>
+</svg>
