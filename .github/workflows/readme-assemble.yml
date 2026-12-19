@@ -1,0 +1,28 @@
+name: Assemble README
+
+on: push
+
+permissions:
+  contents: write
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join README parts
+        run: |
+          if [ -f .readme-parts/READY ]; then
+            cat .readme-parts/p[0-9][0-9] > README.md
+          else
+            echo "No READY marker, nothing to do."
+          fi
+      - name: Commit README
+        run: |
+          if ! git diff --quiet -- README.md; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add README.md
+            git commit -m "Assemble the README for Daily Minesweeper"
+            git push
+          fi
