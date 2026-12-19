@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="15" fill="#2f7a6a"/>
+  <circle cx="60" cy="4" r="17" fill="#46927f"/>
+  <circle cx="3" cy="62" r="16" fill="#225e52"/>
+  <!-- a chunky cream nonogram tile with a gold pixel fish -->
+  <rect x="13" y="14" width="44" height="44" rx="9" fill="#0e1f33"/>
+  <rect x="10" y="9" width="44" height="44" rx="9" fill="#fffaf0" stroke="#0e1f33" stroke-width="3"/>
+  <g fill="#f2b632" stroke="#0e1f33" stroke-width="1.6">
+    <rect x="29.6" y="13.6" width="7" height="7" rx="1.6"/>
+    <rect x="37" y="13.6" width="7" height="7" rx="1.6"/>
+    <rect x="22.2" y="21.2" width="7" height="7" rx="1.6"/>
+    <rect x="29.6" y="21.2" width="7" height="7" rx="1.6"/>
+    <rect x="37" y="21.2" width="7" height="7" rx="1.6"/>
+    <rect x="44.4" y="21.2" width="7" height="7" rx="1.6"/>
+    <rect x="14.8" y="28.8" width="7" height="7" rx="1.6"/>
+    <rect x="22.2" y="28.8" width="7" height="7" rx="1.6"/>
+    <rect x="37" y="28.8" width="7" height="7" rx="1.6"/>
+    <rect x="44.4" y="28.8" width="7" height="7" rx="1.6"/>
+    <rect x="22.2" y="36.4" width="7" height="7" rx="1.6"/>
+    <rect x="29.6" y="36.4" width="7" height="7" rx="1.6"/>
+    <rect x="37" y="36.4" width="7" height="7" rx="1.6"/>
+    <rect x="44.4" y="36.4" width="7" height="7" rx="1.6"/>
+    <rect x="22.2" y="44" width="7" height="7" rx="1.6"/>
+    <rect x="37" y="44" width="7" height="7" rx="1.6"/>
+  </g>
+  <rect x="29.6" y="28.8" width="7" height="7" rx="1.6" fill="#172b45" stroke="#0e1f33" stroke-width="1.6"/>
+</svg>

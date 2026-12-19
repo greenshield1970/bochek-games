@@ -1,0 +1,16 @@
+{
+  "name": "Daily Nonogram",
+  "short_name": "Nonogram",
+  "description": "A free daily picture logic puzzle with a Lake Country theme. Fill squares to match the row and column clues, mark the rest with X, and watch each picture show in colour. Packs, best times, line check and offline play. No ads, no coin packs, no subscriptions.",
+  "start_url": "/nonogram/",
+  "scope": "/nonogram/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6ecd8",
+  "theme_color": "#f6ecd8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
