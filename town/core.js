@@ -528,6 +528,36 @@
     }
     for (var j = 0; j < BUILDINGS.length; j++) window.LC.renderCard(j, lastOwned);
 
+    // Next purchase strip: keeps the next shop action readable without opening a sheet or scrolling.
+    var nextBuy = $("next-buy");
+    if (nextBuy) {
+      var nb = -1, nbLabel = "";
+      for (var n = 0; n < BUILDINGS.length; n++) {
+        if (state.levels[n] === 0 && (n === 0 || isUnlocked(n))) {
+          nb = n;
+          nbLabel = (n === 0 ? "Build " : "Open ") + BUILDINGS[n].name;
+          break;
+        }
+      }
+      if (nb === -1) {
+        var bestCost = Infinity;
+        for (var u = 0; u < BUILDINGS.length; u++) {
+          if (state.levels[u] > 0 && upgradeCost(u) < bestCost) { bestCost = upgradeCost(u); nb = u; nbLabel = "Upgrade " + BUILDINGS[u].name; }
+        }
+      }
+      if (nb >= 0) {
+        var nbCost = upgradeCost(nb), nbCan = state.coins >= nbCost;
+        nextBuy.hidden = false;
+        nextBuy.disabled = !nbCan;
+        nextBuy.dataset.i = String(nb);
+        nextBuy.innerHTML = '<span class="next-buy__label">Next: ' + nbLabel + '</span>' +
+          '<span class="next-buy__cost">' + fmt(nbCost) + ' coins</span>';
+        nextBuy.setAttribute("aria-label", "Next purchase: " + nbLabel + ", " + fmt(nbCost) + " coins." + (nbCan ? " Buy now." : " Tap the town to earn coins."));
+      } else {
+        nextBuy.hidden = true;
+      }
+    }
+
     var lvCount = totalLevels();
     setText(shopsNote, openCount === 0
       ? "No shops yet"
