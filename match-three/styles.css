@@ -339,6 +339,13 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   pointer-events: none;
   animation: tile-pop 190ms ease-in forwards;
 }
+@keyframes tile-nope {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px) rotate(-4deg); }
+  55% { transform: translateX(3px) rotate(4deg); }
+  80% { transform: translateX(-2px) rotate(-2deg); }
+}
+.tile.is-bad { animation: tile-nope 0.26s ease; }
 @keyframes tile-pop {
   0% { transform: scale(1); opacity: 1; }
   35% { transform: scale(1.2) rotate(-5deg); opacity: 1; filter: brightness(1.35); }
@@ -452,6 +459,35 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 }
 .foot a { color: var(--navy); font-weight: 700; text-decoration: none; }
 .foot a:hover { text-decoration: underline; }
+
+/* ---- Preview footer credits and device-only feedback ---- */
+.foot { flex-wrap: wrap; }
+.foot__meta { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.foot__credits { margin: 0; font-size: 0.74rem; line-height: 1.4; }
+.foot__feedback { flex: none; min-height: 34px; padding: 6px 10px; border: 1.5px solid currentColor; border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 0.72rem; font-weight: 800; cursor: pointer; }
+.foot__feedback:hover { text-decoration: underline; }
+.foot__feedback:focus-visible, .fb-close:focus-visible, .fb-btn:focus-visible { outline: 3px solid var(--accent, #c9562a); outline-offset: 2px; }
+.fb-overlay { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 18px; background: rgba(23, 43, 69, 0.62); opacity: 0; transition: opacity 0.18s ease; }
+.fb-overlay[hidden] { display: none; }
+.fb-overlay.is-open { opacity: 1; }
+.fb-dialog { position: relative; width: min(100%, 420px); max-height: calc(100vh - 36px); overflow-y: auto; padding: 22px 18px 18px; border: 2.5px solid #172b45; border-radius: 22px; background: #fffaf0; color: #172b45; box-shadow: 6px 6px 0 rgba(23, 43, 69, 0.24); transform: translateY(8px) scale(0.97); transition: transform 0.2s ease; }
+.fb-overlay.is-open .fb-dialog { transform: none; }
+.fb-close { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border: 2px solid #172b45; border-radius: 50%; background: #fff4de; color: #172b45; font: inherit; font-size: 1.25rem; font-weight: 800; line-height: 1; cursor: pointer; }
+.fb-eyebrow { margin: 0 0 4px; padding-right: 34px; color: #ad431e; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.fb-dialog h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding-right: 34px; color: #172b45; font-family: inherit; font-size: 1.32rem; line-height: 1.15; }
+.fb-not-sent { display: inline-block; padding: 4px 8px; border: 1.5px solid #ad431e; border-radius: 999px; background: #fbe0cf; color: #8e3417; font-family: inherit; font-size: 0.68rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; }
+.fb-text { margin: 9px 0 0; color: #172b45; font-size: 0.88rem; line-height: 1.45; }
+.fb-label { display: block; margin: 12px 0 5px; font-size: 0.8rem; font-weight: 800; }
+.fb-textarea { display: block; width: 100%; min-height: 96px; padding: 10px 11px; border: 2px solid #172b45; border-radius: 12px; background: #fff; color: #172b45; font: inherit; font-size: 0.9rem; line-height: 1.4; resize: vertical; }
+.fb-textarea:focus { outline: 3px solid rgba(201, 86, 42, 0.45); outline-offset: 2px; }
+.fb-status { margin: 8px 0 0; min-height: 1.2em; color: #4c5b6d; font-size: 0.78rem; font-weight: 700; }
+.fb-status.is-good { color: #2c6a3f; }
+.fb-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.fb-btn { flex: 1 1 120px; min-height: 44px; padding: 9px 12px; border: 2px solid #172b45; border-radius: 12px; background: #f6ecd8; color: #172b45; font: inherit; font-size: 0.82rem; font-weight: 800; cursor: pointer; }
+.fb-btn--primary { flex-basis: 190px; background: #c9562a; color: #fffaf0; box-shadow: 0 3px 0 #8e3417; }
+.fb-note { margin: 10px 0 0; color: #4c5b6d; font-size: 0.72rem; line-height: 1.4; }
+.fb-list { margin: 8px 0 0; padding: 8px 0 0 18px; border-top: 1px dashed rgba(23, 43, 69, 0.25); color: #172b45; font-size: 0.76rem; line-height: 1.4; overflow-wrap: anywhere; }
+.fb-list li + li { margin-top: 4px; }
 
 /* ---- Toast ---- */
 
