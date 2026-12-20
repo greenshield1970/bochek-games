@@ -15,6 +15,17 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="preview.css">
+  <link rel="stylesheet" href="opening.css">
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("lakeCountrySave_v1");
+        if (raw == null) { document.documentElement.classList.add("opening-mode"); return; }
+        var data = JSON.parse(raw);
+        if (data && data.opening && data.opening.done !== true) document.documentElement.classList.add("opening-mode");
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <div class="page">
@@ -51,7 +62,7 @@
         </div>
       </section>
 
-      <p class="hint" id="hint" hidden>
+      <p class="hint town-only" id="hint" hidden>
         <span class="hint__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ic-tap"></use></svg></span>
         <span>Tap the town to earn coins. Build the Farm Stand, then upgrade it to open the next shop.</span>
         <button class="hint__close" id="hint-close" type="button" aria-label="Dismiss hint">×</button>
@@ -72,7 +83,9 @@
 
       <button class="next-buy" id="next-buy" type="button" hidden></button>
 
-      <section class="panel panel--event" id="event-panel" aria-labelledby="event-title">
+      <div id="opening-root"></div>
+
+      <section class="panel panel--event town-only" id="event-panel" aria-labelledby="event-title">
         <div class="event-head">
           <span class="event-icon" id="event-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ic-leaf" id="event-icon-use"></use></svg></span>
           <div class="event-head__text">
@@ -96,7 +109,7 @@
         </div>
       </section>
 
-      <section class="shops-section" aria-labelledby="shops-title">
+      <section class="shops-section town-only" aria-labelledby="shops-title">
         <div class="section-head">
           <h2 id="shops-title">Main Street</h2>
           <p class="section-note" id="shops-note"></p>
@@ -104,14 +117,14 @@
         <div class="shops" id="shops"></div>
       </section>
 
-      <section class="panel" aria-labelledby="miles-title">
+      <section class="panel town-only" aria-labelledby="miles-title">
         <h2 id="miles-title">Town milestones</h2>
         <p class="panel__text" id="miles-next"></p>
         <div class="bar bar--milestone" id="miles-bar"><span class="bar__fill" id="miles-fill"></span></div>
         <p class="panel__small" id="miles-done"></p>
       </section>
 
-      <section class="panel" id="perks-panel" aria-labelledby="perks-title">
+      <section class="panel town-only" id="perks-panel" aria-labelledby="perks-title">
         <h2 id="perks-title">Town perks</h2>
         <p class="panel__small">Optional coin boosts. Buy them when you want.</p>
         <div class="perks">
@@ -139,13 +152,13 @@
         </div>
       </section>
 
-      <section class="panel" aria-labelledby="ach-title">
+      <section class="panel town-only" aria-labelledby="ach-title">
         <h2 id="ach-title">Town achievements</h2>
         <p class="panel__small" id="ach-note"></p>
         <ul class="ach-list" id="ach-list"></ul>
       </section>
 
-      <section class="panel panel--season" aria-labelledby="season-title">
+      <section class="panel panel--season town-only" aria-labelledby="season-title">
         <h2 id="season-title">New Season</h2>
         <p class="panel__text" id="season-text"></p>
         <p class="panel__small" id="season-preview"></p>
@@ -344,8 +357,17 @@
   <script src="scene-a.js"></script>
   <script src="scene-b.js"></script>
   <script src="core.js"></script>
-  <script src="game.js"></script>
+  <script src="opening.js"></script>
+  <script src="opening-markup.js"></script>
+  <script src="opening-ui.js"></script>
   <script src="feedback.js"></script>
+  <script>
+    if (!window.LC_OPENING_ACTIVE) {
+      var gameScript = document.createElement("script");
+      gameScript.src = "game.js";
+      document.body.appendChild(gameScript);
+    }
+  </script>
 
   <script>
     // This worker caches only the Lake Country files under /town/.
