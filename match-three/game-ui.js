@@ -289,8 +289,9 @@
       var res;
       try { res = Core.trySwap(a, b); } catch (e) { res = { ok: false }; }
       if (!res.ok) {
-        // No line: slide the two tiles back.
+        // No line: slide the two tiles back, say so, and nudge them so the rejection is clear.
         sfx("nomatch");
+        toast("No line there. Swapping back.");
         ea.style.transform = "";
         eb.style.transform = "";
         window.setTimeout(function () {
@@ -298,6 +299,12 @@
           eb.classList.remove("is-swapping");
           ea.style.removeProperty("transform");
           eb.style.removeProperty("transform");
+          ea.classList.add("is-bad");
+          eb.classList.add("is-bad");
+          window.setTimeout(function () {
+            ea.classList.remove("is-bad");
+            eb.classList.remove("is-bad");
+          }, 300);
           busy = false;
         }, SWAP_MS);
         return;
@@ -521,7 +528,7 @@
   function onLevelPick(i) {
     var st = Core.state();
     if (i < 0 || i >= Core.LEVELS.length || i >= st.unlocked) return;
-    if (i === st.levelIndex && st.status === "playing") { hideLevels(); return; }
+    if (i === Core.state().levelIndex && st.status === "playing") { hideLevels(); return; }
     Core.startLevel(i);
     startFresh(true);
     sfx("new");
