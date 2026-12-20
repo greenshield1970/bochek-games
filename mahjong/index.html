@@ -36,7 +36,7 @@
       <path d="M9.8 19.2h4.4M10.6 21.4h2.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
     </symbol>
     <symbol id="ic-shuffle" viewBox="0 0 24 24">
-      <path d="M3.5 7h3.2c2 0 3.3 1 4.4 2.7l2 3.2c1.1 1.7 1.7 2.4 4.4 2.6h3" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M3.5 7h3.2c2 0 3.3 1 4.4 2.7l2 3.2c1.1 1.7 2.4 2.6 4.4 2.6h3" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M3.5 17.5h3.2c2 0 3.3-1 4.4-2.7M13.1 9.2c1.1-1.4 2.3-2.2 4.4-2.2h2.8" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M18 4.2 20.8 7 18 9.8M18 13.4l2.8 2.8-2.8 2.8" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
@@ -146,12 +146,16 @@
         </button>
       </div>
 
-      <p class="hint">Tap a free tile, then its matching twin. A tile is free when nothing is on top of it and a side is open.</p>
+      <p class="hint">Tap a free tile, then its matching twin. Bright tiles are free to pick; dimmed tiles are blocked. A tile is free when nothing is on top of it and a side is open.</p>
     </main>
 
     <footer class="foot">
       <a href="../">← All Bochek Games</a>
       <span>games.bochek.com/mahjong</span>
+      <div class="foot__meta">
+        <p class="foot__credits">Created by Buffy (Freebuff AI). Revised by Buffy (Freebuff AI). No other AI is recorded for this game.</p>
+        <button class="foot__feedback" id="feedback-open" type="button">Feedback · device only (not sent)</button>
+      </div>
     </footer>
   </div>
 
@@ -176,8 +180,27 @@
     </div>
   </div>
 
+  <div class="fb-overlay" id="feedback-modal" data-game-id="mahjong" data-game-label="Mahjong" hidden>
+    <div class="fb-dialog" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
+      <button class="fb-close" type="button" data-feedback-close aria-label="Close feedback">×</button>
+      <p class="fb-eyebrow">Private preview · Feedback</p>
+      <h2 id="feedback-title">Feedback <span class="fb-not-sent">Not sent</span></h2>
+      <p class="fb-text">This note is saved in this browser only. This preview has no network submission, so your note is <strong>not sent</strong> to Rudy, Dot, or anyone else.</p>
+      <label class="fb-label" for="feedback-text">Your note</label>
+      <textarea class="fb-textarea" id="feedback-text" rows="4" maxlength="1000" placeholder="What did you try? What went wrong or what worked well?"></textarea>
+      <p class="fb-status" id="feedback-status" role="status" aria-live="polite">Ready. Nothing is sent.</p>
+      <div class="fb-actions">
+        <button class="fb-btn fb-btn--primary" id="feedback-save" type="button">Save note on this device</button>
+        <button class="fb-btn" type="button" data-feedback-close>Close</button>
+      </div>
+      <p class="fb-note">Saved notes stay on this device. Do not enter personal details.</p>
+      <ul class="fb-list" id="feedback-list" aria-label="Saved notes on this device" hidden></ul>
+    </div>
+  </div>
+
   <script src="game.js"></script>
   <script src="game-ui.js"></script>
+  <script src="feedback.js"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
