@@ -20,7 +20,6 @@
   var leaving = {};      // tiles that are fading out right now, so sync() leaves them alone
   var overOpen = false;
   var audio = null;
-  var movesChip;
 
   function fmtTime(sec) {
     sec = Math.max(0, Math.floor(sec));
@@ -36,9 +35,9 @@
   var WIND_NAME = { E: "East wind", S: "South wind", W: "West wind", N: "North wind" };
   var DRAGON_NAME = { R: "Red dragon", G: "Green dragon", W: "White dragon" };
 
+  /* Class and inner markup for one face. Symbols are <use> refs into the sprite in index.html. */
   function zClass(i) { return L.cells[i].z ? " tile--z" + L.cells[i].z : ""; }
 
-  /* Class and inner markup for one face. Symbols are <use> refs into the sprite in index.html. */
   function faceMarkup(face) {
     var c = face.charAt(0), tail = face.slice(1);
     if (SUIT_GLYPH[c]) {
@@ -97,7 +96,7 @@
       el.style.top = y.toFixed(2) + "px";
       el.style.width = geo.tw.toFixed(2) + "px";
       el.style.height = geo.th.toFixed(2) + "px";
-      el.style.zIndex = String((c.z + 1) * 10);
+      el.style.zIndex = String(c.z * 10);
     }
   }
 
@@ -111,7 +110,7 @@
       el.type = "button";
       el.className = "tile" + zClass(i);
       el.dataset.i = String(i);
-      el.style.zIndex = String((c.z + 1) * 10);
+      el.style.zIndex = String(c.z * 10);
       el.innerHTML = '<span class="tile__face"></span>';
       tileEls.push(el);
       frag.appendChild(el);
@@ -138,6 +137,9 @@
       var el = tileEls[i], face = st.slots[i], gone = face === null;
       el.classList.toggle("is-gone", gone && !leaving[i]);
       el.classList.toggle("is-sel", !gone && st.selected === i);
+      var freeNow = !gone && Core.isFree(i);
+      el.classList.toggle("is-free", freeNow);
+      el.classList.toggle("is-blocked", !gone && !freeNow);
       var state = gone ? "removed" : (Core.isFree(i) ? "free" : "blocked");
       el.setAttribute("aria-label", (gone ? "" : faceName(face) + " tile, " + state));
       el.setAttribute("aria-disabled", gone ? "true" : "false");
@@ -452,6 +454,7 @@
       try { Core.save(); } catch (e) {}
     });
   }
+  var movesChip;
 
   init();
 })();
