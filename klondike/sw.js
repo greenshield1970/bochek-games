@@ -1,13 +1,14 @@
 /* Klondike Solitaire service worker. Scope: /klondike/.
    It caches only the Klondike files in this folder so the game opens and plays offline after the first load.
    It does not control anything outside /klondike/. */
-const CACHE_NAME = "klondike-v1";
+const CACHE_NAME = "klondike-v3";
 const GAME_FILES = [
   "./",
   "./index.html",
   "./styles.css",
   "./game.js",
   "./game-ui.js",
+  "./feedback.js",
   "./favicon.svg",
   "./manifest.webmanifest",
   "./icon-192.png",
