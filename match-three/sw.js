@@ -1,13 +1,14 @@
 /* Match Three service worker. Scope: /match-three/.
    It caches only the Match Three files in this folder so the game opens and plays offline after the first load.
    It does not control anything outside /match-three/. */
-const CACHE_NAME = "match-three-v1";
+const CACHE_NAME = "match-three-v3";
 const GAME_FILES = [
   "./",
   "./index.html",
   "./styles.css",
   "./game.js",
   "./game-ui.js",
+  "./feedback.js",
   "./favicon.svg",
   "./manifest.webmanifest",
   "./icon-192.png",
