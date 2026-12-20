@@ -496,6 +496,14 @@
     hideHint();
   });
 
+  var nextBuyBtn = $("next-buy");
+  if (nextBuyBtn) {
+    nextBuyBtn.addEventListener("click", function () {
+      var i = Number(nextBuyBtn.dataset.i);
+      if (!isNaN(i) && nextBuyBtn.dataset.i !== undefined) buy(i);
+    });
+  }
+
   // ── Game loop ────────────────────────────────────────────────────
   var lastTick = performance.now();
   var lastWeekCheck = 0;
