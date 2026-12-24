@@ -1,0 +1,79 @@
+name: Rush Hour Loop v2.1.1 additive release
+
+on:
+  push:
+    branches: [release-work/rhl-v211-deploy-20261224]
+    paths:
+      - '.github/workflows/release-rhl-v211.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the release work branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build the additive release commit and ZIP
+        run: |
+          set -euo pipefail
+          git fetch origin '+refs/heads/*:refs/remotes/origin/*'
+          git checkout -B release/rush-hour-loop-v211-20261224 origin/main
+          rm -rf rush-hour-loop feedback
+          mkdir -p rush-hour-loop feedback
+          curl -fsSL -m 120 -o /tmp/rhl-v211.zip 'https://tmpfiles.org/dl/1798132568.caca042953e3d0e8/wQAePTealURF/ca218979b72fb36e85e8625f5120112c1424dbeed9c832887cf38606f7971071.zip'
+          echo 'ca218979b72fb36e85e8625f5120112c1424dbeed9c832887cf38606f7971071  /tmp/rhl-v211.zip' | sha256sum -c -
+          test "$(stat -c %s /tmp/rhl-v211.zip)" = '2131568'
+          unzip -q /tmp/rhl-v211.zip -d rush-hour-loop
+          test "$(find rush-hour-loop -type f | wc -l)" = '12'
+          test -z "$(find rush-hour-loop -type l -print -quit)"
+          curl -fsSL -m 60 https://paste.rs/7HSb0 -o index.html
+          curl -fsSL -m 60 https://paste.rs/RJg70 -o sw-release-20261224b.js
+          curl -fsSL -m 60 https://paste.rs/V17yZ -o feedback/submit.php
+          sha256sum -c <<'SUMS'
+          1e2b92bfb54cf0e9769635c503d11198b2f9c5a47347a23213cec6f8a8502ebc  index.html
+          072277664d48c3fc61bcdbc4878d35bc719fd22e4586351a3bfb4ed137f67460  sw-release-20261224b.js
+          45e730fc1d3921f502efe031771cd179ec69b3a878bb745110415e9f955a6655  feedback/submit.php
+          SUMS
+          git config user.name 'Buffy (Freebuff AI)'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add rush-hour-loop index.html sw-release-20261224b.js feedback/submit.php
+          git commit -m 'Add Rush Hour Loop v2.1.1 route, menu card, worker bump and feedback allowlist'
+          git push origin HEAD:refs/heads/release/rush-hour-loop-v211-20261224
+          echo "RELEASE_COMMIT=$(git rev-parse HEAD)"
+          echo "RELEASE_TREE=$(git rev-parse HEAD^{tree})"
+          echo '--- release file hashes ---'
+          find rush-hour-loop -type f | sort | xargs sha256sum
+          sha256sum index.html sw-release-20261224b.js feedback/submit.php
+          echo '--- release file blobs ---'
+          git ls-tree -r HEAD rush-hour-loop index.html sw-release-20261224b.js feedback/submit.php
+          find rush-hour-loop feedback index.html sw-release-20261224b.js -exec touch -t 202612240000.00 {} +
+          rm -f /tmp/rush-hour-loop-v2.1.1-additive.zip
+          zip -qDrX /tmp/rush-hour-loop-v2.1.1-additive.zip rush-hour-loop index.html sw-release-20261224b.js feedback/submit.php
+          echo '--- additive ZIP ---'
+          unzip -l /tmp/rush-hour-loop-v2.1.1-additive.zip
+          sha256sum /tmp/rush-hour-loop-v2.1.1-additive.zip
+
+      - name: Upload the additive release ZIP when the deploy secret exists
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DEPLOY_TOKEN:-}" ]; then
+            echo 'DEPLOY_SKIPPED_NO_TOKEN'
+            exit 0
+          fi
+          echo 'DEPLOY_TOKEN_PRESENT'
+          code="$(curl -sS -m 180 -o /tmp/deploy-response.txt -w '%{http_code}' -X POST \
+            -H "X-Deploy-Token: $DEPLOY_TOKEN" \
+            -H 'Content-Type: application/zip' \
+            --data-binary @/tmp/rush-hour-loop-v2.1.1-additive.zip \
+            https://games.bochek.com/deploy-games-4c7a91.php)"
+          echo "DEPLOY_HTTP ${code}"
+          head -c 1500 /tmp/deploy-response.txt || true
+          echo
+          test "$code" -ge 200 -a "$code" -lt 300
