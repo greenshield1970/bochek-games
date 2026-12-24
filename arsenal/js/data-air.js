@@ -1,132 +1,132 @@
-/* Sky Foundry roster: 18 aircraft. */
+/* GDD 11 roster — aircraft: 18 aircraft. no = GDD roster number. */
 (function (root) {
   'use strict';
   root.ArsenalAir = [
     {
-      id: 'bf109', name: 'Bf 109', sub: 'Messerschmitt Bf 109G Gustav', nation: 'germany', role: 'Fighter', year: 1936,
-      ch: 3, rep: 90, price: 900, time: 20, steel: 10, research: 26,
-      spec: ['1', '640 km/h', '850 km', '1×20 mm, 2×13 mm', 'Light bombs', '~33,000'],
-      art: { t: 'plane', len: 102, bh: 15, nose: 'inline', wing: { style: 'straight', span: 28, pos: 0.42 }, tail: 'square', canopy: 'framed', gear: 'retract', engines: 1, accent: 'nose' },
-      desc: 'A slim, fast fighter with a pointed nose. It fought from the first day to the last.'
-    },
-    {
-      id: 'hurricane', name: 'Hurricane', sub: 'Hawker Hurricane Mk II', nation: 'uk', role: 'Fighter', year: 1937,
-      ch: 3, rep: 94, price: 920, time: 20, steel: 10, research: 26,
-      spec: ['1', '550 km/h', '950 km', '4×20 mm', '500 kg', '~14,500'],
+      no: 1, id: 'hurricane', name: 'Hurricane', nation: 'uk', role: 'Fighter', year: 1937, ch: 2,
+      price: 800, time: 80, steel: 10, lineCost: 90000,
+      spec: ['8 x .303 in', 'Rolls-Royce Merlin, 1,030 hp', '~14,487'],
       art: { t: 'plane', len: 100, bh: 16, nose: 'inline', wing: { style: 'thick', span: 30, pos: 0.42 }, tail: 'round', canopy: 'framed', gear: 'retract', engines: 1 },
-      desc: 'A strong, steady fighter with a thick wing. It was easy to repair and carried many guns.'
+      desc: 'Won more of the Battle of Britain than the Spitfire'
     },
     {
-      id: 'ju87', name: 'Ju 87 Stuka', sub: 'Junkers Ju 87B Stuka', nation: 'germany', role: 'Dive Bomber', year: 1936,
-      ch: 3, rep: 98, price: 1000, time: 21, steel: 11, research: 28,
-      spec: ['2', '390 km/h', '500 km', '2×7.92 mm', '500 kg bomb', '~6,000'],
-      art: { t: 'plane', len: 108, bh: 16, nose: 'inline', wing: { style: 'gull', span: 36, pos: 0.40 }, tail: 'square', canopy: 'long', gear: 'spats', engines: 1, feat: ['siren'] },
-      desc: 'A dive bomber with bent "gull" wings and fixed wheels. It dropped its bomb while pointing straight down.'
+      no: 2, id: 'bf109', name: 'Bf 109', nation: 'germany', role: 'Fighter', year: 1937, ch: 2,
+      price: 820, time: 82, steel: 10, lineCost: 95000,
+      spec: ['20 mm + MGs', 'Daimler-Benz DB 601, 1,100 hp', '~35,000'],
+      art: { t: 'plane', len: 102, bh: 15, nose: 'inline', wing: { style: 'straight', span: 28, pos: 0.42 }, tail: 'square', canopy: 'framed', gear: 'retract', engines: 1, accent: 'nose' },
+      desc: 'Most-produced fighter in history'
     },
     {
-      id: 'p40', name: 'P-40 Warhawk', sub: 'Curtiss P-40E Warhawk', nation: 'usa', role: 'Fighter', year: 1939,
-      ch: 3, rep: 104, price: 1050, time: 21, steel: 11, research: 30,
-      spec: ['1', '580 km/h', '1,150 km', '6×12.7 mm', '450 kg', '~13,700'],
-      art: { t: 'plane', len: 104, bh: 16, nose: 'inline', wing: { style: 'straight', span: 28, pos: 0.42 }, tail: 'round', canopy: 'framed', gear: 'retract', engines: 1, feat: ['chin'] },
-      desc: 'A tough fighter with a big radiator under its nose. It was strong in a dive and carried six heavy machine guns.'
-    },
-    {
-      id: 'd3a', name: 'D3A Val', sub: 'Aichi D3A1 Dive Bomber', nation: 'japan', role: 'Dive Bomber', year: 1940,
-      ch: 3, rep: 108, price: 1100, time: 22, steel: 12, research: 30,
-      spec: ['2', '430 km/h', '1,350 km', '3×7.7 mm', '370 kg bomb', '~1,490'],
-      art: { t: 'plane', len: 100, bh: 15, nose: 'radial', wing: { style: 'ellipse', span: 30, pos: 0.42 }, tail: 'round', canopy: 'long', gear: 'spats', engines: 1 },
-      desc: 'A carrier dive bomber with fixed, covered wheels. It took part in the attack on Pearl Harbor.'
-    },
-    {
-      id: 'spitfire', name: 'Spitfire', sub: 'Supermarine Spitfire Mk IX', nation: 'uk', role: 'Fighter', year: 1938,
-      ch: 3, rep: 112, price: 1500, time: 25, steel: 14, research: 36,
-      spec: ['1', '650 km/h', '700 km', '2×20 mm, 2×12.7 mm', '500 kg', '~20,300'],
+      no: 3, id: 'spitfire', name: 'Spitfire', nation: 'uk', role: 'Fighter', year: 1938, ch: 2,
+      price: 1000, time: 95, steel: 12, lineCost: 120000,
+      spec: ['8 x .303 in (later 20 mm)', 'Merlin, 1,470 hp (Mk IX)', '~20,351'],
       art: { t: 'plane', len: 100, bh: 14, nose: 'inline', wing: { style: 'ellipse', span: 30, pos: 0.42 }, tail: 'round', canopy: 'bubble', gear: 'retract', engines: 1 },
-      desc: 'A graceful fighter with curved wings. It could turn tightly and climb fast.'
+      desc: 'The icon of 1940'
     },
     {
-      id: 'il2', name: 'Il-2 Sturmovik', sub: 'Ilyushin Il-2M Sturmovik', nation: 'ussr', role: 'Ground Attack', year: 1941,
-      ch: 3, rep: 122, price: 1350, time: 24, steel: 14, research: 34,
-      spec: ['2', '410 km/h', '720 km', '2×23 mm, 2×7.62 mm', '600 kg + rockets', '~36,000'],
-      art: { t: 'plane', len: 106, bh: 17, nose: 'inline', wing: { style: 'straight', span: 30, pos: 0.40 }, tail: 'round', canopy: 'long', gear: 'retract', engines: 1, feat: ['armor'] },
-      desc: 'A flying tank built to hit ground targets. Its armored tub protected the pilot and engine.'
-    },
-    {
-      id: 'fw190', name: 'Fw 190', sub: 'Focke-Wulf Fw 190A', nation: 'germany', role: 'Fighter', year: 1941,
-      ch: 3, rep: 128, price: 1600, time: 26, steel: 15, research: 38,
-      spec: ['1', '650 km/h', '800 km', '2×20 mm, 2×7.92 mm', '500 kg', '~20,000'],
-      art: { t: 'plane', len: 96, bh: 17, nose: 'radial', wing: { style: 'straight', span: 28, pos: 0.42 }, tail: 'square', canopy: 'framed', gear: 'retract', engines: 1 },
-      desc: 'A compact fighter with a round engine nose. It was strong and could take a lot of damage.'
-    },
-    {
-      id: 'a6m', name: 'A6M Zero', sub: 'Mitsubishi A6M2 Zero', nation: 'japan', role: 'Fighter', year: 1940,
-      ch: 3, rep: 132, price: 1700, time: 26, steel: 15, research: 40,
-      spec: ['1', '530 km/h', '1,850 km', '2×20 mm, 2×7.7 mm', '250 kg', '~10,900'],
+      no: 4, id: 'a6m', name: 'A6M Zero', nation: 'japan', role: 'Fighter', year: 1940, ch: 2,
+      price: 900, time: 88, steel: 10, lineCost: 110000,
+      spec: ['2 x 20 mm + 2 x 7.7 mm', 'Nakajima Sakae, 940 hp', '~10,939'],
       art: { t: 'plane', len: 100, bh: 14, nose: 'radial', wing: { style: 'ellipse', span: 30, pos: 0.42 }, tail: 'round', canopy: 'framed', gear: 'retract', engines: 1 },
-      desc: 'A light, very agile fighter with a long range. It could out-turn most enemies early in the war.'
+      desc: 'Ruled Pacific skies in 1941–42'
     },
     {
-      id: 'mc202', name: 'Macchi C.202', sub: 'Macchi C.202 Folgore', nation: 'italy', role: 'Fighter', year: 1941,
-      ch: 3, rep: 142, price: 1750, time: 26, steel: 15, research: 40,
-      spec: ['1', '600 km/h', '760 km', '2×12.7 mm, 2×7.7 mm', '100 kg', '~1,150'],
-      art: { t: 'plane', len: 98, bh: 14, nose: 'inline', wing: { style: 'straight', span: 28, pos: 0.42 }, tail: 'round', canopy: 'framed', gear: 'retract', engines: 1 },
-      desc: 'A clean Italian fighter with a licence-built engine. Pilots said it was a joy to fly.'
+      no: 5, id: 'p40', name: 'P-40 Warhawk', nation: 'usa', role: 'Fighter', year: 1939, ch: 2,
+      price: 950, time: 90, steel: 11, lineCost: 115000,
+      spec: ['6 x .50 in', 'Allison V-1710, 1,150 hp', '~13,738'],
+      art: { t: 'plane', len: 104, bh: 16, nose: 'inline', wing: { style: 'straight', span: 28, pos: 0.42 }, tail: 'round', canopy: 'framed', gear: 'retract', engines: 1, feat: ['chin'] },
+      desc: 'The Flying Tigers’ shark-mouthed fighter'
     },
     {
-      id: 'p47', name: 'P-47 Thunderbolt', sub: 'Republic P-47D Thunderbolt', nation: 'usa', role: 'Fighter', year: 1942,
-      ch: 3, rep: 138, price: 2000, time: 28, steel: 17, research: 42,
-      spec: ['1', '690 km/h', '1,300 km', '8×12.7 mm', '1,100 kg', '~15,600'],
-      art: { t: 'plane', len: 106, bh: 19, nose: 'radial', wing: { style: 'straight', span: 30, pos: 0.42 }, tail: 'square', canopy: 'bubble', gear: 'retract', engines: 1 },
-      desc: 'A big, heavy fighter that could dive very fast. It carried eight machine guns and a large bomb load.'
+      no: 6, id: 'f4f', name: 'F4F Wildcat', nation: 'usa', role: 'Fighter', year: 1940, ch: 2,
+      price: 880, time: 84, steel: 10, lineCost: 100000,
+      spec: ['6 x .50 in', 'P&W Twin Wasp, 1,200 hp', '~7,885'],
+      art: { t: 'plane', len: 90, bh: 17, nose: 'radial', wing: { style: 'thick', span: 26, pos: 0.42 }, tail: 'round', canopy: 'framed', gear: 'retract', engines: 1 },
+      desc: 'Held the Pacific line until better arrived'
     },
     {
-      id: 'mosquito', name: 'Mosquito', sub: 'de Havilland Mosquito FB Mk VI', nation: 'uk', role: 'Fighter-Bomber', year: 1942,
-      ch: 3, rep: 150, price: 2400, time: 31, steel: 20, research: 48,
-      spec: ['2', '610 km/h', '1,900 km', '4×20 mm, 4×7.7 mm', '1,800 kg', '~7,780'],
-      art: { t: 'plane', len: 114, bh: 15, nose: 'inline', wing: { style: 'straight', span: 24, pos: 0.42 }, tail: 'square', canopy: 'framed', gear: 'retract', engines: 2 },
-      desc: 'A fast twin-engine plane built mostly of wood. It was so quick that enemy fighters often could not catch it.'
+      no: 7, id: 'ju87', name: 'Ju 87 Stuka', nation: 'germany', role: 'Dive Bomber', year: 1937, ch: 2,
+      price: 860, time: 80, steel: 11, lineCost: 95000,
+      spec: ['2 x 7.92 mm + bombs', 'Junkers Jumo 211, 1,200 hp', '~6,000'],
+      art: { t: 'plane', len: 108, bh: 16, nose: 'inline', wing: { style: 'gull', span: 36, pos: 0.40 }, tail: 'square', canopy: 'long', gear: 'spats', engines: 1, feat: ['siren'] },
+      desc: 'The screaming dive-bomber of the Blitzkrieg'
     },
     {
-      id: 'yak9', name: 'Yak-9', sub: 'Yakovlev Yak-9', nation: 'ussr', role: 'Fighter', year: 1942,
-      ch: 3, rep: 156, price: 1900, time: 27, steel: 16, research: 42,
-      spec: ['1', '590 km/h', '850 km', '1×20 mm, 1×12.7 mm', '100 kg', '~16,700'],
+      no: 8, id: 'p38', name: 'P-38 Lightning', nation: 'usa', role: 'Fighter', year: 1941, ch: 2,
+      price: 1400, time: 120, steel: 15, lineCost: 170000,
+      spec: ['20 mm + 4 x .50 in', '2 x Allison, 1,425 hp each', '~10,037'],
+      art: { t: 'plane', len: 108, bh: 14, nose: 'inline', wing: { style: 'straight', span: 32, pos: 0.44 }, tail: 'twin', canopy: 'framed', gear: 'retract', engines: 2, feat: ['twinboom'] },
+      desc: 'Twin-boom escort; Yamamoto mission, 1943'
+    },
+    {
+      no: 9, id: 'il2', name: 'Il-2 Sturmovik', nation: 'ussr', role: 'Ground Attack', year: 1941, ch: 3,
+      price: 1600, time: 140, steel: 17, lineCost: 230000,
+      spec: ['2 x 23 mm + rockets', 'Mikulin AM-38, 1,720 hp', '~36,183'],
+      art: { t: 'plane', len: 106, bh: 17, nose: 'inline', wing: { style: 'straight', span: 30, pos: 0.40 }, tail: 'round', canopy: 'long', gear: 'retract', engines: 1, feat: ['armor'] },
+      desc: 'Most-produced combat aircraft ever'
+    },
+    {
+      no: 10, id: 'yak9', name: 'Yak-9', nation: 'ussr', role: 'Fighter', year: 1942, ch: 3,
+      price: 1500, time: 130, steel: 14, lineCost: 220000,
+      spec: ['20 mm + 12.7 mm', 'Klimov VK-105, 1,180 hp', '~16,769'],
       art: { t: 'plane', len: 98, bh: 14, nose: 'inline', wing: { style: 'straight', span: 27, pos: 0.42 }, tail: 'round', canopy: 'bubble', gear: 'retract', engines: 1 },
-      desc: 'A light Soviet fighter built for the close fight. It was quick to turn and easy to build.'
+      desc: 'Backbone of the Soviet fighter force'
     },
     {
-      id: 'p51', name: 'P-51 Mustang', sub: 'North American P-51D Mustang', nation: 'usa', role: 'Fighter', year: 1942,
-      ch: 3, rep: 166, price: 2500, time: 31, steel: 19, research: 48,
-      spec: ['1', '700 km/h', '2,700 km', '6×12.7 mm', '900 kg', '~15,000'],
+      no: 11, id: 'p51', name: 'P-51 Mustang', nation: 'usa', role: 'Fighter', year: 1942, ch: 3,
+      price: 4200, time: 300, steel: 22, lineCost: 300000,
+      spec: ['6 x .50 in', 'Packard Merlin, 1,720 hp', '~15,000'],
       art: { t: 'plane', len: 106, bh: 14, nose: 'inline', wing: { style: 'straight', span: 28, pos: 0.43 }, tail: 'square', canopy: 'bubble', gear: 'retract', engines: 1, feat: ['scoop'] },
-      desc: 'A long-range fighter with a clear bubble canopy. It could escort bombers all the way to their targets.'
+      desc: 'The escort that took bombers to Berlin and back'
     },
     {
-      id: 'g4m', name: 'G4M Betty', sub: 'Mitsubishi G4M1 Type 1 Bomber', nation: 'japan', role: 'Medium Bomber', year: 1941,
-      ch: 3, rep: 178, price: 2800, time: 33, steel: 24, research: 54,
-      spec: ['7', '430 km/h', '2,800 km', '4×20 mm, 1×7.7 mm', '800 kg or torpedo', '~2,440'],
-      art: { t: 'plane', len: 126, bh: 18, nose: 'glass', wing: { style: 'straight', span: 28, pos: 0.42 }, tail: 'round', canopy: 'greenhouse', gear: 'retract', engines: 2, feat: ['torpedo'] },
-      desc: 'A fast twin-engine bomber with a long range. It could carry a torpedo for attacks on ships.'
+      no: 12, id: 'f4u', name: 'F4U Corsair', nation: 'usa', role: 'Fighter', year: 1942, ch: 3,
+      price: 3000, time: 230, steel: 20, lineCost: 330000,
+      spec: ['6 x .50 in', 'P&W Double Wasp, 2,000 hp', '~12,571'],
+      art: { t: 'plane', len: 104, bh: 16, nose: 'radial', wing: { style: 'gull', span: 32, pos: 0.42 }, tail: 'square', canopy: 'framed', gear: 'retract', engines: 1 },
+      desc: 'Bent-wing carrier and island fighter'
     },
     {
-      id: 'lancaster', name: 'Lancaster', sub: 'Avro Lancaster B.I', nation: 'uk', role: 'Heavy Bomber', year: 1942,
-      ch: 3, rep: 196, price: 3600, time: 38, steel: 30, research: 62,
-      spec: ['7', '450 km/h', '4,000 km', '8×7.7 mm', '6,350 kg bombs', '~7,377'],
-      art: { t: 'plane', len: 138, bh: 19, nose: 'glass', wing: { style: 'long', span: 30, pos: 0.42 }, tail: 'twin', canopy: 'greenhouse', gear: 'retract', engines: 4 },
-      desc: 'A four-engine night bomber with twin tail fins. It carried the largest bombs of the war.'
+      no: 13, id: 'p47', name: 'P-47 Thunderbolt', nation: 'usa', role: 'Fighter', year: 1942, ch: 3,
+      price: 2800, time: 220, steel: 20, lineCost: 300000,
+      spec: ['8 x .50 in', 'P&W Double Wasp, 2,000 hp', '~15,636'],
+      art: { t: 'plane', len: 106, bh: 19, nose: 'radial', wing: { style: 'straight', span: 30, pos: 0.42 }, tail: 'square', canopy: 'bubble', gear: 'retract', engines: 1 },
+      desc: 'The seven-ton "Jug" — fighter and tank-buster'
     },
     {
-      id: 'b17', name: 'B-17 Flying Fortress', sub: 'Boeing B-17G Flying Fortress', nation: 'usa', role: 'Heavy Bomber', year: 1936,
-      ch: 3, rep: 214, price: 4100, time: 40, steel: 32, research: 66,
-      spec: ['10', '460 km/h', '3,200 km', '13×12.7 mm', '2,700 kg bombs', '~12,730'],
+      no: 14, id: 'b17', name: 'B-17 Flying Fortress', nation: 'usa', role: 'Heavy Bomber', year: 1938, ch: 3, prestige: true,
+      price: 6500, time: 420, steel: 34, lineCost: 420000,
+      spec: ['13 x .50 in (prestige build)', '4 x Wright Cyclone, 1,200 hp each', '12,731'],
       art: { t: 'plane', len: 138, bh: 21, nose: 'glass', wing: { style: 'long', span: 32, pos: 0.44 }, tail: 'tall', canopy: 'greenhouse', gear: 'retract', engines: 4 },
-      desc: 'A four-engine day bomber with guns on every side. It was famous for bringing its crews home shot up.'
+      desc: 'Daylight bomber of the Eighth Air Force'
     },
     {
-      id: 'me262', name: 'Me 262', sub: 'Messerschmitt Me 262A Schwalbe', nation: 'germany', role: 'Jet Fighter', year: 1944,
-      ch: 5, rep: 336, price: 5200, time: 44, steel: 44, research: 82,
-      spec: ['1', '900 km/h', '1,050 km', '4×30 mm', 'Rockets', '~1,430'],
+      no: 15, id: 'lancaster', name: 'Avro Lancaster', nation: 'uk', role: 'Heavy Bomber', year: 1942, ch: 4, prestige: true,
+      price: 8000, time: 480, steel: 38, lineCost: 520000,
+      spec: ['8 x .303 in (prestige build)', '4 x Merlin, 1,280 hp each', '7,377'],
+      art: { t: 'plane', len: 138, bh: 19, nose: 'glass', wing: { style: 'long', span: 30, pos: 0.42 }, tail: 'twin', canopy: 'greenhouse', gear: 'retract', engines: 4 },
+      desc: 'Night bomber; carried the 22,000 lb Grand Slam'
+    },
+    {
+      no: 16, id: 'me262', name: 'Me 262', nation: 'germany', role: 'Jet Fighter', year: 1944, ch: 4,
+      price: 9000, time: 500, steel: 34, lineCost: 640000,
+      spec: ['4 x 30 mm', '2 x Junkers Jumo 004 jets', '~1,400'],
       art: { t: 'plane', len: 110, bh: 15, nose: 'jet', wing: { style: 'straight', span: 26, pos: 0.42 }, tail: 'tall', canopy: 'bubble', gear: 'retract', engines: 2, jets: true },
-      desc: 'The first jet fighter to fly in combat. Its speed let it strike and get away before propellers could catch it.'
+      desc: 'First operational jet fighter — too late to matter'
+    },
+    {
+      no: 17, id: 'f86', name: 'F-86 Sabre', nation: 'usa', role: 'Jet Fighter', year: 1949, ch: 5,
+      price: 14000, time: 600, steel: 40, lineCost: 900000,
+      spec: ['6 x .50 in', 'GE J47 jet', '~9,860'],
+      art: { t: 'plane', len: 106, bh: 14, nose: 'jet', wing: { style: 'straight', span: 25, pos: 0.43 }, tail: 'square', canopy: 'bubble', gear: 'retract', engines: 1, jets: true },
+      desc: 'Post-war epilogue: Korean War jet, labeled as such'
+    },
+    {
+      no: 18, id: 'mig15', name: 'MiG-15', nation: 'ussr', role: 'Jet Fighter', year: 1949, ch: 5,
+      price: 13000, time: 580, steel: 38, lineCost: 850000,
+      spec: ['37 mm + 2 x 23 mm', 'Klimov VK-1 jet', '~12,000'],
+      art: { t: 'plane', len: 102, bh: 15, nose: 'jet', wing: { style: 'straight', span: 24, pos: 0.42 }, tail: 'square', canopy: 'bubble', gear: 'retract', engines: 1, jets: true },
+      desc: 'Post-war epilogue: the Sabre’s great rival'
     }
   ];
 })(typeof window !== 'undefined' ? window : globalThis);

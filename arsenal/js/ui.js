@@ -6,7 +6,7 @@
   var D = root.ArsenalData, E = root.ArsenalEngine, Art = root.ArsenalArt, V = root.ArsenalView;
   var C = D.CORE, SIM = D.SIM, H = D.H, TIERS = D.TIERS, VEH = D.VEH, ROSTER = D.ROSTER,
       FACTORIES = D.FACTORIES, FACTORY_ORDER = D.FACTORY_ORDER, CHAPTERS = D.CHAPTERS, CT = D.CONTRACT_TYPES,
-      BY_FACTORY = D.BY_FACTORY, NATIONS = D.NATIONS, NATION_ORDER = D.NATION_ORDER, CLASSES = D.CLASSES;
+      BY_FACTORY = D.BY_FACTORY, BY_CLASS = D.BY_CLASS, NATIONS = D.NATIONS, NATION_ORDER = D.NATION_ORDER, CLASSES = D.CLASSES;
 
   var KEY = 'arsenal.save.v1';
   var BKEY = 'arsenal.save.backup.v1';
@@ -14,8 +14,9 @@
   var VERSION = C.VERSION_LABEL || ('v' + C.BUILD);
   var AWAY_REFRESH_SEC = SIM.OFFER_REFRESH;
 
-  var HALL_NAMES = { panzer: 'Panzer Hall', allied: 'Allied Hall', sky: 'Sky Hall', naval: 'Naval Hall' };
-  var CHIP_NAMES = { panzer: 'Panzer Works', allied: 'Allied Works', sky: 'Sky Foundry', naval: 'Naval Yard' };
+  var CHIP_NAMES = { works1: 'Armor Works', works2: 'Factory 2', sky: 'Airfield Plant', works3: 'Factory 3', naval: 'Naval Yard', works4: 'Heavy Works', hangar: 'Hangar' };
+  var TREES = [{ cls: 'tank', label: 'Armor', icon: 'star' }, { cls: 'plane', label: 'Air', icon: 'bolt' }, { cls: 'ship', label: 'Naval', icon: 'ship' }];
+  var TREE_BY_CLS = { tank: TREES[0], plane: TREES[1], ship: TREES[2] };
 
   var ICONS = {
     steel: 'M12 2 3 7v10l9 5 9-5V7zm0 2.3L18 7.8 12 11 6 7.8zM5 9.5l6 3.3v7.2l-6-3.3zm8 10.5v-7.2l6-3.3v7.2z',
@@ -39,10 +40,10 @@
   var state = null;
   var screen = 'title';
   var tab = 'factory';
-  var factoryId = 'panzer';
+  var factoryId = 'works1';
   var lineIdx = 0;
-  var researchFactory = 'panzer';
-  var hall = 'panzer';
+  var researchTree = 'tank';
+  var museumNation = 'germany';
   var view = null;
   var modal = null;
   var modalQueue = [];
@@ -70,8 +71,18 @@
   function signedMoney(n) { n = Math.round(Number(n) || 0); return (n > 0 ? '+$' : (n < 0 ? '-$' : '$')) + fmtInt(Math.abs(n)); }
   function fmt1(n) { return (Math.round(n * 10) / 10).toFixed(1); }
   function fmtClean(n) { return String(Math.round(n * 100) / 100); }
-  function cycleTime(v, tier) { return H.buildTime(v, tier) / 4; }
-  function effCycle(v, line, tier) { return effBuildTime(v, line, tier) / 4; }
+  function cycleTime(v, tier) { return H.baseCycle(v, tier); }
+  function stationSum(v, line, tier) {
+    var n = line ? line.stations.length : H.stationCount(v), sum = 0;
+    for (var i = 0; i < n; i++) sum += H.stationTime(v, tier, (line && line.stTier && line.stTier[i]) || 1, i);
+    return sum;
+  }
+  function effCycle(v, line, tier) {
+    if (!line || !line.model) return cycleTime(v, tier);
+    var n = line.stations.length, max = 0;
+    for (var i = 0; i < n; i++) { var t = H.stationTime(v, tier, (line.stTier && line.stTier[i]) || 1, i); if (t > max) max = t; }
+    return max / Math.max(0.05, E.lineSpeed(state, line.factory, line.idx));
+  }
   function fmtSec(s) {
     s = Math.max(0, Math.ceil(s));
     if (s < 60) return s + 's';
@@ -143,10 +154,10 @@
     if (!state.flags || typeof state.flags !== 'object') state.flags = { started: true, introSeen: true };
     state.flags.started = true;
     if (typeof state.flags.seenChapter !== 'number') state.flags.seenChapter = state.chapter;
-    if (!FACTORIES[factoryId] || !state.factories[factoryId] || !state.factories[factoryId].unlocked) factoryId = 'panzer';
+    if (!FACTORIES[factoryId] || !state.factories[factoryId] || !state.factories[factoryId].unlocked) factoryId = 'works1';
     if (!state.factories[factoryId].lines[lineIdx]) lineIdx = 0;
-    if (!FACTORIES[researchFactory] || !state.factories[researchFactory].unlocked) researchFactory = 'panzer';
-    if (!FACTORIES[hall] || !state.factories[hall].unlocked) hall = 'panzer';
+    if (!TREE_BY_CLS[researchTree]) researchTree = 'tank';
+    if (NATION_ORDER.indexOf(museumNation) < 0) museumNation = 'germany';
   }
 
   /* ---------- toasts & sound ---------- */
@@ -303,18 +314,20 @@
   function chapterUnlocks(n) {
     var ch = CHAPTERS[n - 1], out = [];
     if (n === 2) {
-      out.push('<b>Allied Armor Works</b> opens. Build tanks for the Soviet Union, Britain, the United States and France.');
-      out.push('<b>Research slot 2</b> is for sale for $850.');
-      out.push('<b>Special orders</b> can now appear for Mk II vehicles and better.');
+      out.push('<b>Factory 2</b> and the <b>Airfield Plant</b> open. Medium tanks such as the T-34 and Sherman, and the aircraft tree.');
+      out.push('<b>Research slot 2</b> opens, free.');
+      out.push('<b>Lend-Lease</b> orders join the contract board.');
     } else if (n === 3) {
-      out.push('<b>Sky Foundry</b> opens. Build fighters and bombers.');
-      out.push('A second hall in the <b>Museum</b> opens.');
+      out.push('<b>Factory 3</b> and the <b>Naval Yard</b> open. Heavy tanks, tank destroyers and warships.');
+      out.push('<b>Rush orders</b> join the contract board.');
     } else if (n === 4) {
-      out.push('<b>Naval Yard</b> opens. Build destroyers, carriers, submarines and battleships.');
+      out.push('<b>Heavy Works</b> opens: late-war armour and the Me 262.');
+      out.push('<b>Research slot 3</b> opens, free.');
+      out.push('<b>Prestige commissions</b> for capital ships and heavy aircraft.');
     } else if (n === 5) {
+      out.push('<b>Experimental Hangar</b> opens. Build the F-86 Sabre and the MiG-15.');
       out.push('A <b>third line</b> can be opened in every works.');
-      out.push('<b>Research slot 3</b> is for sale for $7,500.');
-      out.push('<b>Final designs</b> join every works at the top of the tree.');
+      out.push('Sandbox free play.');
     }
     return out.map(function (t) { return '<div>' + ico('check') + '<span>' + t + '</span></div>'; }).join('');
   }
@@ -352,16 +365,17 @@
     return '<div class="modal-head"><div><div class="modal-kicker">Field manual</div><div class="modal-title">How to Play</div></div><button type="button" class="modal-x" data-act="modal-close" aria-label="Close">×</button></div>' +
       '<div class="modal-body">' +
       '<ol class="how-list">' +
-      '<li><b>Research a vehicle.</b> Open the Research tab and start a blueprint. It takes time in a research slot. You start with one slot.</li>' +
-      '<li><b>Pick a model for a line.</b> On the Factory tab, tap the model button and pick a researched vehicle. Four stations work on it at the same time, so a vehicle rolls off every quarter of its build time.</li>' +
-      '<li><b>Keep steel in the store.</b> Each vehicle uses steel. Buy a steel lot for cash, or open the steel mill so steel comes in by itself.</li>' +
-      '<li><b>Vehicles roll to the sale point.</b> They sell on the open market for cash, or fill an active order for more money and Rep.</li>' +
-      '<li><b>Take orders.</b> Accept orders on the Orders tab and finish them before the clock runs out. Each delivery pays cash. Finishing pays a bonus and Rep.</li>' +
-      '<li><b>Grow the works.</b> Spend cash on power, crew, tooling and new lines. Low power or short crew slow every line.</li>' +
-      '<li><b>Upgrade to Mk II and Mk III.</b> Each mark sells for more, takes more time and steel, and changes how the vehicle looks.</li>' +
-      '<li><b>Fill the Museum.</b> Research a vehicle to find it. Build it at Mk I, Mk II and Mk III to fill its stand. Each hall gives cash, speed and order bonuses.</li>' +
-      '<li><b>Rep unlocks chapters.</b> New chapters open new works, new vehicles, more research slots and the last designs.</li>' +
-      '<li><b>The works never stop.</b> Close the game and your lines keep building, for up to 7 days. Come back to a full report.</li>' +
+      '<li><b>Research a vehicle.</b> Open Research. Each class has its own tree: Armor, Air and Naval. A blueprint needs the chapter open and the vehicle before it in the same tree researched. It takes a research slot and its cost is shown on the button.</li>' +
+      '<li><b>Pick a model for a line.</b> On the Factory tab, tap the model button and pick a researched vehicle. Tanks and warships use four stations that work at once; aircraft use two. The slowest station is the bottleneck and sets the cycle.</li>' +
+      '<li><b>Upgrade stations and retool.</b> Each station has tiers 1-5: every tier costs 1.8x the last and cuts that station\'s time by 1.5x. Changing a running line to another researched model is a retool: 25% of the new vehicle\'s line cost.</li>' +
+      '<li><b>Keep steel in the store.</b> Each vehicle uses steel. Buy a steel lot, or upgrade the steelworks (more steel per second) and the rail yard (bigger store).</li>' +
+      '<li><b>Power and crew.</b> Each station draws power; over a factory\'s capacity the newest line runs slower, so upgrade that factory\'s powerhouse. Each line needs a crew; short crew slows the newest lines, so hire workers. Training adds +1% to sale prices per level.</li>' +
+      '<li><b>Vehicles roll to the sale point.</b> The first example of every vehicle waits for your choice: sell it, or place it in the museum for free. Later ones fill active contracts first, then sell at market price.</li>' +
+      '<li><b>Take contracts.</b> Army orders, mixed Lend-Lease sets, fast Rush orders and, from Chapter 4, Prestige commissions for capital ships and heavy aircraft. Prestige commissions pay 3-5x and place the ship or bomber in your museum.</li>' +
+      '<li><b>Upgrade to Mk II and Mk III.</b> Each mark is 1.5x faster and costs 1.8x the mark below. Market price stays 1.6x unit cost.</li>' +
+      '<li><b>Fill the Museum by nation.</b> Plinths are grouped by nation and class. Completing a nation\'s gallery gives +5% sale prices for that nation\'s vehicles.</li>' +
+      '<li><b>Buy the next chapter.</b> Chapter 2 costs $50,000, Chapter 3 $450,000 and Chapter 4 $2,500,000. The Epilogue opens when every 1945 vehicle is researched.</li>' +
+      '<li><b>The works never stop.</b> Close the game and your lines keep building: 100% for 12 hours, 50% to 48 hours, then paused with nothing lost. Come back to a full report.</li>' +
       '<li><b>Your save stays on your phone.</b> The game saves by itself. Use Settings to back up, import or delete your save. No ads. No purchases. Plays offline.</li>' +
       '</ol>' +
       '<div class="modal-actions"><button type="button" class="btn btn-primary btn-big" data-act="modal-close">Got it</button></div></div>';
@@ -398,9 +412,15 @@
       }
       blip('buy');
     } else if (en.kind === 'contractDone') {
-      toast('Order done! Bonus $' + fmtInt(en.amount) + ' · Rep +' + en.rep, 'gold');
+      toast(en.text || ('Order done! +$' + fmtInt(en.amount)), 'gold');
       if (tab === 'factory' && view && v && v.factory === factoryId) view.pop('Order done +$' + fmtInt(en.amount), '#ffd27a', 430 - (view.pops.length % 3) * 26, 136 + (view.pops.length % 4) * 15);
       blip('gold');
+    } else if (en.kind === 'first') {
+      toast('First ' + VEH[en.model].name + ' built. Sell it, or place it in the museum.', 'gold');
+      blip('gold');
+    } else if (en.kind === 'museum') {
+      toast(en.text, 'good');
+      blip('good');
     } else if (en.kind === 'expire') {
       toast(en.text, 'warn');
       blip('warn');
@@ -444,7 +464,7 @@
       if (has) {
         var s = loaded.state;
         box.hidden = false;
-        box.innerHTML = '<div><b>Shift ' + (s.shiftNo || 1) + ' · ' + esc(chapterLabel(s.chapter)) + '</b><span>Cash ' + money(s.cash) + ' · Rep ' + fmtInt(s.rep) + ' · ' + esc(fmtTime(s.stats.playSec || 0)) + ' played</span></div>';
+        box.innerHTML = '<div><b>Shift ' + (s.shiftNo || 1) + ' · ' + esc(chapterLabel(s.chapter)) + '</b><span>Cash ' + money(s.cash) + ' · ' + esc(fmtTime(s.stats.playSec || 0)) + ' played</span></div>';
       } else {
         box.hidden = true; box.innerHTML = '';
       }
@@ -479,7 +499,7 @@
     state.flags.started = true;
     state.flags.seenChapter = 1;
     state.flags.introSeen = true;
-    factoryId = 'panzer'; lineIdx = 0; tab = 'factory'; researchFactory = 'panzer'; hall = 'panzer';
+    factoryId = 'works1'; lineIdx = 0; tab = 'factory'; researchTree = 'tank'; museumNation = 'germany';
     modalQueue = [];
     saveGame();
     enterGame();
@@ -491,9 +511,9 @@
     if (!loaded || !loaded.state) { modalQueue = []; startNewGame(); return; }
     state = loaded.state;
     normalizeLoadedState();
-    factoryId = 'panzer'; lineIdx = 0; tab = 'factory';
-    researchFactory = 'panzer';
-    hall = 'panzer';
+    factoryId = 'works1'; lineIdx = 0; tab = 'factory';
+    researchTree = 'tank';
+    museumNation = 'germany';
     modalQueue = [];
     enterGame();
     var elapsed = (Date.now() - (state.savedAt || Date.now())) / 1000;
@@ -535,10 +555,10 @@
   function renderHud() {
     if (!state) return;
     var host = el('hud-res'); if (!host) return;
-    var pwNeed = E.powerNeed(state), pwSup = E.powerSupply(state);
-    var crNeed = E.workersNeed(state);
+    var pwT = E.powerTotals(state), crT = E.crewTotals(state);
+    var pwNeed = pwT.need, pwSup = pwT.supply;
+    var crNeed = crT.need;
     var chTxt = el('hud-chapter'); if (chTxt) chTxt.textContent = chapterLabel(state.chapter);
-    var repNext = state.chapter < 5 ? '<small>/' + fmtInt(CHAPTERS[state.chapter].rep) + '</small>' : '';
     /* GDD 16: cash and cash-per-hour always; steel, power and crew show only when within 15% of a cap (or short). */
     var cap = E.steelCap(state);
     var steelNear = state.steel >= cap * 0.85 || anySteelShort();
@@ -546,7 +566,6 @@
     var crNear = state.workers > 0 && (state.workers - crNeed <= state.workers * 0.15 || crNeed > state.workers);
     var html = '';
     html += '<div class="res res--cash"><span class="res__label">Cash</span><span class="res__val">' + money(state.cash) + '</span><small class="res__rate" id="hud-rate">$' + fmtInt(E.incomePerHour(state)) + '/h</small></div>';
-    html += '<div class="res"><span class="res__label">Rep</span><span class="res__val">' + fmtInt(Math.floor(state.rep)) + repNext + '</span></div>';
     html += '<div class="res' + (anySteelShort() ? ' res--warn' : '') + '"' + (steelNear ? '' : ' hidden') + '><span class="res__label">Steel</span><span class="res__val">' + Math.floor(state.steel) + '<small>/' + cap + '</small></span></div>';
     html += '<div class="res' + (pwNeed > pwSup ? ' res--warn' : '') + '"' + (pwNear ? '' : ' hidden') + '><span class="res__label">Power</span><span class="res__val">' + pwNeed + '<small>/' + pwSup + '</small></span></div>';
     html += '<div class="res' + (crNeed > state.workers ? ' res--warn' : '') + '"' + (crNear ? '' : ' hidden') + '><span class="res__label">Crew</span><span class="res__val">' + crNeed + '<small>/' + state.workers + '</small></span></div>';
@@ -560,13 +579,9 @@
     if (state.research.active.length >= state.researchSlots) return false;
     for (var i = 0; i < ROSTER.length; i++) {
       var v = ROSTER[i];
-      if (state.chapter < v.ch || state.rep < v.rep) continue;
       var done = state.research.done[v.id] || 0;
-      if (done < 1 && !E.isResearching(state, 'vehicle', v.id, 0)) return true;
-      if (done >= 1 && done < 3) {
-        var nx = done + 1;
-        if (!E.isResearching(state, 'tier', v.id, nx) && state.cash >= H.tierCost(v, nx)) return true;
-      }
+      if (done < 1) { if (E.researchInfo(state, 'vehicle', v.id, 0).ok) return true; }
+      else if (done < 3) { if (E.researchInfo(state, 'tier', v.id, done + 1).ok) return true; }
     }
     return false;
   }
@@ -673,7 +688,7 @@
 /* ============================ factory tab ============================ */
   function ensureFactorySelection() {
     if (!state) return;
-    if (!FACTORIES[factoryId] || !state.factories[factoryId] || !state.factories[factoryId].unlocked) factoryId = 'panzer';
+    if (!FACTORIES[factoryId] || !state.factories[factoryId] || !state.factories[factoryId].unlocked) factoryId = 'works1';
     if (!state.factories[factoryId].lines[lineIdx]) lineIdx = 0;
   }
   function curLine() { ensureFactorySelection(); return state.factories[factoryId].lines[lineIdx] || null; }
@@ -681,35 +696,36 @@
   function marketChipHtml(v, tier) {
     var price = E.marketPrice(state, v.id, tier);
     var pct = E.marketFactorPct(state, v.id);
-    var cls = pct > 0 ? 'up' : (pct < 0 ? 'down' : '');
-    var sign = pct > 0 ? '+' : (pct < 0 ? '−' : '');
-    var margin = price - H.unitCost(v, tier);
-    return 'Market <b>$' + fmtInt(price) + '</b> <span>cost $' + fmtInt(H.unitCost(v, tier)) + ' · margin $' + fmtInt(margin) + '</span>';
+    var margin = price - H.unitCost(v);
+    return 'Market <b>$' + fmtInt(price) + '</b>' + (pct > 0 ? ' <span class="up">+' + pct + '%</span>' : '') + ' <span>+$' + fmtInt(margin) + ' margin</span>';
   }
-  function trendText(id) {
-    var pct = E.marketFactorPct(state, id);
-    return (pct > 0 ? '+' : (pct < 0 ? '−' : '')) + Math.abs(pct) + '%';
+  function metaLine(fid, line, v) {
+    if (line && line.model === v.id) return line;
+    var n = E.stationCountFor(fid), st = [];
+    for (var i = 0; i < n; i++) st.push(1);
+    return { model: v.id, factory: fid, idx: line ? line.idx : 0, stations: st, stTier: st, tier: 1 };
   }
   function effBuildTime(v, line, tier) {
-    var speed = Math.max(0.05, E.speedFactor(state) * (1 + E.bonuses(state).speed));
-    return H.buildTime(v, tier) * E.toolFactor(line || { tooling: 0 }) / speed;
+    return stationSum(v, line, tier) / Math.max(0.05, line && line.model ? E.lineSpeed(state, line.factory, line.idx) : 1);
   }
   function modelMeta(v, line, tier) {
-    return 'Cycle ' + fmt1(effCycle(v, line, tier)) + 's · Steel ' + H.steelCost(v, tier) + ' · Sells ~$' + fmtInt(E.marketPrice(state, v.id, tier));
+    var ln = metaLine(line ? line.factory : v.factory, line, v);
+    return 'Cycle ' + fmt1(effCycle(v, ln, tier)) + 's · Steel ' + H.steelCost(v, tier) + ' · Sells ~$' + fmtInt(E.marketPrice(state, v.id, tier));
   }
   function slowReasonBits() {
     var out = [];
     if (!state) return out;
-    if (E.powerNeed(state) > E.powerSupply(state)) out.push('Low power.');
-    if (E.workersNeed(state) > state.workers) out.push('Short crew.');
+    if (E.powerNeed(state, factoryId) > E.powerSupply(state, factoryId)) out.push('Low power in ' + FACTORIES[factoryId].name + '.');
+    if (E.crewTotals(state).short) out.push('Short crew.');
     return out;
   }
   function slowNoteText() {
+    if (!state) return '';
     var bits = [];
-    var pw = E.powerNeed(state), ps = E.powerSupply(state);
-    if (pw > ps) bits.push('Low power: supply ' + ps + ', need ' + pw + '.');
-    var wk = E.workersNeed(state);
-    if (wk > state.workers) bits.push('Short crew: ' + state.workers + ' of ' + wk + '.');
+    var pw = E.powerNeed(state, factoryId), ps = E.powerSupply(state, factoryId);
+    if (pw > ps) bits.push('Low power in ' + FACTORIES[factoryId].name + ': supply ' + ps + ', need ' + pw + '. The newest line here runs slower.');
+    var cr = E.crewTotals(state);
+    if (cr.short) bits.push('Short crew: ' + cr.workers + ' of ' + cr.need + '. The newest lines run slower.');
     return bits.join(' ');
   }
   function lineStatus(line, v, tier) {
@@ -717,8 +733,8 @@
     if (!v) return { cls: 'pill--warn', label: 'No model' };
     var needSteel = H.steelCost(v, tier);
     if (!line.stations[0] && state.steel < needSteel - 1e-9) return { cls: 'pill--warn', label: 'Waiting for steel' };
-    var speed = E.speedFactor(state) * (1 + E.bonuses(state).speed);
-    if (speed < 0.999) return { cls: 'pill--warn', label: 'Slow · ' + Math.round(speed * 100) + '%' };
+    var sp = E.speedInfo(state, line.factory, line.idx);
+    if (sp.speed < 0.999) return { cls: 'pill--warn', label: 'Slow · ' + Math.round(sp.speed * 100) + '%' };
     return { cls: 'pill--ok', label: 'Building' };
   }
 
@@ -748,17 +764,22 @@
   }
   function tutorialHint() {
     if (!anyBlueprint()) {
-      return { icon: '1', text: 'Open Research and start the Panzer II blueprint. Free, 30 seconds.', btn: 'Open Research', act: 'go-research', attrs: ' data-factory="panzer"', key: 'h1' };
+      return { icon: '1', text: 'Open Research and start the Panzer II blueprint. Free, 30 seconds.', btn: 'Open Research', act: 'go-research', attrs: ' data-tree="tank"', key: 'h1' };
     }
     var empty = anyEmptyLine();
     if (empty) {
       return { icon: '2', text: 'Pick a model for ' + FACTORIES[empty.fid].name + ' Line ' + (empty.idx + 1) + '. It takes the blueprint you researched.', btn: 'Pick model', act: 'hint-pick', attrs: ' data-factory="' + empty.fid + '" data-idx="' + empty.idx + '"', key: 'h2:' + empty.fid + empty.idx };
     }
+    var fp = E.firstPending(state);
+    if (fp >= 0) {
+      var fv = VEH[state.yard[fp].model];
+      return { icon: '3', text: 'The first ' + fv.name + ' waits in the sale yard. Place it in the museum for free, or sell it.', btn: '', act: '', attrs: '', key: 'hf:' + fv.id };
+    }
     if (state.yard.length > 0) {
-      return { icon: '3', text: state.yard.length + (state.yard.length > 1 ? ' vehicles wait' : ' vehicle waits') + ' in the sale yard. Sell them or accept an order that needs them.', btn: 'Sell all', act: 'sell-all-yard', attrs: '', key: 'hy:' + state.yard.length };
+      return { icon: '3', text: state.yard.length + (state.yard.length > 1 ? ' vehicles wait' : ' vehicle waits') + ' in the sale yard. Sell them or accept a contract that needs them.', btn: 'Sell all', act: 'sell-all-yard', attrs: '', key: 'hy:' + state.yard.length };
     }
     if (state.stats.contractsDone === 0 && state.contracts.active.length === 0 && state.contracts.offers.length > 0) {
-      return { icon: '3', text: 'Open the Orders board and accept your first order. Orders pay more than the open market.', btn: 'Open Orders', act: 'tab', attrs: ' data-tab="contracts"', key: 'h3' };
+      return { icon: '3', text: 'Open the Contracts board and accept your first order. Orders pay more than the open market.', btn: 'Open Contracts', act: 'tab', attrs: ' data-tab="contracts"', key: 'h3' };
     }
     var line = curLine();
     if (line && line.model) {
@@ -768,7 +789,7 @@
       }
     }
     var slow = slowReasonBits();
-    if (slow.length) return { icon: '!', text: 'Lines run slow: ' + slow.join(' ') + ' Add power or crew below.', btn: '', act: '', attrs: '', key: 'hw:' + slow.join('') };
+    if (slow.length) return { icon: '!', text: 'Lines run slow: ' + slow.join(' ') + ' Add power or crew below.', btn: '', act: '', attrs: '', key: 'hw:' + factoryId + slow.join('') };
     return null;
   }
 
@@ -790,20 +811,45 @@
     var v = line && line.model ? VEH[line.model] : null, tier = line ? (line.tier || 1) : 1;
     var parts = [factoryId, lineIdx, f.lines.length, line ? line.model : '', tier];
     parts.push(state.cash >= E.STEEL_LOT_COST, state.steel >= E.steelCap(state) - 0.01, !(state.steelMill >= E.MAX_MILL) && state.cash >= E.millCost(state));
-    parts.push(state.cash >= E.genCost(state), state.cash >= E.hireCost(state));
-    var ti = E.toolingInfo(state, factoryId, lineIdx); parts.push(ti.ok, ti.code || '');
+    parts.push(!(state.railLevel >= E.MAX_RAIL) && state.cash >= E.railCost(state), state.cash >= E.hireCost(state), state.cash >= E.trainingCost(state));
+    parts.push(!(E.powerhouseLevel(state, factoryId) >= E.MAX_POWER) && state.cash >= E.powerhouseCost(state, factoryId));
     var li = E.lineUnlockInfo(state, factoryId); parts.push(li.ok, li.code || '');
     parts.push(!!v, v ? (H.steelCost(v, tier) <= state.steel || !!(line && line.stations[0])) : true);
     var hint = tutorialHint(); parts.push(hint ? hint.key : '');
-    parts.push(E.powerNeed(state) > E.powerSupply(state), E.workersNeed(state) > state.workers);
-    parts.push(state.yard.length, state.yardLevel, state.autoSell ? 1 : 0, line ? (line.blocked ? 1 : 0) : 0, anyLineBlockedUi() ? 1 : 0);
+    var cr = E.crewTotals(state);
+    parts.push(E.powerNeed(state, factoryId) > E.powerSupply(state, factoryId), cr.short);
+    for (var s = 0; line && s < line.stations.length; s++) parts.push(line.stTier[s], line.stations[s] ? 1 : 0);
+    parts.push(state.yard.length, state.yardLevel, state.autoSell ? 1 : 0, line ? (line.blocked ? 1 : 0) : 0, anyLineBlockedUi() ? 1 : 0, E.firstPending(state));
     parts.push(Math.floor(upgradeBudget() / 25), state.cash >= E.yardUpgradeCost(state) || state.yardLevel >= E.YARD_MAX_LEVEL);
+    var ci = state.chapter < 5 ? E.chapterInfo(state) : null;
+    parts.push(ci ? (ci.ok ? 'go' : ci.code) : '', ci && ci.cost ? state.cash >= ci.cost : 0);
+    parts.push(state.training, state.railLevel, state.steelMill, E.powerhouseLevel(state, factoryId));
     return parts.join('|');
   }
 
   function upCard(icon, title, value, valueId, note, btnHtml) {
     return '<div class="up-card"><div class="up-head"><span class="up-icon">' + ico(icon) + '</span><div class="grow"><div class="up-title">' + title + '</div><div class="up-val" id="' + valueId + '">' + value + '</div></div></div>' +
       '<div class="up-note">' + note + '</div><div class="up-actions">' + btnHtml + '</div></div>';
+  }
+
+  /* GDD 5: stations of this line, each with tier 1-5; the slowest one is the bottleneck, highlighted with its share. */
+  function stationRowsHtml(line) {
+    if (!line.model) return '<div class="empty-note">Pick a model for this line. Its stations and their times appear here.</div>';
+    var infos = E.stationInfos(state, factoryId, lineIdx);
+    var html = '<div class="station-list">';
+    infos.forEach(function (s) {
+      var pct = clampPct(s.share), btn;
+      if (s.tier >= SIM.STATION_TIER_MAX) btn = '<button type="button" class="btn btn-buy btn-station" disabled><span class="btn-main">Top tier</span><span class="btn-sub">Tier ' + SIM.STATION_TIER_MAX + ' of ' + SIM.STATION_TIER_MAX + '</span></button>';
+      else if (s.up.ok) btn = '<button type="button" class="btn btn-buy btn-station" data-act="station-up" data-si="' + s.i + '"><span class="btn-main">Raise to tier ' + s.up.next + '</span><span class="btn-sub">$' + fmtInt(s.up.cost) + ' · ×1.5 output</span></button>';
+      else btn = '<button type="button" class="btn btn-buy btn-station" disabled><span class="btn-main">Need $' + fmtInt(Math.ceil(s.cost - state.cash)) + ' more</span><span class="btn-sub">Tier ' + (s.tier + 1) + ' · $' + fmtInt(s.cost) + '</span></button>';
+      html += '<div class="st-row' + (s.bottleneck ? ' st-row--bn' : '') + '">' +
+        '<div class="st-head"><b>' + esc(s.name) + '</b><span class="st-tier">Tier ' + s.tier + '</span>' +
+        (s.bottleneck ? '<span class="bn-tag">' + ico('clock') + ' Bottleneck · ' + pct + '% of build time</span>' : '<span class="st-share">' + pct + '% of build time</span>') + '</div>' +
+        '<div class="st-bar' + (s.bottleneck ? ' st-bar--bn' : '') + '"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="st-meta"><span>' + fmt1(s.time) + 's at this station' + (s.tier > 1 ? ' (tier ' + s.tier + ')' : '') + '</span>' + btn + '</div></div>';
+    });
+    html += '</div>';
+    return html;
   }
 
   function renderFactory(rootEl) {
@@ -817,7 +863,7 @@
     FACTORY_ORDER.forEach(function (fid) {
       var fc = FACTORIES[fid], ff = state.factories[fid];
       if (!ff.unlocked) {
-        html += '<button type="button" class="fchip locked" data-act="factory" data-factory="' + fid + '" data-locked="1">' + ico('lock') + ' ' + esc(CHIP_NAMES[fid]) + ' <small>Ch. ' + fc.chapter + '</small></button>';
+        html += '<button type="button" class="fchip locked" data-act="factory" data-factory="' + fid + '" data-locked="1">' + ico('lock') + ' ' + esc(CHIP_NAMES[fid]) + ' <small>' + esc(fc.chapter === 5 ? 'Epilogue' : 'Ch. ' + fc.chapter) + '</small></button>';
       } else {
         html += '<button type="button" class="fchip' + (fid === factoryId ? ' active' : '') + '" data-act="factory" data-factory="' + fid + '">' + esc(CHIP_NAMES[fid]) + ' <small>' + ff.lines.length + (ff.lines.length > 1 ? ' lines' : ' line') + '</small></button>';
       }
@@ -830,10 +876,10 @@
       html += '<button type="button" class="fchip fchip--line' + (i === lineIdx ? ' active' : '') + '" data-act="line" data-idx="' + i + '">Line ' + (i + 1) + ' <small>' + esc(lab) + '</small></button>';
     });
     if (f.lines.length < 3) {
-      var ui = E.lineUnlockInfo(state, factoryId), n = f.lines.length + 1;
-      if (ui.code === 'chapter') html += '<button type="button" class="fchip fchip--add" disabled>' + ico('lock') + ' Line ' + n + ' <small>' + esc(ui.reason) + '</small></button>';
-      else if (ui.ok) html += '<button type="button" class="fchip fchip--add" data-act="line-open">+ Line ' + n + ' <small>$' + fmtInt(ui.cost) + '</small></button>';
-      else html += '<button type="button" class="fchip fchip--add" disabled>+ Line ' + n + ' <small>$' + fmtInt(ui.cost) + ' · Need $' + fmtInt(Math.ceil(ui.cost - state.cash)) + ' more</small></button>';
+      var ui = E.lineUnlockInfo(state, factoryId), ln = f.lines.length + 1;
+      if (ui.code === 'chapter') html += '<button type="button" class="fchip fchip--add" disabled>' + ico('lock') + ' Line ' + ln + ' <small>' + esc(ui.reason) + '</small></button>';
+      else if (ui.ok) html += '<button type="button" class="fchip fchip--add" data-act="line-open">+ Line ' + ln + ' <small>$' + fmtInt(ui.cost) + '</small></button>';
+      else if (ui.code === 'cash') html += '<button type="button" class="fchip fchip--add" disabled>+ Line ' + ln + ' <small>$' + fmtInt(ui.cost) + ' · Need $' + fmtInt(Math.ceil(ui.cost - state.cash)) + ' more</small></button>';
     }
     html += '</div>';
 
@@ -866,27 +912,37 @@
       '<div class="stat"><b id="fx-stat-steel">' + (v ? H.steelCost(v, tier) : '—') + '</b><span>Steel each</span></div>' +
       '<div class="stat"><b id="fx-stat-trend">' + (v ? '$' + fmtInt(E.unitMargin(state, v.id, tier)) : '—') + '</b><span>Margin each</span></div>' +
       '</div>';
-
-    var ti = E.toolingInfo(state, factoryId, lineIdx);
-    var toolBtn;
-    if (ti.code === 'max') toolBtn = '<button type="button" class="btn btn-buy" disabled><span class="btn-main">Top tooling level</span><span class="btn-sub">Level ' + E.MAX_TOOLING + ' of ' + E.MAX_TOOLING + '</span></button>';
-    else toolBtn = buyBtn('tooling-up', '', ti.cost, 'Upgrade tooling', 'Tooling Lv ' + (line.tooling + 1));
-    html += '<div class="divider"></div><div class="tool-row"><div class="tool-info"><b>Line tooling · level ' + line.tooling + ' of ' + E.MAX_TOOLING + '</b><span>Each level makes this line 10% faster.' + (line.tooling ? ' Now −' + (line.tooling * 10) + '% time.' : '') + '</span></div>' + toolBtn + '</div>';
     html += '</div></section>';
 
-    /* sale yard (GDD 15): finished vehicles wait here when auto-sell is off; lines pause at final assembly when it is full */
+    /* stations (GDD 5): tanks 4, aircraft 2, warships 4 stations; build time = sum of station times; slowest = bottleneck */
+    var bn = v ? E.lineBottleneck(state, factoryId, lineIdx) : null;
+    var stNames = CLASSES[fac.cls].station;
+    html += '<section class="panel stations-panel"><div class="panel-head"><div><div class="panel-title">Stations · ' + E.stationCountFor(factoryId) + ' on this line</div><div class="panel-sub">' +
+      (v ? 'Build time ' + fmt1(bn.total) + 's = sum of station times. Bottleneck: <b>' + esc(stNames[bn.idx]) + '</b> at ' + fmt1(bn.time) + 's (' + clampPct(bn.share) + '% of build time).' : 'Pick a model to see station times.') +
+      '</div></div></div>' + stationRowsHtml(line) + '</section>';
+
+    /* sale yard (GDD 15) and the first-example museum choice (GDD 9) */
     var ycap = E.yardCap(state), yi = state.yard.length, yFull = yi >= ycap;
-    var yNet = 0; for (var yk = 0; yk < state.yard.length; yk++) yNet += E.marketPrice(state, state.yard[yk].model, state.yard[yk].tier || 1) - H.unitCost(VEH[state.yard[yk].model]);
+    var yNet = 0; for (var yk = 0; yk < yi; yk++) yNet += E.marketPrice(state, state.yard[yk].model, state.yard[yk].tier || 1) - H.unitCost(VEH[state.yard[yk].model]);
     var yHtml = '';
-    yHtml += '<section class="panel yard-panel"><div class="panel-head"><div><div class="panel-title">Sale yard · ' + yi + ' of ' + ycap + '</div><div class="panel-sub">' + (state.autoSell ? 'Auto-sell is on: each finished vehicle sells at market price right away.' : 'Auto-sell is off: finished vehicles park here. When the yard is full, lines pause at final assembly.') + '</div></div>' +
+    yHtml += '<section class="panel yard-panel"><div class="panel-head"><div><div class="panel-title">Sale yard · ' + yi + ' of ' + ycap + '</div><div class="panel-sub">' + (state.autoSell ? 'Auto-sell is on: finished vehicles sell at market price right away. The first example of a new vehicle always waits here for your museum choice.' : 'Auto-sell is off: finished vehicles park here. When the yard is full, lines pause at final assembly.') + '</div></div>' +
       '<button type="button" class="fchip' + (state.autoSell ? ' active' : '') + '" data-act="toggle-autosell" aria-pressed="' + (state.autoSell ? 'true' : 'false') + '">Auto-sell: ' + (state.autoSell ? 'On' : 'Off') + '</button></div>';
     if (yi) {
       yHtml += '<div class="yard-row">';
       for (var yd = 0; yd < yi; yd++) {
         var yv = VEH[state.yard[yd].model], yt = state.yard[yd].tier || 1;
-        yHtml += '<button type="button" class="yard-item" data-act="yard-item" data-idx="' + yd + '" aria-label="Inspect ' + esc(yv.name) + ' ' + TIERS[yt].name + '"><canvas data-art="v" data-id="' + yv.id + '" data-tier="' + yt + '" data-facing="' + facingFor(yv) + '"></canvas><span class="yard-item__name">' + esc(yv.name) + '</span><span class="yard-item__meta">' + TIERS[yt].name + ' · $' + fmtInt(E.marketPrice(state, yv.id, yt)) + '</span></button>';
+        var yFirst = !!state.yard[yd].first && !state.museum.choice[yv.id] && !state.museum.placed[yv.id];
+        yHtml += '<button type="button" class="yard-item' + (yFirst ? ' yard-item--first' : '') + '" data-act="yard-item" data-idx="' + yd + '" aria-label="Inspect ' + esc(yv.name) + ' ' + TIERS[yt].name + '"><canvas data-art="v" data-id="' + yv.id + '" data-tier="' + yt + '" data-facing="' + facingFor(yv) + '"></canvas><span class="yard-item__name">' + esc(yv.name) + '</span><span class="yard-item__meta">' + TIERS[yt].name + ' · $' + fmtInt(E.marketPrice(state, yv.id, yt)) + '</span>' + (yFirst ? '<span class="yard-item__flag">First example</span>' : '') + '</button>';
       }
-      yHtml += '</div><div class="yard-actions"><button type="button" class="btn btn-gold btn-buy" data-act="sell-all-yard"><span class="btn-main">Sell all ' + yi + (yi > 1 ? ' vehicles' : ' vehicle') + '</span><span class="btn-sub">Cash +$' + fmtInt(yNet) + ' after materials</span></button></div>';
+      yHtml += '</div>';
+      var fp = E.firstPending(state);
+      if (fp >= 0) {
+        var fv = VEH[state.yard[fp].model], fprice = E.marketPrice(state, fv.id, state.yard[fp].tier || 1), frev = fprice - H.unitCost(fv);
+        yHtml += '<div class="first-box"><b>First ' + esc(fv.name) + ' built. What happens to it?</b><span>Placing it in the museum is free and permanent, and the line keeps producing for sale. Selling it leaves its plinth in ' + esc(NATIONS[fv.nation].gallery) + ' empty.</span><div class="first-actions">' +
+          '<button type="button" class="btn btn-gold btn-buy" data-act="museum-place" data-idx="' + fp + '"><span class="btn-main">Place in museum</span><span class="btn-sub">Free · ' + esc(NATIONS[fv.nation].gallery) + '</span></button>' +
+          '<button type="button" class="btn btn-buy" data-act="museum-sell" data-idx="' + fp + '"><span class="btn-main">Sell it</span><span class="btn-sub">+$' + fmtInt(frev) + ' after materials</span></button></div></div>';
+      }
+      yHtml += '<div class="yard-actions"><button type="button" class="btn btn-gold btn-buy" data-act="sell-all-yard"><span class="btn-main">Sell all ' + yi + (yi > 1 ? ' vehicles' : ' vehicle') + '</span><span class="btn-sub">Cash +$' + fmtInt(yNet) + ' after materials</span></button></div>';
     } else {
       yHtml += '<div class="empty-note">No vehicles parked. ' + (state.autoSell ? 'Turn Auto-sell off to park vehicles here and sell them yourself.' : 'Finished vehicles will park here.') + '</div>';
     }
@@ -906,26 +962,62 @@
           : buyBtn('buy-steel', '', E.STEEL_LOT_COST, 'Buy 60 steel', 'Steel lot'));
     }
     if (state.steelMill >= E.MAX_MILL || E.millCost(state) <= budget) {
-      cards += upCard('mill', 'Steel mill', 'Level ' + state.steelMill + ' of ' + E.MAX_MILL + ' · ' + E.steelRate(state).toFixed(1) + ' steel/s', 'fx-up-mill', 'Makes steel all the time, even while you are away. Store cap ' + E.steelCap(state) + '.',
+      cards += upCard('mill', 'Steelworks', 'Level ' + state.steelMill + ' of ' + E.MAX_MILL + ' · ' + E.steelRate(state).toFixed(1) + ' steel/s', 'fx-up-mill', 'Makes steel all the time, even while you are away.',
         state.steelMill >= E.MAX_MILL
-          ? '<button type="button" class="btn btn-buy" disabled><span class="btn-main">Top level</span><span class="btn-sub">Steel mill · level ' + E.MAX_MILL + ' of ' + E.MAX_MILL + '</span></button>'
-          : buyBtn('buy-mill', '', E.millCost(state), 'Upgrade steel mill', 'Steel mill Lv ' + (state.steelMill + 1)));
+          ? '<button type="button" class="btn btn-buy" disabled><span class="btn-main">Top level</span><span class="btn-sub">Steelworks · level ' + E.MAX_MILL + ' of ' + E.MAX_MILL + '</span></button>'
+          : buyBtn('buy-mill', '', E.millCost(state), 'Upgrade steelworks', 'Steelworks Lv ' + (state.steelMill + 1)));
     }
-    if (E.genCost(state) <= budget) {
-      cards += upCard('bolt', 'Generator', 'Supply ' + E.powerSupply(state) + ' power', 'fx-up-gen', 'Each generator adds 3 power. Lines slow down when power is short (need ' + E.powerNeed(state) + ' now).',
-        buyBtn('buy-gen', '', E.genCost(state), 'Add generator', 'Generator +3 power'));
+    if (state.railLevel >= E.MAX_RAIL || E.railCost(state) <= budget) {
+      cards += upCard('steel', 'Rail yard', 'Level ' + state.railLevel + ' of ' + E.MAX_RAIL + ' · store ' + E.steelCap(state), 'fx-up-rail', 'Each level adds 80 to the steel store cap, so the works can hold more steel for busy lines.',
+        state.railLevel >= E.MAX_RAIL
+          ? '<button type="button" class="btn btn-buy" disabled><span class="btn-main">Top level</span><span class="btn-sub">Rail yard · level ' + E.MAX_RAIL + ' of ' + E.MAX_RAIL + '</span></button>'
+          : buyBtn('buy-rail', '', E.railCost(state), 'Upgrade rail yard', 'Rail yard Lv ' + (state.railLevel + 1)));
+    }
+    var pLvl = E.powerhouseLevel(state, factoryId), pCost = E.powerhouseCost(state, factoryId);
+    if (pLvl >= E.MAX_POWER || pCost <= budget) {
+      cards += upCard('bolt', esc(fac.name) + ' powerhouse', 'Supply ' + E.powerSupply(state, factoryId) + ' · need ' + E.powerNeed(state, factoryId), 'fx-up-power', 'Each level adds 4 power to this factory only. When its stations draw more than the supply, the newest line here runs slower (down to 25%).',
+        pLvl >= E.MAX_POWER
+          ? '<button type="button" class="btn btn-buy" disabled><span class="btn-main">Top level</span><span class="btn-sub">Powerhouse · level ' + E.MAX_POWER + ' of ' + E.MAX_POWER + '</span></button>'
+          : buyBtn('buy-power', '', pCost, 'Upgrade powerhouse', 'Powerhouse Lv ' + (pLvl + 1)));
     }
     if (E.hireCost(state) <= budget) {
-      cards += upCard('crew', 'Hire workers', 'Crew ' + state.workers + ' · need ' + E.workersNeed(state), 'fx-up-crew', 'Each hire brings 4 workers. Lines slow down when crew is short.',
+      cards += upCard('crew', 'Hire workers', 'Crew ' + state.workers + ' · need ' + E.crewTotals(state).need, 'fx-up-crew', 'Each hire brings 4 workers. Lines are staffed in factory order; a line without full crew runs slower (down to 25%).',
         buyBtn('buy-workers', '', E.hireCost(state), 'Hire 4 workers', 'Crew +4'));
+    }
+    if (state.training >= E.MAX_TRAINING || E.trainingCost(state) <= budget) {
+      cards += upCard('star', 'Crew training', 'Level ' + state.training + ' of ' + E.MAX_TRAINING + ' · +' + state.training + '% sale prices', 'fx-up-train', 'Trained crews add +1% to every sale price at each level.',
+        state.training >= E.MAX_TRAINING
+          ? '<button type="button" class="btn btn-buy" disabled><span class="btn-main">Top level</span><span class="btn-sub">Training · level ' + E.MAX_TRAINING + ' of ' + E.MAX_TRAINING + '</span></button>'
+          : buyBtn('buy-train', '', E.trainingCost(state), 'Train the crew', 'Training Lv ' + (state.training + 1)));
     }
     var luc = E.lineUnlockInfo(state, factoryId);
     if (luc.ok && (luc.cost <= budget || state.factories[factoryId].lines.length < 2)) {
-      cards += upCard('wrench', 'New line', 'Line ' + (state.factories[factoryId].lines.length + 1) + ' in this works', 'fx-up-line', 'A second line doubles this works. It needs its own steel, power and crew.',
+      cards += upCard('wrench', 'New line', 'Line ' + (state.factories[factoryId].lines.length + 1) + ' in this works', 'fx-up-line', 'A new line in ' + esc(fac.name) + '. It needs its own steel, power and crew.',
         buyBtn('line-open', '', luc.cost, 'Open line ' + (state.factories[factoryId].lines.length + 1), 'Production line'));
     }
     if (!cards) cards = '<div class="empty-note">Nothing new to buy within reach yet. Keep the line rolling and come back.</div>';
     html += '<section class="panel"><div class="panel-head"><div><div class="panel-title">Works upgrades</div><div class="panel-sub">Only what you can afford now or within about 15 minutes of income is shown.</div></div></div><div class="upgrades-grid">' + cards + '</div></section>';
+
+    /* GDD 16: the next factory shows as a purchasable card only when the player holds at least 50% of its price; before that it is a small greyed line. */
+    var nextHtml = '';
+    if (state.chapter >= 5) {
+      nextHtml = '<div class="grey-line">' + ico('check') + '<span>All works are open. Museum completion is the finish line.</span></div>';
+    } else {
+      var nch = CHAPTERS[state.chapter], ci = E.chapterInfo(state, state.chapter + 1);
+      var nName = 'Chapter ' + nch.n + ' · ' + nch.tag + ' — ' + nch.name;
+      if (ci.code === 'epilogue') {
+        nextHtml = '<div class="grey-line">' + ico('lock') + '<span>Next: Epilogue · Cold War Dawn — needs Chapter 4 complete (' + ci.done + ' of ' + ci.total + ' 1945 vehicles researched).</span></div>';
+      } else if (ci.cost > 0 && state.cash < ci.cost * 0.5) {
+        nextHtml = '<div class="grey-line">' + ico('lock') + '<span>Next: ' + esc(nName) + ' · $' + fmtInt(ci.cost) + '. The card appears when you hold half of it ($' + fmtInt(Math.ceil(ci.cost / 2)) + ').</span></div>';
+      } else {
+        var opens = (nch.opens || []).map(function (x) { return FACTORIES[x].name; }).join(' + ');
+        nextHtml = '<div class="next-card">' + ico('star') + '<div class="grow"><b>' + esc(nName) + '</b><span>' + esc(ci.ok ? ('Opens ' + opens + '.') : ('Need $' + fmtInt(Math.ceil(ci.cost - state.cash)) + ' more. Opens ' + opens + '.')) + '</span></div>' +
+          (ci.ok
+            ? '<button type="button" class="btn btn-gold btn-buy" data-act="chapter-buy" data-n="' + nch.n + '"><span class="btn-main">' + (ci.cost > 0 ? 'Buy chapter' : 'Open hangar') + '</span><span class="btn-sub">' + (ci.cost > 0 ? '$' + fmtInt(ci.cost) : 'Free · Chapter 4 complete') + '</span></button>'
+            : '<button type="button" class="btn btn-buy" disabled><span class="btn-main">Need $' + fmtInt(Math.ceil(ci.cost - state.cash)) + ' more</span><span class="btn-sub">Chapter ' + nch.n + ' · $' + fmtInt(ci.cost) + '</span></button>') + '</div>';
+      }
+    }
+    html += '<section class="panel next-works"><div class="panel-head"><div><div class="panel-title">Next works</div><div class="panel-sub">Chapters open in order: 1939, 1941, 1943, 1945, then the Epilogue.</div></div></div>' + nextHtml + '</section>';
 
     rootEl.innerHTML = html;
   }
@@ -955,8 +1047,10 @@
     if (note) { var s = slowNoteText(); note.textContent = s; note.hidden = !s; }
     setHTML('fx-up-steel', 'Steel ' + Math.floor(state.steel) + ' / ' + E.steelCap(state));
     setHTML('fx-up-mill', 'Level ' + state.steelMill + ' of ' + E.MAX_MILL + ' · ' + E.steelRate(state).toFixed(1) + ' steel/s');
-    setHTML('fx-up-gen', 'Supply ' + E.powerSupply(state) + ' power');
-    setHTML('fx-up-crew', 'Crew ' + state.workers + ' · need ' + E.workersNeed(state));
+    setHTML('fx-up-rail', 'Level ' + state.railLevel + ' of ' + E.MAX_RAIL + ' · store ' + E.steelCap(state));
+    setHTML('fx-up-power', 'Supply ' + E.powerSupply(state, factoryId) + ' · need ' + E.powerNeed(state, factoryId));
+    setHTML('fx-up-crew', 'Crew ' + state.workers + ' · need ' + E.crewTotals(state).need);
+    setHTML('fx-up-train', 'Level ' + state.training + ' of ' + E.MAX_TRAINING + ' · +' + state.training + '% sale prices');
     if (v) {
       setText('fx-model-meta', modelMeta(v, line, tier));
       setText('fx-stat-build', fmt1(effCycle(v, line, tier)) + 's');
@@ -965,7 +1059,7 @@
     }
   }
 
-  /* ============================ contracts tab ============================ */
+/* ============================ contracts tab ============================ */
   function typeBadge(type) {
     var ct = CT[type];
     return '<span class="type-badge" style="background:' + ct.color + '">' + ico(TYPE_ICON[type] || 'star') + ' ' + esc(ct.name) + '</span>';
@@ -975,15 +1069,7 @@
     var m = Math.floor(sec / 60), r = sec % 60;
     return m + ':' + (r < 10 ? '0' : '') + r;
   }
-  function lineCanBuild(id, minTier) {
-    for (var fi = 0; fi < FACTORY_ORDER.length; fi++) {
-      var f = state.factories[FACTORY_ORDER[fi]];
-      if (!f || !f.unlocked) continue;
-      for (var li = 0; li < f.lines.length; li++) if (f.lines[li].model === id && (f.lines[li].tier || 1) >= minTier) return true;
-    }
-    return false;
-  }
-  function anyLineBuilds(id) {
+  function lineCanBuild(id) {
     for (var fi = 0; fi < FACTORY_ORDER.length; fi++) {
       var f = state.factories[FACTORY_ORDER[fi]];
       if (!f || !f.unlocked) continue;
@@ -992,256 +1078,227 @@
     return false;
   }
   function offerCardHtml(o, boardLeft) {
-    var v = VEH[o.id], ct = CT[o.type], T = TIERS[o.minTier];
+    var ct = CT[o.type], v = VEH[o.parts[0].id];
     var full = state.contracts.active.length >= SIM.MAX_ACTIVE_CONTRACTS;
-    var needTxt = 'Need ' + o.need + ' × ' + v.name + ' ' + T.name + (o.minTier > 1 ? ' or better' : '');
-    var tip = '';
-    if (o.minTier > 1 && !lineCanBuild(o.id, o.minTier)) tip = '<div class="cc-desc">Tip: research ' + esc(v.name) + ' ' + T.name + ' first. Tap Accept when you have a line ready.</div>';
-    return '<article class="contract-card" data-oid="' + o.oid + '">' +
+    var needTxt = o.parts.map(function (p) { return p.need + ' × ' + VEH[p.id].name; }).join(' + ');
+    var missing = o.parts.filter(function (p) { return !lineCanBuild(p.id); });
+    var tip = missing.length ? '<div class="cc-desc">Tip: no line builds ' + missing.map(function (p) { return esc(VEH[p.id].name); }).join(' or ') + ' yet. Pick it on the Factory tab or research it.</div>' : '';
+    var payCells = o.parts.length === 1
+      ? '<div class="cc-pay"><b>$' + fmtInt(o.parts[0].pay) + '</b><span>Each</span></div><div class="cc-pay"><b>$' + fmtInt(o.pay) + '</b><span>Total · ' + o.mult + '×</span></div><div class="cc-pay"><b>' + fmtTime(o.deadline) + '</b><span>Time limit</span></div>'
+      : '<div class="cc-pay"><b>' + o.need + '</b><span>Vehicles</span></div><div class="cc-pay"><b>$' + fmtInt(o.pay) + '</b><span>Total · ' + o.mult + '×</span></div><div class="cc-pay"><b>' + fmtTime(o.deadline) + '</b><span>Time limit</span></div>';
+    return '<article class="contract-card" data-cid="' + o.cid + '">' +
       '<div class="cc-strip" style="background:' + ct.color + '"></div>' +
       '<div class="cc-inner">' +
-      '<div class="cc-head">' + typeBadge(o.type) + '<span class="cc-timer" title="The board refreshes in this time">Ends in ' + fmtSec(boardLeft) + '</span></div>' +
-      '<div class="cc-main"><div class="cc-art"><canvas data-art="v" data-id="' + v.id + '" data-tier="' + o.minTier + '" data-facing="' + facingFor(v) + '"></canvas></div>' +
-      '<div class="grow"><div class="cc-title">' + esc(v.name) + ' <span class="muted" style="font-family:var(--font-body);font-size:13px">' + T.name + '</span></div><div class="cc-role">' + esc(v.nationName) + ' · ' + esc(v.role) + '</div><div class="cc-need">' + esc(needTxt) + '</div></div></div>' +
-      '<div class="cc-pay-grid"><div class="cc-pay"><b>$' + fmtInt(o.pay) + '</b><span>Each</span></div><div class="cc-pay"><b>$' + fmtInt(o.bonusPay) + '</b><span>Bonus</span></div><div class="cc-pay"><b>+' + o.rep + '</b><span>Rep</span></div></div>' +
-      '<div class="cc-desc">' + esc(ct.desc) + (o.minTier > 1 ? ' Counts ' + T.name + ' or better.' : ' Any mark of this vehicle counts.') + '</div>' + tip +
+      '<div class="cc-head">' + typeBadge(o.type) + '<span class="cc-timer" title="The board refreshes in this time">Board: ' + fmtSec(boardLeft) + '</span></div>' +
+      '<div class="cc-main"><div class="cc-art"><canvas data-art="v" data-id="' + v.id + '" data-tier="1" data-facing="' + facingFor(v) + '"></canvas></div>' +
+      '<div class="grow"><div class="cc-title">' + esc(needTxt) + '</div><div class="cc-role">' + esc(v.nationName) + ' · ' + esc(o.parts.length > 1 ? (o.parts.length + ' types · ' + o.need + ' vehicles') : v.role) + '</div><div class="cc-need">' + (o.museumCredit ? 'Prestige commission · ' + o.need + ' build' : 'Deliver ' + o.need + ' vehicles') + '</div></div></div>' +
+      '<div class="cc-pay-grid">' + payCells + '</div>' +
+      '<div class="cc-desc">' + esc(ct.desc) + (o.museumCredit ? ' Museum credit: the finished vehicle is placed in its national gallery for free.' : ' Any model tier counts.') + '</div>' + tip +
       '<div class="cc-foot">' +
-      '<button type="button" class="btn btn-primary" data-act="offer-accept" data-oid="' + o.oid + '"' + (full ? ' disabled' : '') + '><span class="btn-main">' + (full ? 'Orders full' : 'Accept order') + '</span><span class="btn-sub">' + (full ? SIM.MAX_ACTIVE_CONTRACTS + ' active orders' : 'Pay on delivery') + '</span></button>' +
-      '<button type="button" class="btn btn-ghost btn-pass" data-act="offer-decline" data-oid="' + o.oid + '" aria-label="Pass this offer">Pass</button>' +
+      '<button type="button" class="btn btn-primary" data-act="offer-accept" data-cid="' + o.cid + '"' + (full ? ' disabled' : '') + '><span class="btn-main">' + (full ? 'Contracts full' : 'Accept') + '</span><span class="btn-sub">' + (full ? SIM.MAX_ACTIVE_CONTRACTS + ' active contracts' : 'Pay on delivery') + '</span></button>' +
+      '<button type="button" class="btn btn-ghost btn-pass" data-act="offer-decline" data-cid="' + o.cid + '" aria-label="Pass this offer">Pass</button>' +
       '</div></div></article>';
   }
   function activeCardHtml(c) {
-    var v = VEH[c.id];
     var left = Math.max(0, c.endsAt - state.simTime);
-    var pct = clampPct(c.progress / c.need);
-    var note = '';
-    if (!lineCanBuild(c.id, c.minTier)) {
-      note = anyLineBuilds(c.id)
-        ? '<div class="cc-desc" style="color:#8f2a20;font-weight:800">A line builds this vehicle below ' + TIERS[c.minTier].name + '. Research the upgrade to count it.</div>'
-        : '<div class="cc-desc" style="color:#8f2a20;font-weight:800">No line builds this vehicle yet. Pick it on the Factory tab.</div>';
-    }
+    var got = E.contractGot(c), pct = clampPct(got / Math.max(1, c.need));
+    var parts = c.parts.map(function (p) {
+      var v = VEH[p.id], pp = clampPct(p.got / p.need);
+      return '<div class="ac-part"><div class="ac-part__head"><b>' + esc(v.name) + '</b><span>' + p.got + ' / ' + p.need + ' · $' + fmtInt(p.pay) + ' each</span></div><div class="ac-prog"><i style="width:' + pp + '%"></i></div></div>';
+    }).join('');
+    var note = c.parts.filter(function (p) { return p.got < p.need && !lineCanBuild(p.id); });
+    var noteHtml = note.length ? '<div class="cc-desc" style="color:#8f2a20;font-weight:800">No line builds ' + note.map(function (p) { return esc(VEH[p.id].name); }).join(' or ') + ' yet. Pick it on the Factory tab.</div>' : '';
     return '<article class="active-card">' +
-      '<div class="ac-top">' + typeBadge(c.type) + '<span class="ac-name">' + esc(v.name) + ' ' + TIERS[c.minTier].name + '</span><span class="cc-timer' + (left < 20 ? ' late' : '') + '">' + (left > 0 ? 'Ends in ' + fmtClock(left) : 'Time is up') + '</span></div>' +
+      '<div class="ac-top">' + typeBadge(c.type) + '<span class="ac-name">' + c.need + ' vehicles · ' + c.mult + '× market</span><span class="cc-timer' + (left < 20 ? ' late' : '') + '">' + (left > 0 ? 'Ends in ' + fmtTime(left) : 'Time is up') + '</span></div>' +
       '<div class="ac-prog"><i style="width:' + pct + '%"></i></div>' +
-      '<div class="ac-meta"><span>Delivered <b>' + c.progress + ' / ' + c.need + '</b></span><span>Each <b>$' + fmtInt(c.pay) + '</b></span><span>Bonus <b>$' + fmtInt(c.bonusPay) + '</b> · Rep <b>+' + c.rep + '</b></span></div>' + note + '</article>';
+      '<div class="ac-meta"><span>Delivered <b>' + got + ' / ' + c.need + '</b></span><span>Total pay <b>$' + fmtInt(c.pay) + '</b></span><span>Earned <b>$' + fmtInt(c.earned) + '</b></span></div>' +
+      '<div class="ac-parts">' + parts + '</div>' + noteHtml + '</article>';
   }
   function renderContracts(rootEl) {
     var cts = state.contracts;
     var boardLeft = Math.max(0, Math.ceil(cts.nextOfferAt - state.simTime));
     var html = '';
-    html += '<div class="contracts-note"><span>Board refreshes in <b>' + fmtSec(boardLeft) + '</b></span><span>Active orders <b>' + cts.active.length + ' / ' + SIM.MAX_ACTIVE_CONTRACTS + '</b></span></div>';
-    html += '<section class="panel"><div class="panel-head"><div><div class="panel-title">Offers on the board</div><div class="panel-sub">Pay comes on delivery. The bonus comes when the whole order is done.</div></div></div><div class="offer-list">';
+    html += '<div class="contracts-note"><span>Board refreshes in <b>' + fmtSec(boardLeft) + '</b></span><span>Active contracts <b>' + cts.active.length + ' / ' + SIM.MAX_ACTIVE_CONTRACTS + '</b></span></div>';
+    html += '<section class="panel"><div class="panel-head"><div><div class="panel-title">Offers on the board · ' + cts.offers.length + '</div><div class="panel-sub">Pay comes on delivery. Finished vehicles fill active contracts first; the contract that ends first gets them.</div></div></div><div class="offer-list">';
     if (!cts.offers.length) {
-      html += '<div class="empty-note">No offers right now. ' + (E.eligibleModels(state).length ? 'New offers arrive when the board refreshes.' : 'Research a vehicle and the board will fill with orders.') + '</div>';
+      html += '<div class="empty-note">No offers right now. ' + (E.eligibleModels(state).length ? 'New offers arrive when the board refreshes.' : 'Research a vehicle and the board fills with orders.') + '</div>';
     } else {
       for (var i = 0; i < cts.offers.length; i++) html += offerCardHtml(cts.offers[i], boardLeft);
     }
     html += '</div></section>';
-    html += '<section class="panel"><div class="panel-head"><div><div class="panel-title">Your orders</div><div class="panel-sub">Finished vehicles fill active orders first. The order that ends first gets them.</div></div></div><div class="active-list">';
-    if (!cts.active.length) html += '<div class="empty-note">No active orders. Accept one from the board above.</div>';
+    html += '<section class="panel"><div class="panel-head"><div><div class="panel-title">Your contracts</div><div class="panel-sub">Army orders pay 1.3-1.6× market, Lend-Lease 1.4-1.8×, Rush 2.0×, Prestige 3-5× plus museum credit.</div></div></div><div class="active-list">';
+    if (!cts.active.length) html += '<div class="empty-note">No active contracts. Accept one from the board above.</div>';
     else for (var j = 0; j < cts.active.length; j++) html += activeCardHtml(cts.active[j]);
     html += '</div></section>';
     rootEl.innerHTML = html;
   }
 
   /* ============================ research tab ============================ */
-  function ensureResearchFactory() {
-    if (!FACTORIES[researchFactory] || !state.factories[researchFactory] || !state.factories[researchFactory].unlocked) researchFactory = 'panzer';
-  }
-  function researchRow1(v, chapterLocked) {
+  function ensureResearchTree() { if (!TREE_BY_CLS[researchTree]) researchTree = 'tank'; }
+  function researchRow1(v) {
     var done = state.research.done[v.id] || 0;
     var infoTxt = 'Sells $' + fmtInt(H.priceAt(v, 1)) + ' · cycle ' + fmt1(cycleTime(v, 1)) + 's · steel ' + H.steelCost(v, 1);
     if (done >= 1) {
       return '<div class="tier-row done"><span class="tr-tag">Mk I</span><div class="tr-info"><b>Blueprint ready</b>' + infoTxt + '</div><span class="pill pill--ok">' + ico('check') + ' Ready</span></div>';
     }
-    if (chapterLocked) {
-      return '<div class="tier-row hold"><span class="tr-tag">Mk I</span><div class="tr-info"><b>Locked</b>Opens in Chapter ' + v.ch + ' · ' + esc(CHAPTERS[v.ch - 1].name) + '</div><span class="pill pill--warn">' + ico('lock') + ' Locked</span></div>';
-    }
     var activeR = E.isResearching(state, 'vehicle', v.id, 0);
     if (activeR) {
-      return '<div class="tier-row ready"><span class="tr-tag">Mk I</span><div class="tr-info"><b>Researching the blueprint</b>' + Math.ceil(activeR.remaining) + 's left · ' + infoTxt + '</div><span class="pill pill--gold">In progress</span></div>';
+      return '<div class="tier-row ready"><span class="tr-tag">Mk I</span><div class="tr-info"><b>Researching the blueprint</b>' + fmtTime(activeR.remaining) + ' left · ' + infoTxt + '</div><span class="pill pill--gold">In progress</span></div>';
     }
     var info = E.researchInfo(state, 'vehicle', v.id, 0);
     var busy = state.research.active.length >= state.researchSlots;
-    var dis = true, main = 'Research', sub = 'Free · ' + v.research + 's';
-    if (info.ok) {
-      if (busy) { main = 'Slots busy'; sub = 'All slots busy · blueprint'; }
-      else dis = false;
-    } else if (info.code === 'rep') {
-      main = 'Needs ' + fmtInt(v.rep) + ' Rep'; sub = 'You have ' + fmtInt(Math.floor(state.rep)) + ' Rep';
-    } else {
-      main = info.label || 'Locked'; sub = info.reason || 'Locked';
-    }
-    return '<div class="tier-row ' + (!dis ? 'ready' : 'hold') + '"><span class="tr-tag">Mk I</span><div class="tr-info"><b>Blueprint</b>' + infoTxt + '</div>' +
+    var dis = true, main = 'Research', sub = (v.rcost > 0 ? '$' + fmtInt(v.rcost) + ' · ' : 'Free · ') + fmtTime(v.research);
+    if (info.code === 'ready') { if (busy) { main = 'Slots busy'; sub = 'All ' + state.researchSlots + ' slots busy'; } else dis = false; }
+    else if (info.code === 'cash') { main = 'Need $' + fmtInt(Math.ceil(v.rcost - state.cash)) + ' more'; sub = 'Blueprint · $' + fmtInt(v.rcost); }
+    else if (info.code === 'chapter') { main = v.ch === 5 ? 'Epilogue' : ('Chapter ' + v.ch + ' needed'); sub = v.ch === 5 ? 'Chapter 4 complete first' : ('Buy Chapter ' + v.ch); }
+    else if (info.code === 'prev') { main = 'Locked'; sub = 'Research ' + VEH[D.PREV[v.id]].name + ' first'; }
+    return '<div class="tier-row ' + (!dis ? 'ready' : 'hold') + '"><span class="tr-tag">Mk I</span><div class="tr-info"><b>Blueprint · ' + (v.rcost > 0 ? '$' + fmtInt(v.rcost) : 'Free') + ' · ' + fmtTime(v.research) + '</b>' + infoTxt + '</div>' +
       '<button type="button" class="btn btn-buy" data-act="rs-start" data-kind="vehicle" data-id="' + v.id + '" data-tier="0"' + (dis ? ' disabled' : '') + '><span class="btn-main">' + esc(main) + '</span><span class="btn-sub">' + esc(sub) + '</span></button></div>';
   }
   function tierRow(v, tier) {
     var cur = state.research.done[v.id] || 0;
     var T = TIERS[tier];
-    var infoTxt = 'Sells $' + fmtInt(H.priceAt(v, tier)) + ' · cycle ' + fmt1(cycleTime(v, tier)) + 's · steel ' + H.steelCost(v, tier);
+    var infoTxt = 'Build ' + fmtClean(H.buildTime(v, tier)) + 's · cycle ' + fmt1(H.baseCycle(v, tier)) + 's · steel ' + H.steelCost(v, tier);
     if (cur >= tier) {
       return '<div class="tier-row done"><span class="tr-tag">' + T.name + '</span><div class="tr-info"><b>' + T.name + ' ready</b>' + infoTxt + '</div><span class="pill pill--ok">' + ico('check') + ' Ready</span></div>';
     }
     var activeR = E.isResearching(state, 'tier', v.id, tier);
     if (activeR) {
-      return '<div class="tier-row ready"><span class="tr-tag">' + T.name + '</span><div class="tr-info"><b>Researching ' + T.name + '</b>' + Math.ceil(activeR.remaining) + 's left · ' + infoTxt + '</div><span class="pill pill--gold">In progress</span></div>';
+      return '<div class="tier-row ready"><span class="tr-tag">' + T.name + '</span><div class="tr-info"><b>Researching ' + T.name + '</b>' + fmtTime(activeR.remaining) + ' left · ' + infoTxt + '</div><span class="pill pill--gold">In progress</span></div>';
     }
     var info = E.researchInfo(state, 'tier', v.id, tier);
     var busy = state.research.active.length >= state.researchSlots;
     var dis = true, main, sub;
     if (cur < tier - 1) { main = 'Locked'; sub = 'Research ' + TIERS[tier - 1].name + ' first'; }
-    else if (info.code === 'cash') { main = 'Need $' + fmtInt(Math.ceil(info.cost - state.cash)) + ' more'; sub = T.name + ' upgrade · $' + fmtInt(info.cost); }
-    else if (busy) { main = 'Slots busy'; sub = T.name + ' upgrade · $' + fmtInt(info.cost); }
-    else if (info.ok) { dis = false; main = 'Research ' + T.name; sub = '$' + fmtInt(info.cost) + ' · ' + info.time + 's'; }
+    else if (info.code === 'cash') { main = 'Need $' + fmtInt(Math.ceil(H.tierCost(v, tier) - state.cash)) + ' more'; sub = T.name + ' upgrade · $' + fmtInt(H.tierCost(v, tier)); }
+    else if (busy) { main = 'Slots busy'; sub = T.name + ' upgrade · $' + fmtInt(H.tierCost(v, tier)); }
+    else if (info.ok) { dis = false; main = 'Research ' + T.name; sub = '$' + fmtInt(info.cost) + ' · ' + fmtTime(info.time); }
     else { main = info.label || 'Locked'; sub = info.reason || 'Locked'; }
-    return '<div class="tier-row ' + (!dis ? 'ready' : 'hold') + '"><span class="tr-tag">' + T.name + '</span><div class="tr-info"><b>' + T.name + ' upgrade</b>' + infoTxt + '</div>' +
+    return '<div class="tier-row ' + (!dis ? 'ready' : 'hold') + '"><span class="tr-tag">' + T.name + '</span><div class="tr-info"><b>' + T.name + ' upgrade · 1.8× cost, 1.5× faster</b>' + infoTxt + '</div>' +
       '<button type="button" class="btn btn-buy" data-act="rs-start" data-kind="tier" data-id="' + v.id + '" data-tier="' + tier + '"' + (dis ? ' disabled' : '') + '><span class="btn-main">' + esc(main) + '</span><span class="btn-sub">' + esc(sub) + '</span></button></div>';
   }
   function researchCardHtml(v) {
     var done = state.research.done[v.id] || 0;
-    var chapterLocked = state.chapter < v.ch;
-    var repLocked = state.rep < v.rep;
-    var art = chapterLocked
-      ? '<div class="veh-art unknown">?</div>'
-      : '<div class="veh-art"><canvas data-art="v" data-id="' + v.id + '" data-tier="' + Math.max(1, done) + '" data-facing="' + facingFor(v) + '"' + (repLocked ? ' data-dim="0.55"' : '') + '></canvas></div>';
-    var tags = '<span class="pill">' + fmtInt(v.rep) + ' Rep</span><span class="pill">Blueprint ' + v.research + 's</span>';
-    if (done >= 1) tags += '<span class="pill pill--ok">' + ico('check') + ' Found</span>';
-    else if (chapterLocked) tags += '<span class="pill pill--warn">' + ico('lock') + ' Chapter ' + v.ch + '</span>';
-    else if (repLocked) tags += '<span class="pill pill--warn">Needs Rep</span>';
-    else tags += '<span class="pill pill--ok">Open</span>';
-    var cls = 'veh-card' + (done >= 1 ? ' researched' : '') + (chapterLocked ? ' locked' : '');
-    var descTxt = chapterLocked ? ('Opens in Chapter ' + v.ch + ': ' + CHAPTERS[v.ch - 1].name + '.') : v.desc;
-    return '<article class="' + cls + '"><div class="veh-head">' + art + '<div class="grow"><div class="veh-name">' + esc(chapterLocked ? 'Classified design' : v.name) + '</div>' +
-      '<div class="veh-sub">' + (chapterLocked ? 'Chapter ' + v.ch + ' design' : esc(v.nationName + ' · ' + v.role + ' · ' + v.year)) + '</div><div class="veh-tags">' + tags + '</div></div></div>' +
-      '<p class="veh-desc">' + esc(descTxt) + '</p><div class="tier-list">' + researchRow1(v, chapterLocked) + (chapterLocked ? '' : tierRow(v, 2) + tierRow(v, 3)) + '</div></article>';
+    var info = E.researchInfo(state, 'vehicle', v.id, 0);
+    var statusTag;
+    if (done >= 1) statusTag = '<span class="pill pill--ok">' + ico('check') + ' Found</span>';
+    else if (info.code === 'chapter') statusTag = '<span class="pill pill--warn">' + ico('lock') + ' ' + (v.ch === 5 ? 'Epilogue' : 'Chapter ' + v.ch) + '</span>';
+    else if (info.code === 'prev') statusTag = '<span class="pill pill--warn">' + ico('lock') + ' Previous first</span>';
+    else if (info.code === 'active') statusTag = '<span class="pill pill--gold">In progress</span>';
+    else if (info.code === 'cash') statusTag = '<span class="pill">Need cash</span>';
+    else statusTag = '<span class="pill pill--ok">Open</span>';
+    var chTag = v.ch === 5 ? 'Epilogue' : (CHAPTERS[v.ch - 1].tag + ' · Chapter ' + v.ch);
+    var dimAttr = done >= 1 ? '' : ' data-dim="' + (info.code === 'chapter' ? '0.3' : '0.55') + '"';
+    return '<article class="veh-card' + (done >= 1 ? ' researched' : '') + (info.code === 'chapter' ? ' locked' : '') + '">' +
+      '<div class="veh-head"><div class="veh-art"><canvas data-art="v" data-id="' + v.id + '" data-tier="' + Math.max(1, done) + '" data-facing="' + facingFor(v) + '"' + dimAttr + '></canvas></div>' +
+      '<div class="grow"><div class="veh-name">' + esc(v.name) + '</div><div class="veh-sub">' + esc(v.nationName + ' · ' + v.role + ' · ' + v.year) + '</div>' +
+      '<div class="veh-tags"><span class="pill">' + chTag + '</span><span class="pill">' + (v.rcost > 0 ? '$' + fmtInt(v.rcost) : 'Free') + ' · ' + fmtTime(v.research) + '</span>' + statusTag + '</div></div></div>' +
+      '<p class="veh-desc">' + esc(v.desc) + '</p>' +
+      '<div class="tier-list">' + researchRow1(v) + (done >= 1 ? tierRow(v, 2) + tierRow(v, 3) : '') + '</div>' +
+      '<div class="veh-foot"><button type="button" class="linkbtn" data-act="exhibit" data-id="' + v.id + '">Spec card &amp; details</button></div></article>';
   }
   function renderResearch(rootEl) {
-    ensureResearchFactory();
+    ensureResearchTree();
     var html = '';
-    html += '<section class="panel"><div class="panel-head"><div><div class="panel-title">Research slots</div><div class="panel-sub">Projects run by themselves, even while you are away.</div></div></div><div class="rslots">';
+    html += '<section class="panel"><div class="panel-head"><div><div class="panel-title">Research slots · ' + state.research.active.length + ' of ' + state.researchSlots + ' busy</div><div class="panel-sub">Projects run by themselves, even while you are away. Slots: 1 at start, 2 from Chapter 2, 3 from Chapter 4.</div></div></div><div class="rslots">';
     for (var i = 0; i < state.researchSlots; i++) {
       var r = state.research.active[i];
       if (r) {
         var pct = r.total > 0 ? Math.max(0, Math.min(1, 1 - r.remaining / r.total)) : 0;
-        html += '<div class="rslot"><span class="rslot__ic">' + (i + 1) + '</span><div class="rslot__body"><div class="rslot__label">' + esc(r.label) + '</div><div class="rslot__time">' + Math.ceil(r.remaining) + 's left · ' + clampPct(pct) + '%</div><div class="rslot__bar"><i style="width:' + clampPct(pct) + '%"></i></div></div></div>';
+        html += '<div class="rslot"><span class="rslot__ic">' + (i + 1) + '</span><div class="rslot__body"><div class="rslot__label">' + esc(r.label) + '</div><div class="rslot__time">' + fmtTime(r.remaining) + ' left · ' + clampPct(pct) + '%</div><div class="rslot__bar"><i style="width:' + clampPct(pct) + '%"></i></div></div></div>';
       } else {
         html += '<div class="rslot rslot--empty">Slot ' + (i + 1) + ' is open. Pick a project below.</div>';
       }
     }
     html += '</div></section>';
 
-    html += '<div class="chip-row chip-row--wrap" role="tablist" aria-label="Research by works">';
-    FACTORY_ORDER.forEach(function (fid) {
-      var ff = state.factories[fid], fc = FACTORIES[fid];
-      if (!ff.unlocked) {
-        html += '<button type="button" class="fchip locked" data-act="rs-factory" data-factory="' + fid + '" data-locked="1">' + ico('lock') + ' ' + esc(fc.short) + ' <small>Ch. ' + fc.chapter + '</small></button>';
-        return;
-      }
-      var list = BY_FACTORY[fid], got = 0;
+    html += '<div class="chip-row chip-row--wrap" role="tablist" aria-label="Research trees">';
+    TREES.forEach(function (t) {
+      var list = BY_CLASS[t.cls], got = 0;
       for (var k = 0; k < list.length; k++) if ((state.research.done[list[k].id] || 0) >= 1) got++;
-      html += '<button type="button" class="fchip' + (fid === researchFactory ? ' active' : '') + '" data-act="rs-factory" data-factory="' + fid + '">' + esc(fc.short) + ' <small>' + got + ' / ' + list.length + '</small></button>';
+      html += '<button type="button" class="fchip' + (t.cls === researchTree ? ' active' : '') + '" data-act="rs-tree" data-tree="' + t.cls + '">' + ico(t.icon) + ' ' + t.label + ' tree <small>' + got + ' / ' + list.length + '</small></button>';
     });
     html += '</div>';
 
+    var cur = TREE_BY_CLS[researchTree];
+    html += '<div class="tree-note"><b>' + esc(cur.label) + ' tree</b> · ' + esc(CLASSES[researchTree].one) + 's in service-entry order. A blueprint opens when its chapter is open and the vehicle before it in this tree is researched. Locked vehicles show their real name, year and spec card.</div>';
     html += '<div class="veh-list">';
-    var vlist = BY_FACTORY[researchFactory];
+    var vlist = BY_CLASS[researchTree];
     for (var j = 0; j < vlist.length; j++) html += researchCardHtml(vlist[j]);
     html += '</div>';
     rootEl.innerHTML = html;
   }
 
   /* ============================ museum tab ============================ */
-  function ensureHall() {
-    if (!FACTORIES[hall] || !state.factories[hall] || !state.factories[hall].unlocked) {
-      hall = 'panzer';
-      for (var i = 0; i < FACTORY_ORDER.length; i++) if (state.factories[FACTORY_ORDER[i]].unlocked) hall = FACTORY_ORDER[i];
-    }
-  }
-  function hallBonusItems(ratio) {
-    var items = [
-      [0.25, '25% · +2% market prices'],
-      [0.5, '50% · +3% build speed'],
-      [0.75, '75% · +4% order pay'],
-      [1, '100% · +6% market prices']
-    ];
-    return items.map(function (it) {
-      var on = ratio >= it[0] - 1e-9;
-      return '<span class="mb-item' + (on ? ' on' : '') + '"><i>' + (on ? '✓' : '·') + '</i>' + it[1] + '</span>';
-    }).join('');
-  }
-  function msRow(label, st) {
-    return '<div class="ms-row"><span>' + esc(label) + '</span><span class="bar"><i style="width:' + clampPct(st.ratio) + '%"></i></span><em>' + clampPct(st.ratio) + '%</em></div>';
+  function ensureMuseumNation() { if (NATION_ORDER.indexOf(museumNation) < 0) museumNation = 'germany'; }
+  function msRow(label, st, extra) {
+    return '<div class="ms-row"><span>' + esc(label) + '</span><span class="bar"><i style="width:' + clampPct(st.ratio) + '%"></i></span><em>' + clampPct(st.ratio) + '%' + (extra || '') + '</em></div>';
   }
   function renderMuseum(rootEl) {
-    ensureHall();
-    var bonuses = E.bonuses(state);
+    ensureMuseumNation();
+    var nat = E.nationStats(state), cls = E.classStats(state);
     var html = '';
-    html += '<div class="chip-row chip-row--wrap" role="tablist" aria-label="Museum halls">';
-    FACTORY_ORDER.forEach(function (fid) {
-      var ff = state.factories[fid], fc = FACTORIES[fid];
-      if (!ff.unlocked) {
-        html += '<button type="button" class="fchip locked" data-act="hall" data-hall="' + fid + '" data-locked="1">' + ico('lock') + ' ' + esc(HALL_NAMES[fid]) + ' <small>Chapter ' + fc.chapter + '</small></button>';
-        return;
-      }
-      var hs = bonuses.halls[fid];
-      html += '<button type="button" class="fchip' + (fid === hall ? ' active' : '') + '" data-act="hall" data-hall="' + fid + '">' + esc(HALL_NAMES[fid]) + ' <small>' + clampPct(hs.ratio) + '%</small></button>';
+    html += '<div class="chip-row chip-row--wrap" role="tablist" aria-label="Museum galleries by nation">';
+    NATION_ORDER.forEach(function (n) {
+      var stn = nat[n];
+      html += '<button type="button" class="fchip' + (n === museumNation ? ' active' : '') + '" data-act="nation" data-nation="' + n + '">' + (stn.complete ? '★ ' : '') + esc(NATIONS[n].name) + ' <small>' + stn.placed + ' / ' + stn.total + '</small></button>';
     });
     html += '</div>';
 
-    var hs = bonuses.halls[hall], fac = FACTORIES[hall];
-    html += '<div class="hall-banner"><div><div class="eyebrow">Hall ' + (FACTORY_ORDER.indexOf(hall) + 1) + ' of 4 · ' + esc(fac.name) + '</div><h2>' + esc(HALL_NAMES[hall]) + '</h2>' +
-      '<p>Four points per vehicle: one for the blueprint and one for each mark you build here. Each gift opens as the hall fills.</p></div>' +
-      '<div class="hall-bar"><i style="width:' + clampPct(hs.ratio) + '%"></i></div>' +
-      '<div class="small" style="color:#e6eef5"><b>' + hs.pts + ' of ' + hs.max + ' points</b> · ' + hs.found + ' of ' + hs.total + ' blueprints found · ' + hs.tiers + ' build marks · ' + clampPct(hs.ratio) + '%</div>' +
-      '<div class="hall-bonus-grid">' + hallBonusItems(hs.ratio) + '</div></div>';
+    var st = nat[museumNation], N = NATIONS[museumNation];
+    html += '<div class="hall-banner"><div><div class="eyebrow">Gallery ' + (NATION_ORDER.indexOf(museumNation) + 1) + ' of ' + NATION_ORDER.length + ' · ' + esc(N.name) + '</div><h2>' + esc(N.gallery) + '</h2>' +
+      '<p>Every ' + esc(N.adj) + ' vehicle placed on its plinth completes this gallery. The first example of a vehicle is yours to place (free, permanent) or sell. Empty plinths show the silhouette and name of what is missing.</p></div>' +
+      '<div class="hall-bar"><i style="width:' + clampPct(st.ratio) + '%"></i></div>' +
+      '<div class="small" style="color:#e6eef5"><b>' + st.placed + ' of ' + st.total + ' vehicles placed</b> · ' + clampPct(st.ratio) + '%' + (st.complete ? ' · Gallery complete' : '') + '</div>' +
+      '<div class="museum-bonus' + (st.complete ? ' on' : '') + '">' + (st.complete ? ico('check') + ' Gallery complete: +5% sale prices for ' + esc(N.adj) + ' vehicles.' : ico('star') + ' Completion bonus: +5% sale prices for ' + esc(N.adj) + ' vehicles. ' + (st.total - st.placed) + ' more to place.') + '</div></div>';
 
     html += '<div class="ex-grid">';
-    var list = BY_FACTORY[hall] || [];
+    var list = D.BY_NATION[museumNation] || [];
+    var fp = E.firstPending(state);
     for (var i = 0; i < list.length; i++) {
       var v = list[i];
-      var found = (state.research.done[v.id] || 0) >= 1;
-      var b = Math.min(3, state.museum.built[v.id] || 0);
-      if (!found) {
-        /* GDD 16/17: an empty plinth shows a dim silhouette and the name of what belongs there, so the player knows what to hunt for. */
-        html += '<button type="button" class="exhibit unknown" data-act="exhibit" data-id="' + v.id + '"><span class="exhibit__stage"><canvas data-art="v" data-id="' + v.id + '" data-tier="1" data-facing="' + facingFor(v) + '" data-dim="0.22"></canvas></span>' +
-          '<span class="exhibit__plaque"><span class="exhibit__name">' + esc(v.name) + '</span><span class="exhibit__meta"><span>Missing</span><span>0 / 4</span></span></span></button>';
-        continue;
-      }
-      var tierShow = Math.max(1, b);
-      html += '<button type="button" class="exhibit" data-act="exhibit" data-id="' + v.id + '"><span class="exhibit__stage"><canvas data-art="v" data-id="' + v.id + '" data-tier="' + tierShow + '" data-facing="' + facingFor(v) + '"' + (b === 0 ? ' data-dim="0.55"' : '') + '></canvas></span>' +
-        '<span class="exhibit__plaque"><span class="exhibit__name">' + esc(v.name) + '</span><span class="exhibit__meta"><span>' + TIERS[tierShow].name + (b === 0 ? ' · blueprint' : '') + '</span><span class="stars">' + starsHtml(b) + '</span></span></span></button>';
+      var stv = E.vehicleStars(state, v.id), b = stv.tiers;
+      var placed = stv.placed;
+      var why = 'Missing';
+      if (stv.choice === 'sold') why = 'First example sold';
+      else if (fp >= 0 && state.yard[fp].model === v.id) why = 'In the yard: your choice';
+      else if (stv.found) why = 'Not placed yet';
+      html += '<button type="button" class="exhibit' + (placed ? '' : ' unknown') + '" data-act="exhibit" data-id="' + v.id + '"><span class="exhibit__stage"><canvas data-art="v" data-id="' + v.id + '" data-tier="' + Math.max(1, b) + '" data-facing="' + facingFor(v) + '" data-dim="' + (placed ? '1' : (stv.found ? '0.5' : '0.22')) + '"></canvas></span>' +
+        '<span class="exhibit__plaque"><span class="exhibit__name">' + esc(v.name) + '</span><span class="exhibit__meta"><span>' + (placed ? ('In the gallery' + (state.museum.credit[v.id] ? ' · credit' : '')) : esc(why)) + '</span><span>' + (placed ? '★ placed' : 'Missing') + '</span></span></span></button>';
     }
     html += '</div>';
 
-    var bClass = E.classStats(state), bNat = E.nationStats(state);
-    html += '<div class="museum-stats"><div class="ms-card"><div class="ms-title">Progress by class</div>' +
-      msRow(CLASSES.tank.name, bClass.tank) + msRow(CLASSES.plane.name, bClass.plane) + msRow(CLASSES.ship.name, bClass.ship) +
-      '</div><div class="ms-card"><div class="ms-title">Progress by nation</div>' +
-      NATION_ORDER.map(function (n) { return msRow(NATIONS[n].name, bNat[n]); }).join('') + '</div></div>';
-    html += '<p class="small" style="color:#c3d1dd;text-align:center;padding:0 8px">Museum gifts right now: <b>+' + Math.round(bonuses.market * 100) + '%</b> market prices · <b>+' + Math.round(bonuses.speed * 100) + '%</b> build speed · <b>+' + Math.round(bonuses.contract * 100) + '%</b> order pay.</p>';
+    html += '<div class="museum-stats"><div class="ms-card"><div class="ms-title">Completion by class</div>' +
+      msRow(CLASSES.tank.name, cls.tank) + msRow(CLASSES.plane.name, cls.plane) + msRow(CLASSES.ship.name, cls.ship) +
+      '</div><div class="ms-card"><div class="ms-title">Completion by nation</div>' +
+      NATION_ORDER.map(function (n) { return msRow(NATIONS[n].name, nat[n], nat[n].complete ? ' ★' : ''); }).join('') + '</div></div>';
+    html += '<p class="small" style="color:#c3d1dd;text-align:center;padding:0 8px">Completed galleries: <b>' + E.bonuses(state).complete.length + ' of ' + NATION_ORDER.length + '</b>. Each complete nation gives <b>+5%</b> sale prices for its vehicles. Trained crews add <b>+' + state.training + '%</b> to every sale price.</p>';
     rootEl.innerHTML = html;
   }
 
-  /* ---------- museum spec card ---------- */
+/* ---------- museum spec card ---------- */
   var SPEC_ROW_SRC = ['spec'];
   function specModalHtml(id, tier) {
     var v = VEH[id];
     var cur = state.research.done[id] || 0;
     var b = Math.min(3, state.museum.built[id] || 0);
+    var placed = !!state.museum.placed[id];
     var dim = tier > b ? 0.6 : 1;
     var chips = '';
     for (var t = 1; t <= 3; t++) {
-      chips += '<button type="button" class="tier-chip' + (t === tier ? ' active' : '') + '" data-act="spec-tier" data-tier="' + t + '" aria-pressed="' + (t === tier) + '">' + TIERS[t].name + ' · $' + fmtInt(H.priceAt(v, t)) + '</button>';
+      chips += '<button type="button" class="tier-chip' + (t === tier ? ' active' : '') + '" data-act="spec-tier" data-tier="' + t + '" aria-pressed="' + (t === tier) + '">' + TIERS[t].name + ' · ' + fmtClean(H.buildTime(v, t)) + 's</button>';
     }
     var starChips = '';
     for (var k = 1; k <= 3; k++) starChips += '<span class="mus-star' + (b >= k ? ' on' : '') + '">' + TIERS[k].name + (b >= k ? ' built ★' : ' not built') + '</span>';
+    var stN = H.stationCount(v);
     var rows = '';
-    rows += '<tr><td>Work per vehicle</td><td>' + fmtClean(H.buildTime(v, tier)) + 's over 4 stations</td></tr>';
-    rows += '<tr><td>One rolls off every</td><td>' + fmt1(cycleTime(v, tier)) + 's</td></tr>';
+    rows += '<tr><td>Work per vehicle</td><td>' + fmtClean(H.buildTime(v, tier)) + 's = sum of ' + stN + ' station' + (stN > 1 ? 's' : '') + '</td></tr>';
+    rows += '<tr><td>Bottleneck cycle</td><td>one rolls off every ' + fmt1(H.baseCycle(v, tier)) + 's</td></tr>';
     rows += '<tr><td>Steel each</td><td>' + H.steelCost(v, tier) + '</td></tr>';
-    rows += '<tr><td>Market price</td><td>~$' + fmtInt(H.priceAt(v, tier)) + '</td></tr>';
-    rows += '<tr><td>Army order pay</td><td>$' + fmtInt(E.contractPay(state, 'army', id, tier)) + ' each</td></tr>';
-    rows += '<tr><td>Museum points</td><td>' + ((cur >= 1 ? 1 : 0) + b) + ' of 4</td></tr>';
+    rows += '<tr><td>Market price (1.6× cost)</td><td>$' + fmtInt(H.priceAt(v, tier)) + (placed ? ' · with bonuses $' + fmtInt(E.marketPrice(state, id, tier)) : '') + '</td></tr>';
+    rows += '<tr><td>Line cost · retool</td><td>$' + fmtInt(v.lineCost) + ' · $' + fmtInt(H.retoolCost(v)) + '</td></tr>';
+    rows += '<tr><td>Army order pay</td><td>$' + fmtInt(E.contractPay(state, 'army', id, tier)) + ' each at 1.3×</td></tr>';
+    rows += '<tr><td>Museum</td><td>' + (placed ? 'In the gallery' + (state.museum.credit[id] ? ' · prestige credit' : '') : (state.museum.choice[id] === 'sold' ? 'First example sold' : 'Not placed')) + '</td></tr>';
     for (var s = 0; s < v.specRows.length; s++) rows += '<tr><td>' + esc(v.specRows[s][0]) + '</td><td>' + esc(v.specRows[s][1]) + '</td></tr>';
     return '<div class="modal-head"><div><div class="modal-kicker">Museum · ' + esc(v.nationName) + ' · ' + esc(v.clsName) + '</div><div class="modal-title">' + esc(v.name) + '</div></div><button type="button" class="modal-x" data-act="modal-close" aria-label="Close">×</button></div>' +
       '<div class="modal-body">' +
@@ -1250,7 +1307,7 @@
       '<div class="tier-switch">' + chips + '</div>' +
       '<div class="mus-stars">' + starChips + '</div>' +
       '<table class="spec-table">' + rows + '</table>' +
-      '<p class="small muted">' + (tier > b ? 'This mark has not been built yet. The picture is a preview.' : 'This mark is on display in the hall.') + ' Found: ' + (cur >= 1 ? 'blueprint ready.' : 'not researched yet.') + '</p>' +
+      '<p class="small muted">' + (!placed ? 'Not in the museum yet. The first example waits for your choice: place it or sell it.' : (tier > b ? 'This mark has not been built yet. The picture is a preview.' : 'Placed in ' + esc(NATIONS[v.nation].gallery) + '.')) + ' ' + (cur >= 1 ? 'Blueprint ready.' : 'Not researched yet.') + '</p>' +
       '</div>';
   }
   function paintSpecModal() {
@@ -1277,13 +1334,20 @@
     if (!list.length) {
       html += '<div class="empty-note">No blueprint is ready for this works yet. Open Research and start a free project.</div><div class="modal-actions"><button type="button" class="btn btn-primary btn-big" data-act="go-research" data-factory="' + factoryId + '">Open Research</button></div>';
     } else {
-      html += '<p class="small muted">Four stations work at once. The line builds the best mark you have researched, and a vehicle rolls off every quarter of its build time.</p><div class="pick-list">';
+      var stN = CLASSES[fac.cls].station.length;
+      html += '<p class="small muted">This line has ' + stN + ' stations' + (stN === 2 ? ' (airframe, engine/fitting)' : '') + '. Stations work at once and the slowest one sets the cycle. A line that already builds another model is retooled for 25% of the new vehicle\'s line cost.</p><div class="pick-list">';
       list.forEach(function (v) {
         var tier = state.research.done[v.id] || 1;
         var active = line.model === v.id;
-        html += '<button type="button" class="pick-item' + (active ? ' active' : '') + '" data-act="model-pick" data-id="' + v.id + '"><span class="pick-item__art"><canvas data-art="v" data-id="' + v.id + '" data-tier="' + tier + '" data-facing="' + facingFor(v) + '"></canvas></span>' +
-          '<span class="pick-item__info"><span class="pick-item__name">' + esc(v.name) + '<span class="pick-chip">' + TIERS[tier].name + '</span></span><span class="pick-item__meta">' + esc(v.role) + ' · cycle ' + fmt1(cycleTime(v, tier)) + 's · steel ' + H.steelCost(v, tier) + '</span></span>' +
-          '<span class="pick-item__price">$' + fmtInt(E.marketPrice(state, v.id, tier)) + '<small>market now</small></span></button>';
+        var ri = E.retoolInfo(state, factoryId, lineIdx, v.id);
+        var priceTxt;
+        if (active) priceTxt = '$' + fmtInt(E.marketPrice(state, v.id, tier)) + '<small>on this line</small>';
+        else if (!ri.ok) priceTxt = '$' + fmtInt(ri.cost) + '<small>need $' + fmtInt(Math.ceil(ri.cost - state.cash)) + ' more</small>';
+        else if (ri.cost > 0) priceTxt = '$' + fmtInt(ri.cost) + '<small>retool cost</small>';
+        else priceTxt = 'Free<small>retool · empty line</small>';
+        html += '<button type="button" class="pick-item' + (active ? ' active' : '') + '" data-act="model-pick" data-id="' + v.id + '"' + (ri.ok ? '' : ' disabled') + '><span class="pick-item__art"><canvas data-art="v" data-id="' + v.id + '" data-tier="' + tier + '" data-facing="' + facingFor(v) + '"></canvas></span>' +
+          '<span class="pick-item__info"><span class="pick-item__name">' + esc(v.name) + '<span class="pick-chip">' + TIERS[tier].name + '</span></span><span class="pick-item__meta">' + esc(v.role) + ' · cycle ' + fmt1(cycleTime(v, tier)) + 's · steel ' + H.steelCost(v, tier) + ' · sells $' + fmtInt(E.marketPrice(state, v.id, tier)) + '</span></span>' +
+          '<span class="pick-item__price">' + priceTxt + '</span></button>';
       });
       html += '</div>';
       if (line.model) html += '<div class="modal-actions"><button type="button" class="btn btn-ghost" data-act="pick-stop">Stop this line</button><button type="button" class="btn btn-ghost" data-act="modal-close">Keep ' + esc(VEH[line.model].name) + '</button></div>';
@@ -1291,66 +1355,6 @@
     html += '</div>';
     openModal(html, 'picker');
     paintTabArt(el('modal-root'));
-  }
-
-  /* ============================ report tab ============================ */
-  var SPENT_NAMES = { steel: 'Steel lots', steelMill: 'Steel mill', power: 'Generators', workers: 'Hiring', tooling: 'Tooling', line: 'New lines', research: 'Research', researchSlot: 'Research slots' };
-  function spentRows(map) {
-    var keys = Object.keys(map || {}).filter(function (k) { return map[k] > 0; });
-    if (!keys.length) return '';
-    keys.sort(function (a, b) { return map[b] - map[a]; });
-    return '<div class="rep-title">Where the cash went</div>' + keys.map(function (k) { return repRow(SPENT_NAMES[k] || k, '−$' + fmtInt(map[k])); }).join('');
-  }
-  function breakdownRows(map, title) {
-    var keys = Object.keys(map || {}).filter(function (k) { return map[k] > 0 && VEH[k]; });
-    if (!keys.length) return '';
-    keys.sort(function (a, b) { return map[b] - map[a]; });
-    return '<div class="rep-title">' + esc(title) + '</div>' + keys.map(function (k) { return repRow(VEH[k].name, '× ' + fmtInt(map[k])); }).join('');
-  }
-  function renderReport(rootEl) {
-    var s = E.shiftSummary(state);
-    var html = '';
-    html += '<div class="report-doc">' +
-      '<div class="report-head"><div class="eyebrow">Shift ' + s.no + ' · In progress</div><h2>Shift Report</h2><p>' + esc(chapterLabel(state.chapter)) + ' · ' + esc(fmtTime(s.time)) + ' on this shift</p></div>' +
-      '<div class="rep-grid">' +
-      '<div class="rep-cell ' + (s.netCash > 0 ? 'good' : (s.netCash < 0 ? 'bad' : '')) + '"><b>' + signedMoney(s.netCash) + '</b><span>Net cash</span></div>' +
-      '<div class="rep-cell"><b>' + fmtInt(s.builtTotal) + '</b><span>Built</span></div>' +
-      '<div class="rep-cell"><b>' + fmtInt(s.contractsDone) + '</b><span>Orders done</span></div>' +
-      '<div class="rep-cell"><b>' + (s.repEarned > 0 ? '+' : '') + fmtInt(s.repEarned) + '</b><span>Rep earned</span></div>' +
-      '</div>' +
-      '<div class="rep-title">Money</div>' +
-      repRow('Cash at shift start', money(s.cashStart)) +
-      repRow('Market sales', signedMoney(s.marketCash)) +
-      repRow('Order pay', signedMoney(s.contractCash)) +
-      repRow('Order bonuses', signedMoney(s.contractBonus)) +
-      repRow('Spent', s.spentTotal > 0 ? '−$' + fmtInt(s.spentTotal) : '$0') +
-      '<div class="rep-row total"><span>Net cash change</span><b>' + signedMoney(s.netCash) + '</b></div>' +
-      spentRows(s.spent) +
-      '<div class="rep-title">Work</div>' +
-      repRow('Built', fmtInt(s.builtTotal)) +
-      repRow('Sold on the open market', fmtInt(s.soldTotal)) +
-      repRow('Delivered to orders', fmtInt(s.deliveredTotal)) +
-      repRow('Orders done / run out of time', fmtInt(s.contractsDone) + ' / ' + fmtInt(s.contractsExpired)) +
-      repRow('Research finished', fmtInt(s.researchDone)) +
-      repRow('Upgrades bought', fmtInt(s.upgrades)) +
-      repRow('Steel used', fmtInt(s.steelUsed)) +
-      '<div class="rep-row total"><span>Rep now</span><b>' + fmtInt(s.repNow) + '</b></div>' +
-      breakdownRows(s.built, 'Built by model') + breakdownRows(s.sold, 'Sold by model') + breakdownRows(s.delivered, 'Delivered by model') +
-      '<div class="report-foot"><button type="button" class="btn btn-primary btn-big" data-act="shift-end"><span class="btn-main">End Shift &amp; File Report</span><span class="btn-sub">Starts Shift ' + (s.no + 1) + '</span></button></div>' +
-      '</div>';
-
-    html += '<section class="panel"><div class="panel-head"><div><div class="panel-title">Filed reports</div><div class="panel-sub">' + (state.reports.length === 1 ? 'Your filed report stays with your save.' : 'The last ' + state.reports.length + ' reports stay with your save.') + '</div></div></div>';
-    if (!state.reports.length) html += '<div class="empty-note">No filed reports yet. End a shift to file one.</div>';
-    else {
-      html += '<div style="display:flex;flex-direction:column;gap:8px">';
-      state.reports.forEach(function (r) {
-        html += '<div class="hist-item"><div><b>Shift ' + r.no + '</b>' + esc(fmtTime(r.time)) + ' · built ' + fmtInt(r.builtTotal) + ' · sold ' + fmtInt(r.soldTotal) + ' · orders ' + fmtInt(r.contractsDone) + '</div><span>' + signedMoney(r.netCash) + '<br>Rep ' + fmtInt(r.repNow) + '</span></div>';
-      });
-      html += '</div>';
-    }
-    html += '</section>';
-    html += '<section class="panel"><div class="set-row"><div><b>Settings &amp; Save</b><span>Sound, motion, backup, import and delete save.</span></div><button type="button" class="btn btn-ghost btn-tiny" data-act="settings">Open</button></div></section>';
-    rootEl.innerHTML = html;
   }
 
   /* ---------- canvas art for cards, lists and the museum ---------- */
@@ -1496,7 +1500,7 @@
     clearModal(); modalQueue = [];
     state = imported;
     normalizeLoadedState();
-    factoryId = 'panzer'; lineIdx = 0; tab = 'factory'; researchFactory = 'panzer'; hall = 'panzer';
+    factoryId = 'works1'; lineIdx = 0; tab = 'factory'; researchTree = 'tank'; museumNation = 'germany';
     enterGame();
     var elapsed = (Date.now() - (state.savedAt || Date.now())) / 1000;
     if (elapsed > 1.5) applyAway(elapsed); else saveGame();
@@ -1515,7 +1519,7 @@
     if (t === 'report') t = 'factory';
     if (t !== 'factory' && t !== 'contracts' && t !== 'research' && t !== 'museum') return;
     tab = t;
-    if (tab === 'research') ensureResearchFactory();
+    if (tab === 'research') ensureResearchTree();
     needsRender = false;
     renderAll();
     try { root.scrollTo(0, 0); } catch (e) { /* ignore */ }
@@ -1542,7 +1546,7 @@
       case 'settings': openSettings(); return;
       case 'factory':
         fid = target.getAttribute('data-factory');
-        if (target.getAttribute('data-locked') === '1') { toast(FACTORIES[fid].name + ' opens in Chapter ' + FACTORIES[fid].chapter + ': ' + CHAPTERS[FACTORIES[fid].chapter - 1].name + '.', ''); return; }
+        if (target.getAttribute('data-locked') === '1') { var fc0 = FACTORIES[fid]; toast(fc0.name + ' opens in ' + (fc0.chapter === 5 ? 'the Epilogue, when Chapter 4 is complete.' : 'Chapter ' + fc0.chapter + ': ' + CHAPTERS[fc0.chapter - 1].name + '. Buy it on the Factory tab.'), ''); return; }
         factoryId = fid; lineIdx = 0; commit(); return;
       case 'line':
         lineIdx = parseInt(target.getAttribute('data-idx'), 10) || 0; commit(); return;
@@ -1562,7 +1566,7 @@
         if (res.ok) {
           var pickedLine = state.factories[factoryId].lines[lineIdx];
           closeModal();
-          toast('Line ' + (lineIdx + 1) + ' now builds the ' + VEH[val].name + ' ' + TIERS[pickedLine.tier || 1].name + '.', 'good');
+          toast((res.cost > 0 ? 'Retooled for $' + fmtInt(res.cost) + '. ' : '') + 'Line ' + (lineIdx + 1) + ' now builds the ' + VEH[val].name + ' ' + TIERS[pickedLine.tier || 1].name + '.', 'good');
           blip('buy'); commit();
         } else { toast(res.reason || 'Cannot pick that model.', 'warn'); }
         return;
@@ -1570,13 +1574,26 @@
         res = E.assignModel(state, factoryId, lineIdx, null);
         if (res.ok) { closeModal(); toast('Line ' + (lineIdx + 1) + ' stopped.', ''); commit(); }
         return;
-      case 'tooling-up':
-        res = E.upgradeTooling(state, factoryId, lineIdx);
-        if (res.ok) {
-          var ln = state.factories[factoryId].lines[lineIdx];
-          toast('Tooling is now level ' + ln.tooling + '. This line is ' + (ln.tooling * 10) + '% faster.', 'good');
-          blip('buy'); commit();
-        } else { toast(res.reason || 'Cannot upgrade tooling.', 'warn'); blip('warn'); }
+      case 'station-up':
+        var si = parseInt(target.getAttribute('data-si'), 10) || 0;
+        res = E.upgradeStation(state, factoryId, lineIdx, si);
+        if (res.ok) { toast(CLASSES[FACTORIES[factoryId].cls].station[si] + ' station is now tier ' + res.level + '.', 'good'); blip('buy'); commit(); }
+        else { toast(res.reason || 'Cannot upgrade that station.', 'warn'); blip('warn'); }
+        return;
+      case 'chapter-buy':
+        res = E.buyChapter(state, parseInt(target.getAttribute('data-n'), 10) || 0);
+        if (res.ok) { toast('Chapter ' + res.chapter + ' is open: ' + CHAPTERS[res.chapter - 1].name + '.', 'gold'); blip('gold'); commit(); }
+        else { toast(res.reason || 'Cannot open that chapter.', 'warn'); blip('warn'); commit(); }
+        return;
+      case 'museum-place':
+        res = E.placeInMuseum(state, parseInt(target.getAttribute('data-idx'), 10) || 0);
+        if (res.ok) { toast('Placed in the museum: ' + VEH[res.model].name + '.', 'good'); blip('gold'); commit(); }
+        else { toast(res.reason || 'Cannot place it.', 'warn'); commit(); }
+        return;
+      case 'museum-sell':
+        res = E.sellYardItem(state, parseInt(target.getAttribute('data-idx'), 10) || 0);
+        if (res.ok) { toast('Sold ' + VEH[res.item.model].name + '. Cash +$' + fmtInt(res.revenue) + ' after materials.', 'good'); blip('cash'); commit(); }
+        else { toast(res.reason || 'Cannot sell it.', 'warn'); commit(); }
         return;
       case 'buy-steel':
         res = E.buySteel(state);
@@ -1588,10 +1605,20 @@
         if (res.ok) { toast('Steel mill level ' + state.steelMill + '. It makes ' + E.steelRate(state).toFixed(1) + ' steel/s.', 'good'); blip('buy'); commit(); }
         else { toast(res.reason || 'Cannot upgrade the mill.', 'warn'); blip('warn'); }
         return;
-      case 'buy-gen':
-        res = E.buyGenerator(state);
-        if (res.ok) { toast('New generator. Power supply is now ' + E.powerSupply(state) + '.', 'good'); blip('buy'); commit(); }
-        else { toast(res.reason || 'Cannot buy a generator.', 'warn'); blip('warn'); }
+      case 'buy-power':
+        res = E.buyPowerhouse(state, factoryId);
+        if (res.ok) { toast(FACTORIES[factoryId].name + ' powerhouse is now level ' + E.powerhouseLevel(state, factoryId) + '. Power supply ' + E.powerSupply(state, factoryId) + '.', 'good'); blip('buy'); commit(); }
+        else { toast(res.reason || 'Cannot upgrade the powerhouse.', 'warn'); blip('warn'); }
+        return;
+      case 'buy-rail':
+        res = E.upgradeRailYard(state);
+        if (res.ok) { toast('Rail yard level ' + state.railLevel + '. Steel store now holds ' + E.steelCap(state) + '.', 'good'); blip('buy'); commit(); }
+        else { toast(res.reason || 'Cannot upgrade the rail yard.', 'warn'); blip('warn'); }
+        return;
+      case 'buy-train':
+        res = E.buyTraining(state);
+        if (res.ok) { toast('Crew training level ' + state.training + '. Sale prices +' + state.training + '%.', 'good'); blip('buy'); commit(); }
+        else { toast(res.reason || 'Cannot train the crew.', 'warn'); blip('warn'); }
         return;
       case 'buy-workers':
         res = E.hireWorkers(state);
@@ -1601,7 +1628,7 @@
       case 'toggle-autosell':
         res = E.setAutoSell(state, !state.autoSell);
         if (res.autoSell && state.yard.length) {
-          var sa = E.sellAllYard(state);
+          var sa = E.sellAllYard(state, true);
           toast('Auto-sell is on. Sold ' + sa.n + ' parked vehicle' + (sa.n > 1 ? 's' : '') + '. Cash +$' + fmtInt(sa.revenue) + ' after materials.', 'good');
           blip('cash');
         } else {
@@ -1629,32 +1656,32 @@
         else { toast(res.reason || 'Cannot open a slot.', 'warn'); blip('warn'); }
         return;
       case 'offer-accept':
-        res = E.acceptOffer(state, parseInt(target.getAttribute('data-oid'), 10));
-        if (res.ok) { toast('Order accepted. The clock is running.', 'good'); blip('buy'); commit(); }
-        else { toast(res.reason || 'Cannot accept that order.', 'warn'); blip('warn'); commit(); }
+        res = E.acceptOffer(state, parseInt(target.getAttribute('data-cid'), 10));
+        if (res.ok) { toast('Contract accepted. The clock is running.', 'good'); blip('buy'); commit(); }
+        else { toast(res.reason || 'Cannot accept that contract.', 'warn'); blip('warn'); commit(); }
         return;
       case 'offer-decline':
-        res = E.declineOffer(state, parseInt(target.getAttribute('data-oid'), 10));
+        res = E.declineOffer(state, parseInt(target.getAttribute('data-cid'), 10));
         if (res.ok) toast('Offer passed.', '');
         commit(); return;
       case 'go-research':
-        fid = target.getAttribute('data-factory');
-        if (fid && FACTORIES[fid] && state.factories[fid] && state.factories[fid].unlocked) researchFactory = fid;
+        val = target.getAttribute('data-tree');
+        if (val && TREE_BY_CLS[val]) researchTree = val;
         if (modal) { clearModal(); modalQueue = []; }
         setTab('research'); return;
-      case 'rs-factory':
-        fid = target.getAttribute('data-factory');
-        if (target.getAttribute('data-locked') === '1') { toast(FACTORIES[fid].name + ' opens in Chapter ' + FACTORIES[fid].chapter + '.', ''); return; }
-        researchFactory = fid; commit(); return;
+      case 'rs-tree':
+        val = target.getAttribute('data-tree');
+        if (TREE_BY_CLS[val]) researchTree = val;
+        commit(); return;
       case 'rs-start':
         res = E.startResearch(state, target.getAttribute('data-kind'), target.getAttribute('data-id'), parseInt(target.getAttribute('data-tier'), 10) || 0);
         if (res.ok) { toast('Research started: ' + res.item.label + '.', 'good'); blip('buy'); commit(); }
         else { toast(res.reason || 'Cannot start that research.', 'warn'); blip('warn'); commit(); }
         return;
-      case 'hall':
-        val = target.getAttribute('data-hall');
-        if (target.getAttribute('data-locked') === '1') { toast(HALL_NAMES[val] + ' opens in Chapter ' + FACTORIES[val].chapter + '.', ''); return; }
-        hall = val; commit(); return;
+      case 'nation':
+        val = target.getAttribute('data-nation');
+        if (NATION_ORDER.indexOf(val) >= 0) museumNation = val;
+        commit(); return;
       case 'exhibit':
         val = target.getAttribute('data-id');
         openSpec(val, Math.max(1, Math.min(3, state.museum.built[val] || 0)));

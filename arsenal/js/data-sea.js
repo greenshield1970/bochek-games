@@ -1,90 +1,90 @@
-/* Naval Yard roster: 12 warships. */
+/* GDD 12 roster — naval vessels: 12 ships. no = GDD roster number. Built in stages over hours in the Naval Yard. */
 (function (root) {
   'use strict';
   root.ArsenalSea = [
     {
-      id: 'typevii', name: 'Type VII U-boat', sub: 'Type VII C U-boat', nation: 'germany', role: 'Submarine', year: 1936,
-      ch: 4, rep: 180, price: 3600, time: 38, steel: 30, research: 62,
-      spec: ['44', '769 t surfaced', '17.7 kn surfaced', '1×88 mm, 5 torpedo tubes', '1936', '~700'],
+      no: 1, id: 'typevii', name: 'Type VII U-boat', nation: 'germany', role: 'Submarine', year: 1936, ch: 3,
+      price: 9000, time: 3600, steel: 30, lineCost: 900000,
+      spec: ['88 mm deck gun, 5 torpedo tubes', '—', 'Diesel-electric, 2,800 hp surfaced'],
       art: { t: 'ship', kind: 'sub', len: 170, hh: 16, tower: { x: 0.47, w: 18, h: 16 }, funnels: [], turrets: [], bridge: null, masts: [{ x: 0.51, h: 16, style: 'pole' }] },
-      desc: 'A small submarine with a strong hull and five torpedo tubes. It was the main U-boat of the war.'
+      desc: 'Workhorse of the Atlantic wolfpacks (~703 built)'
     },
     {
-      id: 'belfast', name: 'HMS Belfast', sub: 'Town-class Light Cruiser', nation: 'uk', role: 'Light Cruiser', year: 1939,
-      ch: 4, rep: 186, price: 4200, time: 40, steel: 34, research: 66,
-      spec: ['781', '11,550 t', '32 kn', '12×152 mm, 12×102 mm', '1938', '1'],
-      art: { t: 'ship', kind: 'ship', len: 222, hh: 17, turrets: [{ x: 0.20, guns: 3, size: 16 }, { x: 0.34, guns: 3, size: 16 }, { x: 0.70, guns: 3, size: 16 }, { x: 0.84, guns: 3, size: 16 }], funnels: [{ x: 0.48, w: 13, h: 20 }, { x: 0.58, w: 13, h: 18 }], bridge: { x: 0.40, w: 28, h: 22 }, masts: [{ x: 0.42, h: 30, style: 'tripod' }] },
-      desc: 'A light cruiser with twelve 6-inch guns. Today it is a museum ship on the Thames in London.'
+      no: 2, id: 'gato', name: 'Gato-class submarine', nation: 'usa', role: 'Submarine', year: 1941, ch: 3,
+      price: 11000, time: 5400, steel: 34, lineCost: 1000000,
+      spec: ['10 torpedo tubes', '—', 'Diesel-electric'],
+      art: { t: 'ship', kind: 'sub', len: 178, hh: 16, tower: { x: 0.46, w: 19, h: 15 }, funnels: [], turrets: [], bridge: null, masts: [{ x: 0.50, h: 14, style: 'pole' }] },
+      desc: 'Strangled Japan’s merchant fleet (77 built)'
     },
     {
-      id: 'fletcher', name: 'USS Fletcher', sub: 'Fletcher-class Destroyer', nation: 'usa', role: 'Destroyer', year: 1942,
-      ch: 4, rep: 192, price: 4600, time: 41, steel: 36, research: 68,
-      spec: ['273', '2,500 t', '36.5 kn', '5×127 mm, 10 torpedo tubes', '1942', '175 (class)'],
+      no: 3, id: 'fletcher', name: 'Fletcher-class destroyer', nation: 'usa', role: 'Destroyer', year: 1942, ch: 3,
+      price: 14000, time: 7200, steel: 38, lineCost: 1300000,
+      spec: ['5 x 5 in guns', '19 mm', 'Steam turbines, 60,000 shp'],
       art: { t: 'ship', kind: 'ship', len: 196, hh: 15, turrets: [{ x: 0.22, guns: 1, size: 12 }, { x: 0.35, guns: 1, size: 12 }, { x: 0.64, guns: 1, size: 12 }, { x: 0.74, guns: 1, size: 12 }, { x: 0.84, guns: 1, size: 12 }], funnels: [{ x: 0.46, w: 11, h: 18 }, { x: 0.56, w: 11, h: 16 }], bridge: { x: 0.36, w: 24, h: 18 }, masts: [{ x: 0.38, h: 24, style: 'pole' }], tubes: true },
-      desc: 'A fast, well-armed destroyer. The class became the backbone of US Navy destroyer forces.'
+      desc: '175 built — the US Navy’s everything ship'
     },
     {
-      id: 'kagero', name: 'Kagero-class', sub: 'Kagero-class Destroyer', nation: 'japan', role: 'Destroyer', year: 1938,
-      ch: 4, rep: 198, price: 4800, time: 42, steel: 36, research: 68,
-      spec: ['240', '2,500 t', '35 kn', '6×127 mm, 8 torpedo tubes', '1938', '19'],
-      art: { t: 'ship', kind: 'ship', len: 192, hh: 15, turrets: [{ x: 0.22, guns: 2, size: 12 }, { x: 0.34, guns: 2, size: 12 }, { x: 0.64, guns: 2, size: 12 }], funnels: [{ x: 0.45, w: 11, h: 17 }, { x: 0.55, w: 11, h: 16 }], bridge: { x: 0.36, w: 22, h: 18 }, masts: [{ x: 0.38, h: 22, style: 'pole' }], tubes: true },
-      desc: 'A sleek Japanese destroyer with powerful torpedoes. It was built for night battles.'
+      no: 4, id: 'hipper', name: 'Admiral Hipper-class cruiser', nation: 'germany', role: 'Heavy Cruiser', year: 1939, ch: 3,
+      price: 22000, time: 10800, steel: 46, lineCost: 1900000,
+      spec: ['8 x 8 in guns', '80 mm', 'Steam turbines, 132,000 shp'],
+      art: { t: 'ship', kind: 'ship', len: 226, hh: 17, turrets: [{ x: 0.20, guns: 2, size: 15 }, { x: 0.34, guns: 2, size: 15 }, { x: 0.70, guns: 2, size: 15 }, { x: 0.84, guns: 2, size: 15 }], funnels: [{ x: 0.48, w: 13, h: 20 }, { x: 0.58, w: 13, h: 18 }], bridge: { x: 0.40, w: 28, h: 22 }, masts: [{ x: 0.42, h: 30, style: 'tripod' }] },
+      desc: 'Commerce raiders of the early war'
     },
     {
-      id: 'arkroyal', name: 'HMS Ark Royal', sub: 'Ark Royal-class Aircraft Carrier', nation: 'uk', role: 'Aircraft Carrier', year: 1938,
-      ch: 4, rep: 206, price: 6200, time: 48, steel: 48, research: 78,
-      spec: ['~1,580', '22,000 t', '30 kn', '16×114 mm, ~48 aircraft', '1937', '1'],
-      art: { t: 'ship', kind: 'carrier', len: 250, hh: 20, turrets: [{ x: 0.24, guns: 2, size: 11 }, { x: 0.72, guns: 2, size: 11 }], funnels: [{ x: 0.60, w: 14, h: 18, tilt: 1 }], bridge: { x: 0.55, w: 26, h: 22 }, masts: [{ x: 0.57, h: 26, style: 'pole' }], planes: 3 },
-      desc: 'A carrier with a full-length flight deck and two hangar decks. Its planes helped hunt the Bismarck.'
+      no: 5, id: 'belfast', name: 'HMS Belfast', nation: 'uk', role: 'Light Cruiser', year: 1939, ch: 3,
+      price: 24000, time: 10800, steel: 48, lineCost: 2000000,
+      spec: ['12 x 6 in guns', '114 mm', 'Steam turbines, 80,000 shp'],
+      art: { t: 'ship', kind: 'ship', len: 222, hh: 17, turrets: [{ x: 0.20, guns: 3, size: 16 }, { x: 0.34, guns: 3, size: 16 }, { x: 0.70, guns: 3, size: 16 }, { x: 0.84, guns: 3, size: 16 }], funnels: [{ x: 0.48, w: 13, h: 20 }, { x: 0.58, w: 13, h: 18 }], bridge: { x: 0.40, w: 28, h: 22 }, masts: [{ x: 0.42, h: 30, style: 'tripod' }] },
+      desc: 'Helped sink Scharnhorst; now a London museum ship'
     },
     {
-      id: 'kirov', name: 'Kirov-class', sub: 'Kirov-class Cruiser', nation: 'ussr', role: 'Cruiser', year: 1938,
-      ch: 4, rep: 212, price: 5200, time: 44, steel: 38, research: 72,
-      spec: ['872', '9,400 t', '35 kn', '9×180 mm, 6×100 mm', '1936', '6'],
-      art: { t: 'ship', kind: 'ship', len: 214, hh: 16, turrets: [{ x: 0.22, guns: 3, size: 15 }, { x: 0.35, guns: 3, size: 15 }, { x: 0.74, guns: 3, size: 15 }], funnels: [{ x: 0.48, w: 13, h: 20 }, { x: 0.58, w: 12, h: 18 }], bridge: { x: 0.40, w: 26, h: 20 }, masts: [{ x: 0.42, h: 28, style: 'tripod' }] },
-      desc: 'A Soviet cruiser with Italian-style lines and nine 180 mm guns. It was a fast and handsome ship.'
+      no: 6, id: 'scharnhorst', name: 'Scharnhorst', nation: 'germany', role: 'Battleship', year: 1939, ch: 3,
+      price: 42000, time: 21600, steel: 60, lineCost: 3200000,
+      spec: ['9 x 11 in guns', '350 mm', 'Steam turbines, 160,000 shp'],
+      art: { t: 'ship', kind: 'ship', len: 250, hh: 21, turrets: [{ x: 0.22, guns: 3, size: 17 }, { x: 0.36, guns: 3, size: 17 }, { x: 0.74, guns: 3, size: 17 }], funnels: [{ x: 0.52, w: 15, h: 20 }], bridge: { x: 0.43, w: 32, h: 24 }, masts: [{ x: 0.46, h: 32, style: 'tower' }] },
+      desc: 'Sunk at North Cape, Boxing Day 1943'
     },
     {
-      id: 'shokaku', name: 'Shokaku', sub: 'Shokaku-class Aircraft Carrier', nation: 'japan', role: 'Aircraft Carrier', year: 1941,
-      ch: 4, rep: 220, price: 7000, time: 50, steel: 50, research: 80,
-      spec: ['~1,660', '32,100 t', '34 kn', '8×127 mm, ~72 aircraft', '1939', '2'],
-      art: { t: 'ship', kind: 'carrier', len: 258, hh: 21, turrets: [{ x: 0.24, guns: 2, size: 11 }, { x: 0.72, guns: 2, size: 11 }], funnels: [{ x: 0.60, w: 13, h: 20, tilt: 1 }], bridge: { x: 0.56, w: 24, h: 22 }, masts: [{ x: 0.58, h: 26, style: 'pole' }], planes: 3 },
-      desc: 'A fast fleet carrier that took part in many early battles. It could launch a large strike force.'
+      no: 7, id: 'hood', name: 'HMS Hood', nation: 'uk', role: 'Battlecruiser', year: 1920, ch: 4, prestige: true,
+      price: 48000, time: 21600, steel: 64, lineCost: 3600000,
+      spec: ['8 x 15 in guns', '305 mm', 'Steam turbines, 144,000 shp'],
+      art: { t: 'ship', kind: 'ship', len: 262, hh: 21, turrets: [{ x: 0.20, guns: 2, size: 19 }, { x: 0.33, guns: 2, size: 19 }, { x: 0.72, guns: 2, size: 19 }, { x: 0.86, guns: 2, size: 19 }], funnels: [{ x: 0.49, w: 15, h: 21 }, { x: 0.59, w: 14, h: 19 }], bridge: { x: 0.40, w: 30, h: 23 }, masts: [{ x: 0.43, h: 32, style: 'tripod' }] },
+      desc: 'Pride of the Royal Navy; lost to Bismarck, 1941'
     },
     {
-      id: 'bismarck', name: 'Bismarck', sub: 'Bismarck-class Battleship', nation: 'germany', role: 'Battleship', year: 1940,
-      ch: 4, rep: 236, price: 9500, time: 58, steel: 60, research: 92,
-      spec: ['~2,200', '50,300 t', '30 kn', '8×380 mm, 12×150 mm', '1939', '2 (class)'],
+      no: 8, id: 'bismarck', name: 'Bismarck', nation: 'germany', role: 'Battleship', year: 1940, ch: 4, prestige: true,
+      price: 300000, time: 259200, steel: 90, lineCost: 4500000,
+      spec: ['8 x 15 in guns', '320 mm', 'Steam turbines, 148,000 shp'],
       art: { t: 'ship', kind: 'ship', len: 268, hh: 22, turrets: [{ x: 0.22, guns: 2, size: 20 }, { x: 0.37, guns: 2, size: 20 }, { x: 0.72, guns: 2, size: 20 }, { x: 0.86, guns: 2, size: 20 }], funnels: [{ x: 0.50, w: 16, h: 22 }], bridge: { x: 0.42, w: 34, h: 24 }, masts: [{ x: 0.45, h: 34, style: 'tripod' }] },
-      desc: 'A huge battleship with eight 380 mm guns. One short sortie in 1941 made it famous.'
+      desc: 'Prestige build: the Atlantic breakout, May 1941'
     },
     {
-      id: 'essex', name: 'USS Essex', sub: 'Essex-class Aircraft Carrier', nation: 'usa', role: 'Aircraft Carrier', year: 1942,
-      ch: 4, rep: 244, price: 8200, time: 55, steel: 54, research: 88,
-      spec: ['~2,600', '34,900 t', '33 kn', '4×127 mm, ~90 aircraft', '1942', '24 (class)'],
-      art: { t: 'ship', kind: 'carrier', len: 272, hh: 23, turrets: [{ x: 0.22, guns: 2, size: 11 }, { x: 0.74, guns: 2, size: 11 }], funnels: [{ x: 0.60, w: 15, h: 22, tilt: 1 }], bridge: { x: 0.55, w: 28, h: 26 }, masts: [{ x: 0.57, h: 28, style: 'pole' }], planes: 4 },
-      desc: 'The main US fleet carrier of the late war. It was big, tough and could carry about 90 planes.'
-    },
-    {
-      id: 'kgv', name: 'HMS King George V', sub: 'King George V-class Battleship', nation: 'uk', role: 'Battleship', year: 1940,
-      ch: 4, rep: 256, price: 9800, time: 60, steel: 62, research: 94,
-      spec: ['~1,550', '42,200 t', '28 kn', '10×356 mm, 16×133 mm', '1939', '5 (class)'],
+      no: 9, id: 'kgv', name: 'King George V class', nation: 'uk', role: 'Battleship', year: 1940, ch: 4, prestige: true,
+      price: 56000, time: 28800, steel: 68, lineCost: 4000000,
+      spec: ['10 x 14 in guns', '374 mm', 'Steam turbines, 110,000 shp'],
       art: { t: 'ship', kind: 'ship', len: 256, hh: 22, turrets: [{ x: 0.20, guns: 4, size: 18 }, { x: 0.34, guns: 2, size: 18 }, { x: 0.74, guns: 4, size: 18 }], funnels: [{ x: 0.52, w: 15, h: 20 }], bridge: { x: 0.44, w: 32, h: 24 }, masts: [{ x: 0.47, h: 32, style: 'tower' }] },
-      desc: 'A strong British battleship with ten main guns. It fought Bismarck and served through the whole war.'
+      desc: 'Prince of Wales fought Bismarck days after commissioning'
     },
     {
-      id: 'yamato', name: 'Yamato', sub: 'Yamato-class Battleship', nation: 'japan', role: 'Battleship', year: 1941,
-      ch: 4, rep: 290, price: 13000, time: 70, steel: 82, research: 112,
-      spec: ['~2,750', '72,800 t', '27 kn', '9×460 mm, 12×155 mm', '1940', '2 (class)'],
+      no: 10, id: 'enterprise', name: 'USS Enterprise (CV-6)', nation: 'usa', role: 'Aircraft Carrier', year: 1938, ch: 4, prestige: true,
+      price: 70000, time: 32400, steel: 72, lineCost: 4800000,
+      spec: ['Air group ~90 aircraft', '64 mm', 'Steam turbines, 120,000 shp'],
+      art: { t: 'ship', kind: 'carrier', len: 264, hh: 22, turrets: [{ x: 0.22, guns: 2, size: 11 }, { x: 0.74, guns: 2, size: 11 }], funnels: [{ x: 0.60, w: 15, h: 22, tilt: 1 }], bridge: { x: 0.55, w: 28, h: 26 }, masts: [{ x: 0.57, h: 28, style: 'pole' }], planes: 4 },
+      desc: 'Prestige build: most decorated US ship of the war'
+    },
+    {
+      no: 11, id: 'yamato', name: 'Yamato', nation: 'japan', role: 'Battleship', year: 1941, ch: 4, prestige: true,
+      price: 85000, time: 36000, steel: 80, lineCost: 5200000,
+      spec: ['9 x 18.1 in guns — largest ever at sea', '410 mm', 'Steam turbines, 150,000 shp'],
       art: { t: 'ship', kind: 'ship', len: 286, hh: 24, turrets: [{ x: 0.22, guns: 3, size: 22 }, { x: 0.35, guns: 3, size: 22 }, { x: 0.76, guns: 3, size: 22 }], funnels: [{ x: 0.52, w: 16, h: 20 }], bridge: { x: 0.44, w: 30, h: 24 }, masts: [{ x: 0.47, h: 32, style: 'tripod' }] },
-      desc: 'The largest battleship ever built. Its 460 mm guns were the biggest ever put to sea.'
+      desc: 'Prestige build: the largest battleship ever built'
     },
     {
-      id: 'iowa', name: 'USS Iowa', sub: 'Iowa-class Battleship', nation: 'usa', role: 'Battleship', year: 1943,
-      ch: 5, rep: 360, price: 12500, time: 68, steel: 78, research: 110,
-      spec: ['~2,700', '57,500 t', '33 kn', '9×406 mm, 20×127 mm', '1942', '4 (class)'],
+      no: 12, id: 'iowa', name: 'Iowa class', nation: 'usa', role: 'Battleship', year: 1943, ch: 4, prestige: true,
+      price: 80000, time: 36000, steel: 76, lineCost: 5000000,
+      spec: ['9 x 16 in guns', '307 mm', 'Steam turbines, 212,000 shp'],
       art: { t: 'ship', kind: 'ship', len: 276, hh: 23, turrets: [{ x: 0.22, guns: 3, size: 20 }, { x: 0.35, guns: 3, size: 20 }, { x: 0.74, guns: 3, size: 20 }], funnels: [{ x: 0.52, w: 16, h: 22 }], bridge: { x: 0.44, w: 32, h: 26 }, masts: [{ x: 0.47, h: 34, style: 'tower' }] },
-      desc: 'A fast battleship with nine 406 mm guns. It was built to escort carriers and hit hard.'
+      desc: 'Prestige build: fastest battleships, served into the 1990s'
     }
   ];
 })(typeof window !== 'undefined' ? window : globalThis);

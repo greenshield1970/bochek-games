@@ -630,3 +630,47 @@ body.modal-open { overflow: hidden; }
 .yard-actions { margin-top: 10px; }
 .yard-actions .btn-buy { width: 100%; }
 .exhibit.unknown canvas { opacity: 0.85; }
+
+/* ============================ v1.2.0: stations, first-example choice, next works, galleries ============================ */
+.station-list { display: flex; flex-direction: column; gap: 8px; }
+.st-row { border: 1.5px solid rgba(22, 36, 47, 0.16); border-radius: 12px; padding: 8px 9px; background: rgba(22, 36, 47, 0.05); }
+.st-row--bn { border-color: #b9811e; background: rgba(224, 168, 58, 0.16); box-shadow: inset 4px 0 0 #c9562a; }
+.st-head { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; font-size: 12.5px; }
+.st-head b { font-family: var(--font-display); font-weight: 700; font-size: 13.5px; color: var(--ink); }
+.st-tier { font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: var(--ink); color: #f6ecd8; }
+.st-share { margin-left: auto; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.bn-tag { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #b23a2e; color: #fff3e0; }
+.bn-tag .ico { width: 12px; height: 12px; }
+.st-bar { height: 8px; border-radius: 999px; background: rgba(22, 36, 47, 0.14); overflow: hidden; margin: 6px 0; }
+.st-bar i { display: block; height: 100%; border-radius: 999px; background: #6f8a9c; }
+.st-bar--bn i { background: #c9562a; }
+.st-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.btn-station { width: auto; flex: 0 0 auto; min-width: 132px; max-width: 100%; padding: 6px 10px; }
+.btn-station .btn-main { font-size: 12px; }
+.btn-station .btn-sub { font-size: 10px; }
+.yard-item--first { border-color: #b9811e; box-shadow: 0 0 0 2px rgba(224, 168, 58, 0.5); }
+.yard-item__flag { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #7a4a08; background: #f2cf7a; border-radius: 999px; padding: 2px 7px; }
+.first-box { display: flex; flex-direction: column; gap: 6px; margin-top: 9px; padding: 10px; border: 2px solid #b9811e; border-radius: 13px; background: #fbf0d2; color: var(--ink); }
+.first-box b { font-family: var(--font-display); font-weight: 700; font-size: 15px; }
+.first-box span { font-size: 12px; line-height: 1.4; color: #4a3a1c; }
+.first-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.first-actions .btn { flex: 1 1 140px; }
+.next-works .grey-line { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border: 1.5px dashed rgba(22, 36, 47, 0.3); border-radius: 11px; font-size: 12px; font-weight: 600; color: rgba(19, 35, 48, 0.75); background: rgba(22, 36, 47, 0.04); }
+.next-works .grey-line .ico { width: 15px; height: 15px; flex: none; margin-top: 1px; }
+.next-card { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px; border: 2px solid var(--orange); border-radius: 13px; background: #fbf0d2; color: var(--ink); }
+.next-card > .ico { width: 22px; height: 22px; color: var(--orange); flex: none; }
+.next-card .grow { flex: 1 1 160px; display: flex; flex-direction: column; gap: 2px; }
+.next-card b { font-family: var(--font-display); font-weight: 700; font-size: 15px; }
+.next-card span { font-size: 11.5px; color: #5a4720; }
+.next-card .btn { flex: 0 0 auto; width: auto; min-width: 140px; }
+.museum-bonus { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding: 6px 9px; border-radius: 10px; border: 1.5px dashed rgba(246, 236, 216, 0.4); font-size: 12px; font-weight: 700; color: #dfe8ef; }
+.museum-bonus.on { border-style: solid; border-color: #7fd08a; background: rgba(63, 122, 74, 0.35); color: #ecf9ee; }
+.museum-bonus .ico { width: 15px; height: 15px; flex: none; }
+.tree-note { font-size: 12px; line-height: 1.45; color: var(--muted); padding: 2px 4px 8px; }
+.tree-note b { color: var(--ink); }
+.veh-foot { display: flex; justify-content: flex-end; }
+.veh-foot .linkbtn { font-size: 12px; color: var(--orange-2); }
+.ac-parts { display: flex; flex-direction: column; gap: 7px; margin-top: 6px; }
+.ac-part__head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--ink); }
+.ac-part__head span { color: var(--muted); font-weight: 600; }
+.ac-part .ac-prog { margin-top: 3px; }

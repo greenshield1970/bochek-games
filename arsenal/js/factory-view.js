@@ -63,16 +63,18 @@
     if (!line) return;
     var t = nowMs / 1000;
     var motion = opts.motion !== false;
-    var speed = E.speedFactor(state) * (1 + E.bonuses(state).speed);
+    var spInfo = E.speedInfo(state, factoryId, lineIdx);
+    var speed = spInfo.speed;
     var slow = speed < 0.999;
     var steelShort = line.model && !line.stations[0] && state.steel < H2.steelCost(D.VEH[line.model], line.tier) - 1e-9;
     var active = !!line.model && !steelShort;
     var anyWorking = false;
+    var nSt = line.stations.length;
     var stages = [];
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < nSt; i++) {
       var tok = line.stations[i];
       if (tok) {
-        var stage = (H2.buildTime(D.VEH[tok.model], tok.tier) / 4) * E.toolFactor(line) / Math.max(0.05, speed);
+        var stage = H2.stationTime(D.VEH[tok.model], tok.tier, (line.stTier && line.stTier[i]) || 1, i) / Math.max(0.05, speed);
         stages.push(stage);
         if (tok.p < stage - 0.02) anyWorking = true;
       } else stages.push(1);
@@ -184,8 +186,9 @@
       ctx.fillStyle = '#1c2630'; ctx.beginPath(); ctx.arc(gx, gy, 1.8, 0, Math.PI * 2); ctx.fill();
       txt(ctx, label, gx, gy + 18, 6.5, 'rgba(246,236,216,0.8)', 'center', 800);
     }
-    gauge(462, 104, E.powerNeed(state) ? Math.min(1, E.powerSupply(state) / E.powerNeed(state)) : 1, 'POWER', slow ? '#b23a2e' : '#3f7a4a');
-    gauge(496, 104, E.workersNeed(state) ? Math.min(1, state.workers / E.workersNeed(state)) : 1, 'CREW', slow ? '#b23a2e' : '#3f7a4a');
+    var pwN = E.powerNeed(state, factoryId), pwS = E.powerSupply(state, factoryId), crT = E.crewTotals(state);
+    gauge(462, 104, pwN ? Math.min(1, pwS / pwN) : 1, 'POWER', pwN > pwS ? '#b23a2e' : '#3f7a4a');
+    gauge(496, 104, crT.need ? Math.min(1, crT.workers / crT.need) : 1, 'CREW', crT.short ? '#b23a2e' : '#3f7a4a');
     gauge(530, 104, anyWorking ? Math.min(1, speed) : 0, 'LINE', '#c9562a');
 
     /* steam puffs from a wall vent */
@@ -228,10 +231,12 @@
     }
 
     /* ---------- station machines (behind the vehicles) ---------- */
-    for (var si = 0; si < 4; si++) {
-      var sx = STATION_X[si], tokS = line.stations[si], working = tokS && tokS.p < stages[si] - 0.02;
+    var ST_X = nSt === 2 ? [150, 390] : STATION_X;
+    for (var si = 0; si < nSt; si++) {
+      var sx = ST_X[si], tokS = line.stations[si], working = tokS && tokS.p < stages[si] - 0.02;
+      var vsi = fac.cls === 'plane' ? (si === 0 ? 0 : 2) : si;
       ctx.save();
-      if (si === 0) {
+      if (vsi === 0) {
         /* hull press and welding frame */
         ctx.fillStyle = '#37444e'; ctx.fillRect(sx - 44, 118, 10, 96); ctx.fillRect(sx + 34, 118, 10, 96);
         ctx.fillStyle = '#46545f'; ctx.fillRect(sx - 50, 112, 100, 12);
@@ -251,7 +256,7 @@
         /* spool */
         ctx.fillStyle = '#2a353e'; ctx.fillRect(sx - 50, 150, 12, 30);
         ctx.fillStyle = '#d9a13a'; ctx.beginPath(); ctx.arc(sx - 44, 165, 5, 0, Math.PI * 2); ctx.fill();
-      } else if (si === 1) {
+      } else if (vsi === 1) {
         /* turret lathe */
         rr(ctx, sx - 42, 158, 84, 58, 8); ctx.fillStyle = '#3b4954'; ctx.fill(); ctx.strokeStyle = '#141a1f'; ctx.lineWidth = 2.5; ctx.stroke();
         ctx.fillStyle = '#52626e'; ctx.fillRect(sx - 36, 162, 72, 10);
@@ -264,7 +269,7 @@
         ctx.fillStyle = '#28323a'; ctx.beginPath(); ctx.arc(sx + 24, 180, 6, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(sx + 24, 196, 6, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#e0a83a'; ctx.beginPath(); ctx.arc(sx + 24, 180, 2.2, 0, Math.PI * 2); ctx.fill();
-      } else if (si === 2) {
+      } else if (vsi === 2) {
         /* engine hoist gantry */
         ctx.fillStyle = '#37444e'; ctx.fillRect(sx - 44, 150, 8, 64); ctx.fillRect(sx + 36, 150, 8, 64);
         ctx.fillStyle = '#46545f'; ctx.fillRect(sx - 50, 144, 100, 10);
@@ -315,8 +320,8 @@
     })();
 
     /* ---------- station bays, vehicles and progress ---------- */
-    for (var k = 0; k < 4; k++) {
-      var cx = STATION_X[k], tok = line.stations[k];
+    for (var k = 0; k < nSt; k++) {
+      var cx = ST_X[k], tok = line.stations[k];
       /* station tag */
       ctx.fillStyle = 'rgba(14,24,34,0.82)'; rr(ctx, cx - 32, 254, 64, 14, 4); ctx.fill();
       txt(ctx, (k + 1) + ' ' + D.CLASSES[fac.cls].station[k].toUpperCase(), cx, 261.5, 7.5, '#f6ecd8', 'center', 800);
@@ -335,7 +340,7 @@
           var py = 158 + Math.sin(t * 5) * 2;
           ctx.fillStyle = '#f6ecd8'; rr(ctx, cx + 26, py, 20, 14, 4); ctx.fill();
           ctx.strokeStyle = '#141a1f'; ctx.lineWidth = 1.6; ctx.stroke();
-          txt(ctx, k < 3 ? '»' : '$', cx + 36, py + 7, 9, '#c9562a', 'center', 800);
+          txt(ctx, k < nSt - 1 ? '»' : '$', cx + 36, py + 7, 9, '#c9562a', 'center', 800);
         }
       } else {
         ctx.save();
@@ -349,10 +354,10 @@
 
     /* working sparks and flicks */
     if (motion) {
-      for (var sk2 = 0; sk2 < 4; sk2++) {
+      for (var sk2 = 0; sk2 < nSt; sk2++) {
         var tk = line.stations[sk2];
         if (!tk || tk.p >= stages[sk2] - 0.02) continue;
-        var sxp = STATION_X[sk2];
+        var sxp = ST_X[sk2];
         if (sk2 === 0 || sk2 === 2) {
           for (var e = 0; e < 3; e++) {
             var ph = (t * 3.1 + e * 0.37 + sk2 * 0.21) % 1;
@@ -395,10 +400,10 @@
       ctx.restore();
     }
     if (motion || true) {
-      for (var ws = 0; ws < 4; ws++) {
+      for (var ws = 0; ws < nSt; ws++) {
         var wt = line.stations[ws];
         if (wt && wt.p < stages[ws] - 0.02) {
-          var wxp = STATION_X[ws] + (ws % 2 ? -34 : 34);
+          var wxp = ST_X[ws] + (ws % 2 ? -34 : 34);
           worker(wxp, BELT_Y + 2, t * 6 + ws, ws % 2 === 0);
         }
       }
@@ -415,7 +420,7 @@
     /* warning strip if the line is slow */
     if (slow && line.model && line.stations.some(function (x) { return !!x; })) {
       rr(ctx, W / 2 - 96, 200, 192, 18, 6); ctx.fillStyle = 'rgba(178,58,46,0.92)'; ctx.fill();
-      var msg = (E.powerNeed(state) > E.powerSupply(state) ? 'LOW POWER · ' : '') + (E.workersNeed(state) > state.workers ? 'SHORT CREW · ' : '');
+      var msg = (spInfo.powerF < 0.999 ? 'LOW POWER · ' : '') + (spInfo.crewF < 0.999 ? 'SHORT CREW · ' : '');
       txt(ctx, (msg + 'LINE AT ' + Math.round(speed * 100) + '%').replace(/^ · | · $/, ''), W / 2, 209.5, 8.5, '#fff3e0', 'center', 800);
     }
 

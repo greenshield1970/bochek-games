@@ -1,11 +1,11 @@
 /* Arsenal: WW2 Tank Factory — offline service worker.
    Cache name carries the build number. Bump it for every release. */
-var VERSION = '1.1.0';
+var VERSION = '1.2.0';
 var CACHE = 'arsenal-v' + VERSION;
 var SHELL = [
   './',
   './index.html',
-  './styles.css?v=1.1.0',
+  './styles.css?v=1.2.0',
   './manifest.webmanifest',
   './favicon.svg',
   './apple-touch-icon.png',

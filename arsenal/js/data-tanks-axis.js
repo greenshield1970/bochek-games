@@ -1,97 +1,118 @@
-/* Axis tanks: Panzer Works roster (13 vehicles). */
+/* GDD 10 roster — Axis tanks (Germany, Japan): 16 vehicles. no = GDD roster number. */
 (function (root) {
   'use strict';
   root.ArsenalTanksAxis = [
     {
-      id: 'panzer2', name: 'Panzer II', sub: 'Panzerkampfwagen II Ausf. F', nation: 'germany', role: 'Light Tank', year: 1936,
-      rep: 0, ch: 1, price: 120, time: 20, steel: 5, research: 30,
-      spec: ['3', '9.5 t', '40 km/h', '20 mm cannon', '30 mm', '~1,800'],
+      no: 1, id: 'panzer2', name: 'Panzer II', nation: 'germany', role: 'Light Tank', year: 1936, ch: 1,
+      price: 120, time: 20, steel: 5, lineCost: 3500,
+      spec: ['20 mm', '15 mm', '140 hp petrol', '~1,856'],
       art: { t: 'tank', len: 94, hh: 22, nose: 'slope', turret: { x: 0.44, w: 34, h: 16, shape: 'box' }, gun: { len: 48, cal: 3.4, brake: false }, wheels: 4, wr: 8.6, skirt: false },
-      desc: 'A fast light tank with a small turret. It was one of Germany\'s first tanks in the war.'
+      desc: 'Blitzkrieg scout of 1939–41'
     },
     {
-      id: 'panzer38t', name: 'Panzer 38(t)', sub: 'Panzerkampfwagen 38(t) Ausf. G', nation: 'germany', role: 'Light Tank', year: 1939,
-      rep: 8, ch: 1, price: 190, time: 12, steel: 7, research: 12,
-      spec: ['4', '9.7 t', '42 km/h', '37 mm gun', '25 mm', '~1,400'],
+      no: 4, id: 'panzer38t', name: 'Panzer 38(t)', nation: 'germany', role: 'Light Tank', year: 1939, ch: 1,
+      price: 170, time: 28, steel: 6, lineCost: 4500,
+      spec: ['37 mm', '25 mm', '125 hp petrol', '~1,414'],
       art: { t: 'tank', len: 100, hh: 23, nose: 'slope', turret: { x: 0.42, w: 34, h: 17, shape: 'box' }, gun: { len: 52, cal: 3.8, brake: false }, wheels: 4, wr: 9.6, skirt: false },
-      desc: 'A Czech design with big road wheels and a strong 37 mm gun. It served well as a scout tank.'
+      desc: 'Czech design pressed into German service'
     },
     {
-      id: 'panzer3', name: 'Panzer III', sub: 'Panzerkampfwagen III Ausf. J', nation: 'germany', role: 'Medium Tank', year: 1939,
-      rep: 16, ch: 1, price: 310, time: 15, steel: 10, research: 16,
-      spec: ['5', '21.5 t', '40 km/h', '50 mm gun', '50 mm', '~5,800'],
+      no: 5, id: 'panzer3', name: 'Panzer III', nation: 'germany', role: 'Medium Tank', year: 1937, ch: 1,
+      price: 220, time: 32, steel: 7, lineCost: 5500,
+      spec: ['50 mm', '30 mm', '300 hp petrol', '~5,774'],
       art: { t: 'tank', len: 110, hh: 25, nose: 'slope', turret: { x: 0.44, w: 42, h: 19, shape: 'box' }, gun: { len: 60, cal: 4.4, brake: false }, wheels: 6, wr: 8.2, skirt: false },
-      desc: 'A balanced medium tank with a three-man turret. It was the backbone of the early panzer units.'
+      desc: 'Backbone of the early Panzer divisions'
     },
     {
-      id: 'panzer4', name: 'Panzer IV', sub: 'Panzerkampfwagen IV Ausf. F2', nation: 'germany', role: 'Medium Tank', year: 1939,
-      rep: 28, ch: 1, price: 480, time: 19, steel: 13, research: 22,
-      spec: ['5', '23.6 t', '42 km/h', '75 mm gun', '50 mm', '~8,500'],
-      art: { t: 'tank', len: 116, hh: 27, nose: 'slope', turret: { x: 0.43, w: 46, h: 20, shape: 'box' }, gun: { len: 64, cal: 5.4, brake: true }, wheels: 8, wr: 7.2, skirt: false },
-      desc: 'A roomy four-man tank with a large turret. Its short 75 mm gun could fire both shell types well.'
-    },
-    {
-      id: 'stug3', name: 'StuG III', sub: 'Sturmgeschütz III Ausf. G', nation: 'germany', role: 'Assault Gun', year: 1940,
-      rep: 42, ch: 1, price: 640, time: 21, steel: 16, research: 28,
-      spec: ['4', '23.9 t', '40 km/h', '75 mm gun', '80 mm', '~9,400'],
-      art: { t: 'tank', len: 110, hh: 23, nose: 'slope', turret: { x: 0.46, w: 48, h: 17, shape: 'casemate' }, gun: { len: 66, cal: 5.6, brake: true }, wheels: 6, wr: 8.2, skirt: false },
-      desc: 'A low tank with no turret. Its long gun sat in the hull front, and it was cheap and deadly.'
-    },
-    {
-      id: 'hago', name: 'Type 95 Ha-Go', sub: 'Type 95 Light Tank', nation: 'japan', role: 'Light Tank', year: 1935,
-      rep: 52, ch: 1, price: 560, time: 17, steel: 12, research: 24,
-      spec: ['3', '7.4 t', '45 km/h', '37 mm gun', '12 mm', '~2,300'],
+      no: 8, id: 'hago', name: 'Type 95 Ha-Go', nation: 'japan', role: 'Light Tank', year: 1935, ch: 1,
+      price: 200, time: 30, steel: 6, lineCost: 5000,
+      spec: ['37 mm', '12 mm', '120 hp diesel', '~2,300'],
       art: { t: 'tank', len: 88, hh: 21, nose: 'round', tail: 'round', turret: { x: 0.42, w: 30, h: 15, shape: 'small' }, gun: { len: 44, cal: 3.6, brake: false }, wheels: 4, wr: 8.8, skirt: false },
-      desc: 'A small, light tank built for long marches. It was fast, but its armor was thin.'
+      desc: 'Japan’s main light tank of the Pacific war'
     },
     {
-      id: 'chiha', name: 'Type 97 Chi-Ha', sub: 'Type 97 Medium Tank', nation: 'japan', role: 'Medium Tank', year: 1938,
-      rep: 66, ch: 1, price: 820, time: 22, steel: 16, research: 32,
-      spec: ['4', '14.3 t', '38 km/h', '57 mm gun', '26 mm', '~1,100'],
+      no: 14, id: 'panzer4', name: 'Panzer IV', nation: 'germany', role: 'Medium Tank', year: 1939, ch: 2,
+      price: 620, time: 68, steel: 14, lineCost: 42000,
+      spec: ['75 mm L/48', '80 mm', '300 hp petrol', '~8,553'],
+      art: { t: 'tank', len: 116, hh: 27, nose: 'slope', turret: { x: 0.43, w: 46, h: 20, shape: 'box' }, gun: { len: 68, cal: 5.4, brake: true }, wheels: 8, wr: 7.2, skirt: true },
+      desc: 'Germany’s true workhorse, 1939–45'
+    },
+    {
+      no: 16, id: 'chiha', name: 'Type 97 Chi-Ha', nation: 'japan', role: 'Medium Tank', year: 1938, ch: 2,
+      price: 420, time: 50, steel: 11, lineCost: 28000,
+      spec: ['57 mm', '25 mm', '170 hp diesel', '~1,162'],
       art: { t: 'tank', len: 104, hh: 24, nose: 'slope', turret: { x: 0.40, w: 38, h: 17, shape: 'box' }, gun: { len: 50, cal: 4.6, brake: false }, wheels: 6, wr: 7.8, skirt: false },
-      desc: 'A medium tank with a big turret ring and a wide hull. It was the main Japanese tank of the war.'
+      desc: 'Japan’s standard medium tank'
     },
     {
-      id: 'tiger1', name: 'Tiger I', sub: 'Panzerkampfwagen Tiger Ausf. E', nation: 'germany', role: 'Heavy Tank', year: 1942,
-      rep: 82, ch: 1, price: 1900, time: 32, steel: 28, research: 46,
-      spec: ['5', '54 t', '45 km/h', '88 mm gun', '100 mm', '~1,350'],
+      no: 18, id: 'stug3', name: 'StuG III', nation: 'germany', role: 'Assault Gun', year: 1940, ch: 2,
+      price: 650, time: 70, steel: 15, lineCost: 40000,
+      spec: ['75 mm L/48', '80 mm', '300 hp petrol', '~10,086'],
+      art: { t: 'tank', len: 110, hh: 23, nose: 'slope', turret: { x: 0.46, w: 48, h: 17, shape: 'casemate' }, gun: { len: 70, cal: 5.6, brake: true }, wheels: 6, wr: 8.2, skirt: true },
+      desc: 'Most-produced German armored vehicle'
+    },
+    {
+      no: 21, id: 'tiger1', name: 'Tiger I', nation: 'germany', role: 'Heavy Tank', year: 1942, ch: 3,
+      price: 3400, time: 240, steel: 30, lineCost: 220000,
+      spec: ['88 mm KwK 36', '100 mm', '700 hp petrol', '1,347'],
       art: { t: 'tank', len: 132, hh: 30, nose: 'flat', turret: { x: 0.44, w: 50, h: 23, shape: 'long' }, gun: { len: 86, cal: 6.2, brake: true }, wheels: 8, wr: 9.5, skirt: false, interleaved: true, wideTracks: true },
-      desc: 'A heavy tank with thick armor and a powerful 88 mm gun. It was slow, but hard to stop.'
+      desc: 'The heavyweight every Allied crew feared'
     },
     {
-      id: 'panther', name: 'Panther', sub: 'Panzerkampfwagen V Panther Ausf. G', nation: 'germany', role: 'Medium Tank', year: 1943,
-      rep: 100, ch: 1, price: 2150, time: 33, steel: 30, research: 50,
-      spec: ['5', '44.8 t', '46 km/h', '75 mm gun', '80 mm', '~6,000'],
+      no: 22, id: 'panther', name: 'Panther', nation: 'germany', role: 'Medium Tank', year: 1943, ch: 3,
+      price: 2200, time: 190, steel: 26, lineCost: 190000,
+      spec: ['75 mm L/70', '80 mm sloped', '700 hp petrol', '~6,000'],
       art: { t: 'tank', len: 128, hh: 27, nose: 'slope', turret: { x: 0.42, w: 50, h: 21, shape: 'panther' }, gun: { len: 92, cal: 5.6, brake: true }, wheels: 8, wr: 9.6, skirt: false, interleaved: true, wideTracks: true },
-      desc: 'A sloped medium tank with a long, high-speed gun. Its sloped armor made it hard to hit.'
+      desc: 'Germany’s answer to the T-34, debuted at Kursk'
     },
     {
-      id: 'chinu', name: 'Type 3 Chi-Nu', sub: 'Type 3 Medium Tank', nation: 'japan', role: 'Medium Tank', year: 1944,
-      rep: 118, ch: 1, price: 1500, time: 28, steel: 22, research: 44,
-      spec: ['5', '18.8 t', '39 km/h', '75 mm gun', '50 mm', '~150'],
+      no: 24, id: 'hetzer', name: 'Jagdpanzer 38 "Hetzer"', nation: 'germany', role: 'Tank Destroyer', year: 1944, ch: 3,
+      price: 950, time: 95, steel: 15, lineCost: 90000,
+      spec: ['75 mm L/48', '60 mm sloped', '160 hp petrol', '~2,584'],
+      art: { t: 'tank', len: 92, hh: 20, nose: 'slope', turret: { x: 0.46, w: 46, h: 16, shape: 'casemate' }, gun: { len: 68, cal: 5.4, brake: true }, wheels: 4, wr: 9.4, skirt: false },
+      desc: 'Small, cheap, and hard to hit'
+    },
+    {
+      no: 25, id: 'elefant', name: 'Elefant', nation: 'germany', role: 'Heavy Tank Destroyer', year: 1943, ch: 3,
+      price: 3600, time: 250, steel: 34, lineCost: 260000,
+      spec: ['88 mm L/71', '200 mm', '600 hp petrol-electric', '91'],
+      art: { t: 'tank', len: 142, hh: 32, nose: 'flat', turret: { x: 0.44, w: 54, h: 22, shape: 'huge' }, gun: { len: 96, cal: 6.2, brake: true }, wheels: 8, wr: 10.4, skirt: false, wideTracks: true },
+      desc: 'Kursk giant; too heavy for its own good'
+    },
+    {
+      no: 29, id: 'chinu', name: 'Type 3 Chi-Nu', nation: 'japan', role: 'Medium Tank', year: 1944, ch: 3,
+      price: 1100, time: 100, steel: 16, lineCost: 100000,
+      spec: ['75 mm', '50 mm', '240 hp diesel', '~166'],
       art: { t: 'tank', len: 108, hh: 25, nose: 'slope', turret: { x: 0.42, w: 44, h: 20, shape: 'box' }, gun: { len: 66, cal: 5.4, brake: true }, wheels: 6, wr: 7.8, skirt: false },
-      desc: 'A late Japanese tank with a new turret and a 75 mm gun. It was built to face stronger tanks.'
+      desc: 'Held back for a home-island defense that never came'
     },
     {
-      id: 'tiger2', name: 'Tiger II', sub: 'Panzerkampfwagen Tiger Ausf. B', nation: 'germany', role: 'Heavy Tank', year: 1944,
-      rep: 150, ch: 1, price: 3900, time: 42, steel: 44, research: 66,
-      spec: ['5', '68 t', '38 km/h', '88 mm gun', '150 mm', '~490'],
+      no: 34, id: 'tiger2', name: 'Tiger II', nation: 'germany', role: 'Heavy Tank', year: 1944, ch: 4,
+      price: 5200, time: 320, steel: 38, lineCost: 700000,
+      spec: ['88 mm L/71', '180 mm', '700 hp petrol', '489'],
       art: { t: 'tank', len: 136, hh: 31, nose: 'pike', turret: { x: 0.42, w: 54, h: 25, shape: 'long' }, gun: { len: 98, cal: 6.2, brake: true }, wheels: 8, wr: 10, skirt: false, interleaved: true, wideTracks: true },
-      desc: 'The King Tiger packed a long 88 mm gun and very thick sloped armor. It was the heaviest tank in service.'
+      desc: '"King Tiger" — immense, and too late'
     },
     {
-      id: 'jagdpanther', name: 'Jagdpanther', sub: 'Jagdpanther Sd.Kfz. 173', nation: 'germany', role: 'Tank Destroyer', year: 1944,
-      rep: 172, ch: 1, price: 3700, time: 40, steel: 40, research: 64,
-      spec: ['5', '45.5 t', '46 km/h', '88 mm gun', '80 mm', '~415'],
+      no: 31, id: 'jagdpanther', name: 'Jagdpanther', nation: 'germany', role: 'Tank Destroyer', year: 1944, ch: 4,
+      price: 3200, time: 230, steel: 30, lineCost: 520000,
+      spec: ['88 mm L/71', '80 mm sloped', '700 hp petrol', '392'],
       art: { t: 'tank', len: 128, hh: 26, nose: 'slope', turret: { x: 0.45, w: 52, h: 20, shape: 'casemate' }, gun: { len: 98, cal: 6.2, brake: true }, wheels: 8, wr: 9.6, skirt: false, interleaved: true, wideTracks: true },
-      desc: 'A Panther hull with a fixed casemate and the long 88 mm gun. It was a fast and deadly tank hunter.'
+      desc: 'Arguably the best tank destroyer of the war'
     },
     {
-      id: 'maus', name: 'Maus', sub: 'Panzerkampfwagen VIII Maus', nation: 'germany', role: 'Super-Heavy Tank', year: 1944,
-      rep: 380, ch: 5, price: 9500, time: 72, steel: 85, research: 120,
-      spec: ['6', '188 t', '20 km/h', '128 mm + 75 mm', '200 mm', '2'],
+      no: 35, id: 'jagdtiger', name: 'Jagdtiger', nation: 'germany', role: 'Heavy Tank Destroyer', year: 1944, ch: 4,
+      price: 6800, time: 390, steel: 44, lineCost: 800000,
+      spec: ['128 mm', '250 mm casemate', '700 hp petrol', '~85'],
+      art: { t: 'tank', len: 146, hh: 32, nose: 'flat', turret: { x: 0.45, w: 56, h: 24, shape: 'huge' }, gun: { len: 102, cal: 6.8, brake: true }, wheels: 8, wr: 10.6, skirt: false, wideTracks: true },
+      desc: 'Heaviest armored vehicle to see combat'
+    },
+    {
+      no: 39, id: 'maus', name: 'Maus', nation: 'germany', role: 'Super-Heavy Tank', year: 1944, ch: 4,
+      price: 12000, time: 540, steel: 70, lineCost: 1200000,
+      spec: ['128 mm + 75 mm', '240 mm', '1,080 hp', '2 prototypes'],
       art: { t: 'tank', len: 162, hh: 40, nose: 'flat', turret: { x: 0.42, w: 62, h: 32, shape: 'huge' }, gun: { len: 88, cal: 7, brake: true }, wheels: 8, wr: 12, skirt: false, wideTracks: true, feat: ['coax'] },
-      desc: 'The heaviest tank ever built. Only two hulls were made, and one never got a turret.'
+      desc: 'Prestige build: the 188-tonne experiment, never fielded'
     }
   ];
 })(typeof window !== 'undefined' ? window : globalThis);
