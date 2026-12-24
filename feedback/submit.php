@@ -29,13 +29,19 @@ const FB_FORWARD_PATH = '/v1/games-feedback/notes';
  */
 const FB_GAME_ALLOWLIST = array(
     'game_prism_vault' => array(
-        'versions' => array('20261224a', '20261224b'),
+        'versions' => array('20261224b'),
         'categories' => array('bug', 'idea', 'praise', 'other'),
         'messages' => array('min' => 3, 'max' => 1000),
         'max_level' => 12,
     ),
     'game_rush_hour_loop' => array(
         'versions' => array('2.1.1'),
+        'categories' => array('bug', 'idea', 'praise', 'other'),
+        'messages' => array('min' => 3, 'max' => 1000),
+        'max_level' => 0,
+    ),
+    'game_mosaic_of_crowns' => array(
+        'versions' => array('1.2.1'),
         'categories' => array('bug', 'idea', 'praise', 'other'),
         'messages' => array('min' => 3, 'max' => 1000),
         'max_level' => 0,
@@ -124,14 +130,38 @@ function fb_path_is_inside(string $path, string $root): bool
     return $realPath === $realRoot || strpos($realPath, $realRoot . DIRECTORY_SEPARATOR) === 0;
 }
 
+function fb_path_has_symlink(string $path): bool
+{
+    $current = rtrim($path, DIRECTORY_SEPARATOR);
+    while ($current !== '' && $current !== DIRECTORY_SEPARATOR) {
+        if (is_link($current)) {
+            return true;
+        }
+        $parent = dirname($current);
+        if ($parent === $current) {
+            break;
+        }
+        $current = $parent;
+    }
+    return false;
+}
+
 function fb_state_dir(): string
 {
     $dir = fb_env('BOCHEK_FEEDBACK_STATE_DIR');
     if ($dir === null) {
         $dir = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'bochek-games-feedback-' . substr(hash('sha256', __DIR__), 0, 12);
     }
+    if (fb_path_has_symlink($dir)) {
+        error_log('bochek-feedback: state directory must not be a symlink');
+        fb_fail(503, 'feedback_not_configured');
+    }
     if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) {
         error_log('bochek-feedback: state directory is not available');
+        fb_fail(503, 'feedback_not_configured');
+    }
+    if (fb_path_has_symlink($dir)) {
+        error_log('bochek-feedback: state directory must not be a symlink');
         fb_fail(503, 'feedback_not_configured');
     }
     $real = realpath($dir);
