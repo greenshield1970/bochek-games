@@ -34,6 +34,18 @@ The games menu for [games.bochek.com](https://games.bochek.com). It is plain HTM
 - `laundry-rush/` — Laundry Rush, the idle laundry shop game. It has its own `index.html`, `styles.css`, `game.js`, `game-ui.js`, `favicon.svg`, `manifest.webmanifest`, `sw.js`, and home screen icons.
 - `README.md` — this guide.
 
+## Hard rule: every game links back to the games menu
+
+Every game on games.bochek.com must let the player return to the main games menu at https://games.bochek.com/.
+
+- Put a small, clear link or button labeled "All games" (or equally clear local wording) in the game header or pause/menu area. It must be easy to find on a phone, and it must not cover the board.
+- Link directly to `https://games.bochek.com/`.
+- Keep the game's own art style and layout. Do not add any other outside links, ads, or tracking.
+- When you change files in a game folder, bump that game's service worker cache name (from `v1` to `v2`, and so on) so phones get the new files.
+- Check the link on a phone-sized screen before release.
+
+Add this from day one to every new game.
+
 ## Add a new game
 
 1. Open `index.html`.

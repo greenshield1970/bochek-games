@@ -1,443 +1,105 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bochek Games</title>
-  <meta name="description" content="Bochek Games is a small menu of online games by Rudy Bochek. Play ChessStrategia, a chess variant game, Lake Country, a cozy idle town builder, Loop Master, a fast conveyor box sort puzzle, Merge Inn, a cozy merge puzzle, Swarm Battle, a quick tower rush game, Block Puzzle, a quick tile clear game, Daily Wordle, a free daily word puzzle, Daily Connections, a free daily word grouping puzzle, and Daily Strands, a free daily word search on a grid of letters, Daily Mini Crossword, a free daily mini crossword, Daily Spelling Bee, a free daily word game with seven letters and a new puzzle every day, Bus Station Jam, a free bus routing puzzle with 28 hand-made levels, Tiny Tower, a cozy idle tower building game, Idle Lake Fishing, a cozy idle lake fishing game, Laundry Rush, a free idle laundry shop game where customers bring baskets and shoes, 2048, a quick number slide and merge puzzle, Mahjong Solitaire, a classic tile-matching solitaire on the turtle layout, Match Three, a swap-and-match puzzle with small level goals, Klondike Solitaire, a classic card game, Daily Sudoku, a free daily number puzzle, Daily Minesweeper, a free daily minefield puzzle, and Daily Nonogram, a free daily picture logic puzzle, in your browser.">
-  <meta name="theme-color" content="#f6ecd8">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Bochek Games">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bochek Games</title>
+<meta name="theme-color" content="#f6ecd8">
+<link rel="stylesheet" href="styles.css?v=20261224a">
+<link rel="icon" href="favicon.svg?v=20261224a">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261224a">
+<link rel="manifest" href="manifest.webmanifest?v=20261224a">
 </head>
 <body>
-  <a class="skip-link" href="#games">Skip to games</a>
-
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="./" aria-label="Bochek Games home">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" focusable="false"><use href="#mark-crown"></use></svg>
-        </span>
-        <span class="brand-name">Bochek Games</span>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="./">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.3 16.7 2.8 7.2l5 3.6L12 4l4.2 6.8 5-3.6-1.5 9.5z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><rect x="4.2" y="18.5" width="15.6" height="2.2" rx="1.1" fill="currentColor"/></svg>
+      </span>
+      <span class="brand-name">Bochek Games</span>
+    </a>
+    <p class="header-note">Play in your browser</p>
+  </div>
+</header>
+<main>
+  <section class="hero wrap">
+    <p class="eyebrow">The game shelf</p>
+    <h1>Bochek <span>Games</span></h1>
+    <p class="subtitle">Pick a game and play in your browser.</p>
+  </section>
+  <section class="games wrap">
+    <div class="section-head">
+      <h2>Games</h2>
+      <p class="game-count">3 games ready to play</p>
+    </div>
+    <div class="game-grid">
+      <!-- Preview card pattern for new games: one 16:9 image in .game-card__art, with a versioned file name. -->
+      <a class="game-card" href="https://chessstrategia.bochek.com/">
+        <div class="game-card__body">
+          <p class="game-card__kicker">Ready to play</p>
+          <h3 class="game-card__title">ChessStrategia</h3>
+          <p class="game-card__desc">A chess variant where pieces evolve and kings multiply.</p>
+          <span class="game-card__cta">Play ChessStrategia</span>
+        </div>
+        <div class="game-card__art">
+          <img class="game-card__picture" src="previews/chessstrategia.20261224a.svg" width="960" height="540" alt="ChessStrategia artwork: a crown above a checkerboard" decoding="async">
+        </div>
       </a>
-      <p class="header-note">Play in your browser</p>
+      <a class="game-card" href="match-three/">
+        <div class="game-card__body">
+          <p class="game-card__kicker">New</p>
+          <h3 class="game-card__title">Prism Vault</h3>
+          <p class="game-card__desc">Match luminous gems and awaken twelve chambers.</p>
+          <span class="game-card__cta">Play Prism Vault</span>
+        </div>
+        <div class="game-card__art">
+          <img class="game-card__picture" src="previews/prism-vault.20261224a.webp" width="368" height="207" alt="Prism Vault gameplay: an 8 by 8 board of glowing gems inside a purple vault" decoding="async">
+        </div>
+      </a>
+      <a class="game-card" href="arsenal/">
+        <div class="game-card__body">
+          <p class="game-card__kicker">New</p>
+          <h3 class="game-card__title">Arsenal: WW2 Tank Factory</h3>
+          <p class="game-card__desc">Run a wartime factory. Build tanks, planes and ships.</p>
+          <span class="game-card__cta">Play Arsenal</span>
+        </div>
+        <div class="game-card__art">
+          <img class="game-card__picture" src="previews/arsenal.20261224b.svg" width="960" height="540" alt="Arsenal artwork: a chunky tank on a factory line under warm workshop lights" decoding="async">
+        </div>
+      </a>
     </div>
-  </header>
-
-  <main>
-    <section class="hero wrap" aria-labelledby="page-title">
-      <p class="eyebrow">The game shelf</p>
-      <h1 id="page-title">Bochek <span>Games</span></h1>
-      <p class="subtitle">Pick a game and play in your browser.</p>
-    </section>
-
-    <section class="games wrap" id="games" aria-labelledby="games-title">
-      <div class="section-head">
-        <h2 id="games-title">Games</h2>
-        <p class="game-count" id="game-count"></p>
-      </div>
-      <div class="genre-filter" id="genre-filter" role="group" aria-label="Filter games by genre"></div>
-      <div class="game-grid" id="game-grid"></div>
-      <p class="game-empty" id="game-empty" hidden></p>
-      <noscript>
-        <p class="noscript">Turn on JavaScript to see the game cards, or go straight to <a href="https://chessstrategia.bochek.com/">ChessStrategia</a> or <a href="town/">Lake Country</a>.</p>
-      </noscript>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <p class="footer-note"><span class="footer-dots" aria-hidden="true"><span></span><span></span><span></span></span>More games are on the way.</p>
-      <p class="footer-credit">games.bochek.com</p>
-    </div>
-  </footer>
-
-  <!-- Original SVG artwork and icons live in menu-art.js, menu-art-2.js, menu-art-wordle.js, menu-art-connections.js, menu-art-strands.js, menu-art-mini.js, menu-art-tiny-tower.js, menu-art-lake-fishing.js, menu-art-2048.js, menu-art-mahjong.js, menu-art-match-three.js, menu-art-klondike.js, menu-art-sudoku.js, menu-art-minesweeper.js, menu-art-nonogram.js, menu-art-spelling-bee.js, menu-art-bus-station-jam.js and menu-art-laundry-rush.js. Add a new <symbol> there to use a new card icon. -->
-  <script src="menu-art.js"></script>
-  <script src="menu-art-2.js"></script>
-  <script src="menu-art-wordle.js"></script>
-  <script src="menu-art-connections.js"></script>
-  <script src="menu-art-strands.js"></script>
-  <script src="menu-art-mini.js"></script>
-  <script src="menu-art-tiny-tower.js"></script>
-  <script src="menu-art-lake-fishing.js"></script>
-  <script src="menu-art-2048.js"></script>
-  <script src="menu-art-mahjong.js"></script>
-  <script src="menu-art-match-three.js"></script>
-  <script src="menu-art-klondike.js"></script>
-  <script src="menu-art-sudoku.js"></script>
-  <script src="menu-art-minesweeper.js"></script>
-  <script src="menu-art-nonogram.js"></script>
-  <script src="menu-art-spelling-bee.js"></script>
-  <script src="menu-art-bus-station-jam.js"></script>
-  <script src="menu-art-laundry-rush.js"></script>
-  <script>
-    // ── Add a game here ──────────────────────────────────────────────
-    // Add one entry per game. Copy an entry, change its details, save.
-    // icon is optional: "crown", "lake", "loop", "merge", "swarm", "block", "wordle", "connections", "strands", "mini", "tower", "fishing", "2048", "mahjong", "match-three", "klondike", "sudoku", "minesweeper", "nonogram", "spelling-bee", "bus-station-jam", "laundry-rush" or "spark". Games without an icon use "spark".
-    // badge is optional, for example "New". It replaces "Ready to play" on the card.
-    // url can be a full https link or a relative path like "town/".
-    // genres: one or more ids from the genres list below, for example ["idle", "building"].
-    const games = [
-      {
-        name: "ChessStrategia",
-        description: "A chess variant game where pieces evolve and kings multiply.",
-        url: "https://chessstrategia.bochek.com/",
-        icon: "crown",
-        genres: ["strategy", "board"]
-      },
-      {
-        name: "Lake Country",
-        description: "A cozy idle town builder by the lake. Tap, upgrade the town, hire managers, and collect coins with no limit.",
-        url: "town/",
-        icon: "lake",
-        genres: ["idle", "building"]
-      },
-      {
-        name: "Loop Master",
-        description: "A fast conveyor puzzle. Tap the matching stack as boxes loop along the belt, fill orders and keep the line moving.",
-        url: "loop-master/",
-        icon: "loop",
-        genres: ["puzzle"],
-        badge: "New"
-      },
-      {
-        name: "Merge Inn",
-        description: "A cozy merge puzzle. Drag matching items together, fill guest orders, earn coins and repair the inn.",
-        url: "merge-inn/",
-        icon: "merge",
-        genres: ["puzzle", "idle", "building"]
-      },
-      {
-        name: "Swarm Battle",
-        description: "A quick tower rush. Drag from your tower to send a swarm, grab towers and take the rival home.",
-        url: "swarm-battle/",
-        icon: "swarm",
-        genres: ["strategy"]
-      },
-      {
-        name: "Block Puzzle",
-        description: "A quick tile puzzle. Drag shaped blocks onto the 8 by 8 grid, fill rows and columns, and clear them for points.",
-        url: "block-puzzle/",
-        icon: "block",
-        genres: ["puzzle"]
-      },
-      {
-        name: "Daily Wordle",
-        description: "A free daily word puzzle. Guess the 5-letter word in 6 tries and share your squares.",
-        url: "wordle/",
-        icon: "wordle",
-        genres: ["word"]
-      },
-      {
-        name: "Connections",
-        description: "A free daily word grouping puzzle. Sort 16 words into 4 hidden sets of 4 and share your colored squares.",
-        url: "connections/",
-        icon: "connections",
-        genres: ["word"]
-      },
-      {
-        name: "Strands",
-        description: "A free daily word search on a grid of letters. Trace the hidden theme words and the gold Spangram.",
-        url: "strands/",
-        icon: "strands",
-        genres: ["word"]
-      },
-      {
-        name: "Mini Crossword",
-        description: "A free daily mini crossword. Fill a 5 by 5 grid from Across and Down clues, check or reveal letters, and share your time.",
-        url: "mini/",
-        icon: "mini",
-        genres: ["word"]
-      },
-      {
-        name: "Daily Spelling Bee",
-        description: "A free daily word game. Make words of 4 or more letters from 7 letters, always using the gold letter in the middle, find the pangram and climb from Beginner to Genius.",
-        url: "spelling-bee/",
-        icon: "spelling-bee",
-        genres: ["word"]
-      },
-      {
-        name: "Bus Station Jam",
-        description: "A colorful bus routing puzzle. Send the front bus around the loop, pick up passengers of its color, fill every seat, and park buses in the bays to untangle the traffic. 28 hand-made levels, stars, undo and offline play.",
-        url: "bus-station-jam/",
-        icon: "bus-station-jam",
-        genres: ["puzzle"]
-      },
-      {
-        name: "Tiny Tower",
-        description: "A cozy idle tower builder. Stack town shops floor by floor, restock them with the lift, hire odd residents and collect coins while you are away.",
-        url: "tiny-tower/",
-        icon: "tower",
-        genres: ["idle", "building"]
-      },
-      {
-        name: "Idle Lake Fishing",
-        description: "A cozy idle fishing game on a Lake Country lake. Fish from the dock and boat, upgrade your gear, hire helpers, unlock hotspots and collect your catch while away.",
-        url: "idle-lake-fishing/",
-        icon: "fishing",
-        genres: ["idle"]
-      },
-      {
-        name: "Laundry Rush",
-        description: "A colorful idle laundry game. Customers bring baskets and shoes, the shop washes, dries, folds and delivers for coins, and you upgrade every station, hire funny workers, unlock new rooms and keep earning while you are away.",
-        url: "laundry-rush/",
-        icon: "laundry-rush",
-        genres: ["idle"]
-      },
-      {
-        name: "2048",
-        description: "A quick number slide and merge puzzle. Swipe or use the arrow keys, join two equal tiles into one, and chase a high score.",
-        url: "2048/",
-        icon: "2048",
-        genres: ["puzzle"]
-      },
-      {
-        name: "Mahjong",
-        description: "A classic tile-matching solitaire on the turtle layout. Tap a free tile, then its matching twin, and clear all 144 tiles. Hints, shuffle and undo included.",
-        url: "mahjong/",
-        icon: "mahjong",
-        genres: ["board"]
-      },
-      {
-        name: "Match Three",
-        description: "A swap-and-match puzzle. Swap two neighbours to line up three or more chunky tiles, reach small level goals in a limited number of moves, and earn stars.",
-        url: "match-three/",
-        icon: "match-three",
-        genres: ["puzzle"]
-      },
-      {
-        name: "Klondike",
-        description: "A classic solitaire card game. Build the four foundations from ace to king, move cards down the seven tableau piles in alternating colors, draw one or three at a time, and undo or take a hint.",
-        url: "klondike/",
-        icon: "klondike",
-        genres: ["cards"]
-      },
-      {
-        name: "Daily Sudoku",
-        description: "A free daily number puzzle. Fill the 9 by 9 grid so every row, column and box holds 1 to 9. One puzzle a day for everyone, easy on Monday to expert on Sunday, with notes, undo and a safe hint.",
-        url: "sudoku/",
-        icon: "sudoku",
-        genres: ["puzzle"]
-      },
-      {
-        name: "Daily Minesweeper",
-        description: "A free daily minefield puzzle. Clear every safe tile without hitting a mine: one seeded board a day for everyone, easy on Monday and Tuesday up to expert on Sunday. First tap is always safe, with flags, chording, keyboard play, a small archive, solved days and best times.",
-        url: "minesweeper/",
-        icon: "minesweeper",
-        genres: ["puzzle"]
-      },
-      {
-        name: "Daily Nonogram",
-        description: "A free daily picture logic puzzle. Fill squares to match the row and column clues and mark the rest with X to reveal a Lake Country picture in colour. Four packs of hand-made pictures, one daily picture for everyone, line check, best times and offline play.",
-        url: "nonogram/",
-        icon: "nonogram",
-        genres: ["puzzle"]
-      }
-    ];
-    // ─────────────────────────────────────────────────────────────────
-
-    // ── Genre list ───────────────────────────────────────────────────
-    // The filter chips use this list and this order. To add a genre, add it here,
-    // then use its id in a game's genres list above.
-    const genres = [
-      { id: "idle", label: "Idle" },
-      { id: "building", label: "Building" },
-      { id: "strategy", label: "Strategy" },
-      { id: "word", label: "Word" },
-      { id: "puzzle", label: "Puzzle" },
-      { id: "cards", label: "Cards" },
-      { id: "board", label: "Board" }
-    ];
-    // ─────────────────────────────────────────────────────────────────
-
-    (function renderGames() {
-      const grid = document.getElementById("game-grid");
-      const count = document.getElementById("game-count");
-      const filterRow = document.getElementById("genre-filter");
-      const emptyEl = document.getElementById("game-empty");
-      const svgNS = "http://www.w3.org/2000/svg";
-      const artIcons = ["crown", "lake", "loop", "merge", "swarm", "block", "wordle", "connections", "strands", "mini", "tower", "fishing", "2048", "mahjong", "match-three", "klondike", "sudoku", "minesweeper", "nonogram", "spelling-bee", "bus-station-jam", "laundry-rush", "spark"];
-      const cards = [];
-      let activeGenre = null;
-
-      function genreLabel(id) {
-        for (let i = 0; i < genres.length; i++) if (genres[i].id === id) return genres[i].label;
-        return "";
-      }
-
-      function gameGenres(game) {
-        return Array.isArray(game.genres) ? game.genres.map(function (g) { return String(g).toLowerCase(); }) : [];
-      }
-
-      // Build the filter chips: All first, then one chip per genre.
-      function addChip(id, label) {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "genre-chip";
-        chip.dataset.genre = id;
-        chip.textContent = label;
-        chip.setAttribute("aria-pressed", "false");
-        chip.addEventListener("click", function () {
-          const next = id === "" ? null : id;
-          // Tapping the active chip again clears the filter.
-          setFilter(activeGenre === next ? null : next, true);
-        });
-        filterRow.appendChild(chip);
-        return chip;
-
-      }
-      const chips = [addChip("", "All")];
-      genres.forEach(function (g) { chips.push(addChip(g.id, g.label)); });
-
-      function makeIcon(symbolId, viewBox, className) {
-        const svg = document.createElementNS(svgNS, "svg");
-        svg.setAttribute("viewBox", viewBox);
-        svg.setAttribute("aria-hidden", "true");
-        svg.setAttribute("focusable", "false");
-        if (className) svg.setAttribute("class", className);
-        const use = document.createElementNS(svgNS, "use");
-        use.setAttribute("href", "#" + symbolId);
-        svg.appendChild(use);
-        return svg;
-      }
-
-      games.forEach(function (game) {
-        const card = document.createElement("a");
-        card.className = "game-card";
-        card.href = game.url;
-        card.setAttribute("aria-label", "Play " + game.name);
-
-        const body = document.createElement("div");
-        body.className = "game-card__body";
-
-        const kicker = document.createElement("p");
-        kicker.className = "game-card__kicker";
-        if (game.badge) {
-          kicker.classList.add("game-card__kicker--badge");
-          kicker.textContent = game.badge;
-        } else {
-          kicker.textContent = "Ready to play";
-        }
-
-        const title = document.createElement("h3");
-        title.className = "game-card__title";
-        title.textContent = game.name;
-
-        const description = document.createElement("p");
-        description.className = "game-card__desc";
-        description.textContent = game.description;
-
-        const cta = document.createElement("span");
-        cta.className = "game-card__cta";
-        const ctaText = document.createElement("span");
-        ctaText.textContent = "Play " + game.name;
-        cta.appendChild(ctaText);
-        cta.appendChild(makeIcon("icon-arrow", "0 0 24 24", "game-card__arrow"));
-
-        body.appendChild(kicker);
-        body.appendChild(title);
-        body.appendChild(description);
-        body.appendChild(cta);
-
-        let host = "";
-        if (/^https?:\/\//i.test(game.url)) {
-          try {
-            host = new URL(game.url).hostname.replace(/^www\./, "");
-          } catch (error) {
-            host = "";
-          }
-        } else {
-          host = "On this site · " + game.url.replace(/\/$/, "");
-        }
-        if (host) {
-          const meta = document.createElement("span");
-          meta.className = "game-card__meta";
-          meta.textContent = host;
-          body.appendChild(meta);
-        }
-
-        const art = document.createElement("div");
-        art.className = "game-card__art";
-        art.setAttribute("aria-hidden", "true");
-        const icon = artIcons.indexOf(game.icon) !== -1 ? game.icon : "spark";
-        const picture = makeIcon("art-" + icon, "0 0 480 360", "game-card__picture");
-        picture.setAttribute("preserveAspectRatio", "xMidYMid slice");
-        art.appendChild(picture);
-
-        card.appendChild(body);
-        card.appendChild(art);
-        cards.push({ card: card, genres: gameGenres(game) });
-        grid.appendChild(card);
-      });
-
-      grid.classList.toggle("game-grid--single", games.length === 1);
-      if (games.length === 0) {
-        count.textContent = "";
-        emptyEl.textContent = "The first game is almost ready. Check back soon.";
-        emptyEl.hidden = false;
-      }
-
-      function genreFromUrl() {
-        let raw = "";
-        try {
-          raw = (new URLSearchParams(window.location.search).get("genre") || "").toLowerCase();
-        } catch (error) {
-          raw = "";
-        }
-        return genreLabel(raw) ? raw : null;
-      }
-
-      function setFilter(genreId, push) {
-        activeGenre = genreId && genreLabel(genreId) ? genreId : null;
-        chips.forEach(function (chip) {
-          const on = (chip.dataset.genre || null) === activeGenre;
-          chip.setAttribute("aria-pressed", on ? "true" : "false");
-        });
-        let shown = 0;
-        cards.forEach(function (entry) {
-          const show = !activeGenre || entry.genres.indexOf(activeGenre) !== -1;
-          entry.card.hidden = !show;
-          if (show) shown += 1;
-        });
-        if (games.length > 0) {
-          if (activeGenre) {
-            count.textContent = shown + (shown === 1 ? " game" : " games") + " in " + genreLabel(activeGenre);
-            emptyEl.hidden = shown !== 0;
-            if (shown === 0) emptyEl.textContent = "No " + genreLabel(activeGenre) + " games yet. More games are on the way.";
-          } else {
-            count.textContent = games.length === 1 ? "1 game ready to play" : games.length + " games ready to play";
-            emptyEl.hidden = true;
-          }
-        }
-        if (push) {
-          try {
-            const url = new URL(window.location.href);
-            if (activeGenre) url.searchParams.set("genre", activeGenre);
-            else url.searchParams.delete("genre");
-            window.history.pushState({ genre: activeGenre || "" }, "", url.pathname + url.search + url.hash);
-          } catch (error) { /* file:// or old browser: the filter still works */ }
-        }
-      }
-
-      window.addEventListener("popstate", function () { setFilter(genreFromUrl(), false); });
-      setFilter(genreFromUrl(), false);
-    })();
-  </script>
-
-  <script>
-    // The menu worker caches only the menu files at the site root. Game folders use their own workers.
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", function () {
-        navigator.serviceWorker.register("sw.js").catch(function () {});
-      });
-    }
-  </script>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p class="footer-note">More games are on the way.</p>
+    <p class="footer-credit">games.bochek.com</p>
+  </div>
+</footer>
+<script>
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+  function clearCaches() {
+    if (!('caches' in window)) return Promise.resolve();
+    return caches.keys().then(function (keys) {
+      return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+    }).catch(function () {});
+  }
+  clearCaches();
+  navigator.serviceWorker.getRegistrations().then(function (list) {
+    var old = list.filter(function (reg) {
+      var worker = reg.active || reg.waiting || reg.installing;
+      var script = worker ? worker.scriptURL : '';
+      return script.indexOf('sw-release-20261224a.js') === -1;
+    });
+    return Promise.all(old.map(function (reg) { return reg.unregister().catch(function () {}); }));
+  }).then(function () {
+    return navigator.serviceWorker.register('sw-release-20261224a.js', { updateViaCache: 'none' });
+  }).then(function (reg) {
+    if (reg && reg.update) reg.update().catch(function () {});
+  }).catch(function () {});
+})();
+</script>
 </body>
 </html>

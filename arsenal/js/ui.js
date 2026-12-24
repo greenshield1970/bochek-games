@@ -1,0 +1,1869 @@
+/* Arsenal: WW2 Tank Factory — interface, rendering, input, saves and updates.
+   This file only uses local scripts and local storage. It makes no network calls. */
+(function (root) {
+  'use strict';
+
+  var D = root.ArsenalData, E = root.ArsenalEngine, Art = root.ArsenalArt, V = root.ArsenalView;
+  var C = D.CORE, SIM = D.SIM, H = D.H, TIERS = D.TIERS, VEH = D.VEH, ROSTER = D.ROSTER,
+      FACTORIES = D.FACTORIES, FACTORY_ORDER = D.FACTORY_ORDER, CHAPTERS = D.CHAPTERS, CT = D.CONTRACT_TYPES,
+      BY_FACTORY = D.BY_FACTORY, NATIONS = D.NATIONS, NATION_ORDER = D.NATION_ORDER, CLASSES = D.CLASSES;
+
+  var KEY = 'arsenal.save.v1';
+  var BKEY = 'arsenal.save.backup.v1';
+  var SKEY = 'arsenal.settings.v1';
+  var VERSION = C.VERSION_LABEL || ('v' + C.BUILD);
+  var AWAY_REFRESH_SEC = SIM.OFFER_REFRESH;
+
+  var HALL_NAMES = { panzer: 'Panzer Hall', allied: 'Allied Hall', sky: 'Sky Hall', naval: 'Naval Hall' };
+  var CHIP_NAMES = { panzer: 'Panzer Works', allied: 'Allied Works', sky: 'Sky Foundry', naval: 'Naval Yard' };
+
+  var ICONS = {
+    steel: 'M12 2 3 7v10l9 5 9-5V7zm0 2.3L18 7.8 12 11 6 7.8zM5 9.5l6 3.3v7.2l-6-3.3zm8 10.5v-7.2l6-3.3v7.2z',
+    mill: 'M3 21V9l5 2V7l5 2V4h3v5l5 2v10zm3-3h2v-3H6zm4 0h2v-3h-2zm4 0h2v-3h-2z',
+    bolt: 'M13 2 4 14h6l-1 8 9-12h-6z',
+    crew: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0z',
+    flask: 'M9 3h6v2h-1v4.6l4.6 7.7A2 2 0 0 1 16.9 21H7.1a2 2 0 0 1-1.7-2.7L10 9.6V5H9z',
+    clock: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 10.6V6h-2v7.4l5 3 1-1.7z',
+    lock: 'M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z',
+    check: 'M9.5 17.5 4 12l1.8-1.8 3.7 3.7 8.7-8.7L20 7z',
+    star: 'M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3L7.3 13.6 2.3 9l6.8-.8z',
+    ship: 'M3 15h18l-2 5H5zm3-6 6-5 6 5v6H6zm4 6v-5h4v5z',
+    diamond: 'M12 2 22 12 12 22 2 12z',
+    play: 'M7 4v16l13-8z',
+    search: 'M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z',
+    cart: 'M7 4h13l-2 8H8.5L7 18h11v2H5.2L8 9H5V7h2zM9 20a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z'
+  };
+  var TYPE_ICON = { army: 'star', rush: 'bolt', export: 'ship', special: 'diamond' };
+
+  /* ---------- runtime state ---------- */
+  var state = null;
+  var screen = 'title';
+  var tab = 'factory';
+  var factoryId = 'panzer';
+  var lineIdx = 0;
+  var researchFactory = 'panzer';
+  var hall = 'panzer';
+  var view = null;
+  var modal = null;
+  var modalQueue = [];
+  var settings = { sound: true, motion: true };
+  var needsRender = false;
+  var lastFactorySig = '';
+  var lastSeenLogT = 0;
+  var lastFrame = 0, lastRealAt = 0, lastAutoAt = 0, lastHudAt = 0, titleLastAt = 0;
+  var pointerHeld = false, lastPointerAt = -1e9;
+  var swReg = null, reloading = false, saveWarned = false, audioCtx = null;
+
+  /* ---------- tiny helpers ---------- */
+  function el(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s === undefined || s === null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function fmtInt(n) {
+    n = Math.round(Number(n) || 0);
+    var s = String(Math.abs(n)), out = '';
+    while (s.length > 3) { out = ',' + s.slice(-3) + out; s = s.slice(0, -3); }
+    return (n < 0 ? '-' : '') + s + out;
+  }
+  function money(n) { n = Math.floor(Number(n) || 0); return (n < 0 ? '-$' : '$') + fmtInt(Math.abs(n)); }
+  function signedMoney(n) { n = Math.round(Number(n) || 0); return (n > 0 ? '+$' : (n < 0 ? '-$' : '$')) + fmtInt(Math.abs(n)); }
+  function fmt1(n) { return (Math.round(n * 10) / 10).toFixed(1); }
+  function fmtClean(n) { return String(Math.round(n * 100) / 100); }
+  function cycleTime(v, tier) { return H.buildTime(v, tier) / 4; }
+  function effCycle(v, line, tier) { return effBuildTime(v, line, tier) / 4; }
+  function fmtSec(s) {
+    s = Math.max(0, Math.ceil(s));
+    if (s < 60) return s + 's';
+    var m = Math.floor(s / 60), r = s % 60;
+    if (m < 60) return m + 'm ' + (r < 10 ? '0' : '') + r + 's';
+    var h = Math.floor(m / 60); m = m % 60;
+    return h + 'h ' + (m < 10 ? '0' : '') + m + 'm';
+  }
+  function fmtTime(s) {
+    s = Math.max(0, Math.round(Number(s) || 0));
+    if (s < 60) return s + 's';
+    var m = Math.floor(s / 60), r = s % 60;
+    if (m < 60) return m + 'm ' + (r < 10 ? '0' : '') + r + 's';
+    var h = Math.floor(m / 60); m = m % 60;
+    return h + 'h ' + (m < 10 ? '0' : '') + m + 'm';
+  }
+  function clampPct(x) { return Math.max(0, Math.min(100, Math.round(x * 100))); }
+  function ico(name) { return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="' + (ICONS[name] || ICONS.check) + '"/></svg>'; }
+  function facingFor(v) { return v.art && v.art.t === 'tank' ? -1 : 1; }
+  function starsHtml(b) { b = Math.max(0, Math.min(3, b | 0)); return '<b>' + new Array(b + 1).join('★') + '</b>' + new Array(3 - b + 1).join('☆'); }
+  function chapterLabel(n) { var c = CHAPTERS[(n || 1) - 1]; return 'Chapter ' + c.n + ' · ' + c.name; }
+
+  /* ---------- settings & storage ---------- */
+  function loadSettings() {
+    var s = null;
+    try { s = JSON.parse(storageGet(SKEY) || 'null'); } catch (e) { s = null; }
+    var reduce = false;
+    try { reduce = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e2) { reduce = false; }
+    settings = { sound: s && typeof s.sound === 'boolean' ? s.sound : true, motion: s && typeof s.motion === 'boolean' ? s.motion : !reduce };
+  }
+  function saveSettings() { storageSet(SKEY, JSON.stringify(settings)); }
+  function storageGet(k) { try { return root.localStorage.getItem(k); } catch (e) { return null; } }
+  function storageSet(k, v) { try { root.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function storageRemove(k) { try { root.localStorage.removeItem(k); } catch (e) { /* ignore */ } }
+
+  function saveGame() {
+    if (!state) return;
+    try {
+      state.savedAt = Date.now();
+      var data = E.serialize(state);
+      var prev = storageGet(KEY);
+      if (prev && prev !== data) {
+        try {
+          var p = JSON.parse(prev);
+          if (p && p.game === 'arsenal' && p.state) p = p.state;
+          if (E.validateState(p).ok) storageSet(BKEY, prev);
+        } catch (e0) { /* old save is not valid, so it is not copied to backup */ }
+      }
+      if (!storageSet(KEY, data)) {
+        if (!saveWarned) { saveWarned = true; toast('Could not save on this device. Use Export to keep a copy.', 'warn'); }
+      }
+    } catch (e) {
+      if (!saveWarned) { saveWarned = true; toast('Could not save on this device. Use Export to keep a copy.', 'warn'); }
+    }
+  }
+
+  function loadFromStorage() {
+    var main = storageGet(KEY), bak = storageGet(BKEY);
+    if (main) {
+      try { return { state: E.deserialize(main), fromBackup: false }; } catch (e) { /* try the backup */ }
+    }
+    if (bak) {
+      try { return { state: E.deserialize(bak), fromBackup: true }; } catch (e2) { /* nothing valid */ }
+    }
+    return null;
+  }
+
+  function normalizeLoadedState() {
+    if (!state.flags || typeof state.flags !== 'object') state.flags = { started: true, introSeen: true };
+    state.flags.started = true;
+    if (typeof state.flags.seenChapter !== 'number') state.flags.seenChapter = state.chapter;
+    if (!FACTORIES[factoryId] || !state.factories[factoryId] || !state.factories[factoryId].unlocked) factoryId = 'panzer';
+    if (!state.factories[factoryId].lines[lineIdx]) lineIdx = 0;
+    if (!FACTORIES[researchFactory] || !state.factories[researchFactory].unlocked) researchFactory = 'panzer';
+    if (!FACTORIES[hall] || !state.factories[hall].unlocked) hall = 'panzer';
+  }
+
+  /* ---------- toasts & sound ---------- */
+  function toast(text, kind) {
+    var host = el('toast-root'); if (!host) return;
+    while (host.children.length >= 2) host.removeChild(host.firstChild);
+    var d = document.createElement('div');
+    d.className = 'toast' + (kind ? ' toast--' + kind : '');
+    d.textContent = text;
+    host.appendChild(d);
+    setTimeout(function () { d.classList.add('out'); }, 2300);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 2600);
+  }
+
+  function tone(freq, dur, delay, type, vol) {
+    if (!settings.sound) return;
+    try {
+      if (!audioCtx) {
+        var AC = root.AudioContext || root.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var t0 = audioCtx.currentTime + (delay || 0);
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type || 'triangle'; o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol || 0.035, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t0); o.stop(t0 + dur + 0.02);
+    } catch (e) { /* sound is optional */ }
+  }
+  function blip(kind) {
+    if (!settings.sound) return;
+    if (kind === 'cash') { tone(880, 0.09, 0, 'triangle', 0.03); tone(1245, 0.12, 0.06, 'triangle', 0.028); }
+    else if (kind === 'good') { tone(523, 0.11, 0, 'triangle', 0.035); tone(659, 0.11, 0.09, 'triangle', 0.035); tone(784, 0.18, 0.18, 'triangle', 0.038); }
+    else if (kind === 'gold') { tone(659, 0.1, 0, 'square', 0.022); tone(880, 0.1, 0.08, 'square', 0.022); tone(1175, 0.2, 0.16, 'triangle', 0.035); }
+    else if (kind === 'buy') { tone(520, 0.07, 0, 'triangle', 0.035); tone(700, 0.09, 0.05, 'triangle', 0.03); }
+    else if (kind === 'warn') { tone(233, 0.16, 0, 'sawtooth', 0.02); }
+    else { tone(760, 0.045, 0, 'triangle', 0.024); }
+  }
+
+  /* ---------- modals ---------- */
+  function openModal(html, kind, data) {
+    modal = { kind: kind || '', data: data || {} };
+    var xBtn = kind === 'chapter' || kind === 'away' || kind === 'intro' ? '' : '';
+    el('modal-root').innerHTML = '<div class="modal-backdrop" data-act="close-modal"><div class="modal ' + (modalWide(kind) ? 'modal--wide' : '') + '" role="dialog" aria-modal="true">' + html + '</div></div>';
+    document.body.classList.add('modal-open');
+    if (kind === 'chapter' && data && data.n) {
+      if ((state.flags.seenChapter || 1) < data.n) state.flags.seenChapter = data.n;
+    }
+    return xBtn;
+  }
+  function modalWide(kind) { return kind === 'spec'; }
+  function clearModal() {
+    modal = null;
+    el('modal-root').innerHTML = '';
+    document.body.classList.remove('modal-open');
+  }
+  function closeModal() {
+    if (!modal) return;
+    clearModal();
+    if (modalQueue.length) { flushQueue(); return; }
+    if (screen === 'game' && state) { saveGame(); renderAll(); }
+  }
+  function flushQueue() {
+    if (modal || !modalQueue.length) return;
+    var item = modalQueue.shift();
+    /* GDD 16: the shift report is the only pop-up. Chapters are toasts, so nothing else is queued. */
+    if (item.kind === 'away') openAwayModal(item.report, item.capped);
+    else openModal(item.html, item.kind, item.data);
+  }
+  function queueModal(item) {
+    modalQueue.push(item);
+    if (!modal) flushQueue();
+  }
+
+  /* ---------- welcome back, chapters, intro ---------- */
+  /* GDD 14: the offline formula, printed verbatim in game (shift report and settings). */
+  var IDLE_FORMULA = 'Your factory is simulated exactly while you are away. The first 12 hours away earn at 100% of your factory\'s normal rate. From 12 to 48 hours, earnings continue at 50%. Beyond 48 hours, production pauses with your yards full — nothing is lost, and the shift report tells you exactly what was made, sold and finished. There is no other multiplier, and watching anything never changes it.';
+
+  function applyAway(seconds) {
+    seconds = Number(seconds);
+    if (!state || !isFinite(seconds) || seconds <= 0.5) return null;
+    var before = E.shiftSummary(state);
+    var res = E.advance(state, seconds, { offline: true });
+    var after = E.shiftSummary(state);
+    lastSeenLogT = state.simTime;
+    needsRender = true;
+    var report = E.awayReport(before, after, seconds);
+    report.fullSec = res.fullSec || 0; report.halfSec = res.halfSec || 0; report.pausedSec = res.pausedSec || 0;
+    if (after.chapterNow > before.chapterNow) {
+      toast('Chapter ' + after.chapterNow + ' is open: ' + CHAPTERS[after.chapterNow - 1].name + '.', 'gold');
+      blip('gold');
+    }
+    /* GDD 15: shift report on return after 15 minutes or more away. Absences under 15 minutes skip it. */
+    if (seconds >= SIM.REPORT_AWAY_MIN) {
+      modalQueue.push({ kind: 'away', report: report, capped: !!res.capped });
+    }
+    saveGame();
+    if (!modal) flushQueue();
+    return { res: res, report: report, before: before, after: after };
+  }
+  function awayModelList(built) {
+    var arr = [];
+    for (var id in built) if (built[id] > 0 && VEH[id]) arr.push([VEH[id].name, built[id]]);
+    arr.sort(function (a, b) { return b[1] - a[1]; });
+    arr = arr.slice(0, 4);
+    return arr.map(function (x) { return fmtInt(x[1]) + ' ' + x[0]; }).join(', ');
+  }
+  function clockHm(simSec) {
+    var m = Math.floor(Math.max(0, simSec) / 60), h = Math.floor(m / 60), mm = m % 60;
+    return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm;
+  }
+  function awayModalHtml(rep, capped) {
+    var awayTxt = fmtTime(rep.time);
+    var shipped = rep.soldTotal + rep.deliveredTotal;
+    var rows = '';
+    var produced = awayModelList(rep.built);
+    rows += repRow('Produced', rep.builtTotal ? fmtInt(rep.builtTotal) + ' vehicles' + (produced ? ' (' + produced + ')' : '') : 'Nothing built');
+    rows += repRow('Sold at market', rep.soldTotal ? fmtInt(rep.soldTotal) + ' vehicles · ' + money(rep.marketCash) + ' gross' : 'None');
+    if (rep.deliveredTotal > 0) rows += repRow('Sent to orders', fmtInt(rep.deliveredTotal) + ' vehicles · ' + money(rep.contractCash) + ' gross');
+    rows += repRow('Contracts completed', fmtInt(rep.contractsDone) + (rep.contractBonus > 0 ? ' (+' + money(rep.contractBonus) + ' bonus)' : ''));
+    if (rep.contractsExpired > 0) rows += repRow('Contracts expired', fmtInt(rep.contractsExpired) + ' (no penalty)');
+    rows += repRow('Research completed', fmtInt(rep.researchDone));
+    if (rep.yardPauseAt > 0) rows += repRow('Yard status', 'Sale yard full at ' + clockHm(rep.yardPauseAt) + ' — lines paused at final assembly');
+    if (rep.halfSec > 0) rows += repRow('Rate after 12 h', '50% until 48 h');
+    if (rep.pausedSec > 0) rows += repRow('After 48 h', 'Production paused, nothing lost (' + fmtTime(rep.pausedSec) + ')');
+    var cells = '';
+    cells += '<div class="rep-cell ' + (rep.netCash > 0 ? 'good' : (rep.netCash < 0 ? 'bad' : '')) + '"><b>' + signedMoney(rep.netCash) + '</b><span>Net cash</span></div>';
+    cells += '<div class="rep-cell"><b>' + fmtInt(rep.builtTotal) + '</b><span>Produced</span></div>';
+    cells += '<div class="rep-cell"><b>' + fmtInt(shipped) + '</b><span>Sold</span></div>';
+    cells += '<div class="rep-cell"><b>' + fmtInt(rep.contractsDone) + '</b><span>Orders done</span></div>';
+    var quiet = rep.builtTotal === 0 && rep.income === 0;
+    return '<div class="modal-head"><div><div class="modal-kicker">Shift report</div><div class="modal-title">Away ' + esc(awayTxt) + '</div></div></div>' +
+      '<div class="modal-body">' +
+      '<div class="away-icon">' + ico('clock') + '</div>' +
+      '<p style="text-align:center">Your works kept running for <b>' + esc(awayTxt) + '</b>.' + (capped ? ' The first 48 hours ran; the rest is paused.' : '') + '</p>' +
+      (quiet ? '<p class="small muted" style="text-align:center">The floor was quiet. Check steel, power and crew.</p>' : '') +
+      '<div class="rep-grid">' + cells + '</div>' +
+      (rows ? '<div>' + rows + '</div>' : '') +
+      '<p class="small muted">' + esc(IDLE_FORMULA) + '</p>' +
+      '<div class="modal-actions"><button type="button" class="btn btn-primary btn-big" data-act="modal-close">Collect and continue</button></div>' +
+      '</div>';
+  }
+  function repRow(label, value) {
+    return '<div class="rep-row"><span>' + esc(label) + '</span><b>' + esc(value) + '</b></div>';
+  }
+  function openAwayModal(rep, capped) {
+    openModal(awayModalHtml(rep, capped), 'away');
+  }
+
+  function chapterUnlocks(n) {
+    var ch = CHAPTERS[n - 1], out = [];
+    if (n === 2) {
+      out.push('<b>Allied Armor Works</b> opens. Build tanks for the Soviet Union, Britain, the United States and France.');
+      out.push('<b>Research slot 2</b> is for sale for $850.');
+      out.push('<b>Special orders</b> can now appear for Mk II vehicles and better.');
+    } else if (n === 3) {
+      out.push('<b>Sky Foundry</b> opens. Build fighters and bombers.');
+      out.push('A second hall in the <b>Museum</b> opens.');
+    } else if (n === 4) {
+      out.push('<b>Naval Yard</b> opens. Build destroyers, carriers, submarines and battleships.');
+    } else if (n === 5) {
+      out.push('A <b>third line</b> can be opened in every works.');
+      out.push('<b>Research slot 3</b> is for sale for $7,500.');
+      out.push('<b>Final designs</b> join every works at the top of the tree.');
+    }
+    return out.map(function (t) { return '<div>' + ico('check') + '<span>' + t + '</span></div>'; }).join('');
+  }
+  function chapterModalHtml(n) {
+    var ch = CHAPTERS[n - 1];
+    return '<div class="chapter-card">' +
+      '<div class="chapter-kicker">Chapter ' + n + ' unlocked · ' + esc(ch.tag) + '</div>' +
+      '<div class="chapter-title">' + esc(ch.name) + '</div>' +
+      '<p class="chapter-blurb">' + esc(ch.blurb) + '</p>' +
+      '<div class="chapter-unlocks">' + chapterUnlocks(n) + '</div>' +
+      '</div>' +
+      '<div class="modal-actions"><button type="button" class="btn btn-primary btn-big" data-act="modal-close">' + (n === 5 ? 'Finish the war' : 'On to Chapter ' + n) + '</button></div>';
+  }
+  function openChapterModal(n) {
+    if (!n || n < 2 || n > 5) return;
+    openModal(chapterModalHtml(n), 'chapter', { n: n });
+    blip('gold');
+  }
+
+  function introModalHtml() {
+    return '<div class="chapter-card">' +
+      '<div class="chapter-kicker">Chapter 1 · 1939</div>' +
+      '<div class="chapter-title">Welcome to the Panzer Works</div>' +
+      '<p class="chapter-blurb">Germany needs tanks. You have $150, 40 steel and one empty line. Three steps to your first sale:</p>' +
+      '<div class="chapter-unlocks">' +
+      '<div><b>1</b><span>Open <b>Research</b> and start the Panzer II. It takes 6 seconds.</span></div>' +
+      '<div><b>2</b><span>Pick the Panzer II for <b>Line 1</b>. Four stations work at once: the first rolls off in 10 seconds, then one every 2.5 seconds.</span></div>' +
+      '<div><b>3</b><span>Accept an order on the <b>Orders</b> board. Orders pay more than the open market.</span></div>' +
+      '</div></div>' +
+      '<div class="modal-actions"><button type="button" class="btn btn-primary btn-big" data-act="modal-close">Start the shift</button></div>' +
+      '<div style="text-align:center;margin-top:4px"><button type="button" class="linkbtn" data-act="open-howto" style="color:var(--orange-2)">How to Play</button></div>';
+  }
+
+  function howtoModalHtml() {
+    return '<div class="modal-head"><div><div class="modal-kicker">Field manual</div><div class="modal-title">How to Play</div></div><button type="button" class="modal-x" data-act="modal-close" aria-label="Close">×</button></div>' +
+      '<div class="modal-body">' +
+      '<ol class="how-list">' +
+      '<li><b>Research a vehicle.</b> Open the Research tab and start a blueprint. It takes time in a research slot. You start with one slot.</li>' +
+      '<li><b>Pick a model for a line.</b> On the Factory tab, tap the model button and pick a researched vehicle. Four stations work on it at the same time, so a vehicle rolls off every quarter of its build time.</li>' +
+      '<li><b>Keep steel in the store.</b> Each vehicle uses steel. Buy a steel lot for cash, or open the steel mill so steel comes in by itself.</li>' +
+      '<li><b>Vehicles roll to the sale point.</b> They sell on the open market for cash, or fill an active order for more money and Rep.</li>' +
+      '<li><b>Take orders.</b> Accept orders on the Orders tab and finish them before the clock runs out. Each delivery pays cash. Finishing pays a bonus and Rep.</li>' +
+      '<li><b>Grow the works.</b> Spend cash on power, crew, tooling and new lines. Low power or short crew slow every line.</li>' +
+      '<li><b>Upgrade to Mk II and Mk III.</b> Each mark sells for more, takes more time and steel, and changes how the vehicle looks.</li>' +
+      '<li><b>Fill the Museum.</b> Research a vehicle to find it. Build it at Mk I, Mk II and Mk III to fill its stand. Each hall gives cash, speed and order bonuses.</li>' +
+      '<li><b>Rep unlocks chapters.</b> New chapters open new works, new vehicles, more research slots and the last designs.</li>' +
+      '<li><b>The works never stop.</b> Close the game and your lines keep building, for up to 7 days. Come back to a full report.</li>' +
+      '<li><b>Your save stays on your phone.</b> The game saves by itself. Use Settings to back up, import or delete your save. No ads. No purchases. Plays offline.</li>' +
+      '</ol>' +
+      '<div class="modal-actions"><button type="button" class="btn btn-primary btn-big" data-act="modal-close">Got it</button></div></div>';
+  }
+  function openHowtoModal() {
+    openModal(howtoModalHtml(), 'howto');
+  }
+
+  /* ---------- log events (toasts, sale pops, chapter cards) ---------- */
+  function processNewLog() {
+    if (!state) return;
+    var log = state.log || [];
+    var fresh = [];
+    for (var i = 0; i < log.length; i++) {
+      if (log[i].t > lastSeenLogT + 1e-9) fresh.push(log[i]);
+    }
+    if (fresh.length) {
+      for (var j = 0; j < fresh.length; j++) handleLogEntry(fresh[j]);
+      needsRender = true;
+    }
+    lastSeenLogT = state.simTime;
+  }
+  function handleLogEntry(en) {
+    if (!en || !en.kind) return;
+    var v = en.model ? VEH[en.model] : null;
+    if (en.kind === 'sale') {
+      if (tab === 'factory' && view && v && v.factory === factoryId) {
+        view.pop('+$' + fmtInt(en.amount), '#ffe08a', 430 - (view.pops.length % 3) * 26, 148 + (view.pops.length % 4) * 15);
+        if (freshSoundOk()) blip('cash');
+      }
+    } else if (en.kind === 'deliver') {
+      if (tab === 'factory' && view && v && v.factory === factoryId) {
+        view.pop('Order +$' + fmtInt(en.amount), '#a8e6b0', 430 - (view.pops.length % 3) * 26, 148 + (view.pops.length % 4) * 15);
+      }
+      blip('buy');
+    } else if (en.kind === 'contractDone') {
+      toast('Order done! Bonus $' + fmtInt(en.amount) + ' · Rep +' + en.rep, 'gold');
+      if (tab === 'factory' && view && v && v.factory === factoryId) view.pop('Order done +$' + fmtInt(en.amount), '#ffd27a', 430 - (view.pops.length % 3) * 26, 136 + (view.pops.length % 4) * 15);
+      blip('gold');
+    } else if (en.kind === 'expire') {
+      toast(en.text, 'warn');
+      blip('warn');
+    } else if (en.kind === 'research' && en.research) {
+      toast('Blueprint ready: ' + VEH[en.research].name, 'good');
+      blip('good');
+    } else if (en.kind === 'tier' && en.research) {
+      toast('Upgrade ready: ' + VEH[en.research].name + ' ' + TIERS[en.tier].name, 'gold');
+      blip('gold');
+    } else if (en.kind === 'line' && en.factory) {
+      if (en.text && en.text.indexOf('now builds') >= 0) toast(en.text, 'good');
+    } else if (en.kind === 'chapter') {
+      var n = en.chapter || 0;
+      if (n > (state.flags.seenChapter || 1)) {
+        state.flags.seenChapter = n;
+        /* GDD 16: no pop-ups except the shift report. A new chapter is a toast, not a modal. */
+        toast('Chapter ' + n + ' is open: ' + CHAPTERS[n - 1].name + '.', 'gold');
+        blip('gold');
+      }
+    } else if (en.kind === 'yardFull') {
+      toast('Sale yard is full. Lines pause at final assembly.', 'warn');
+      blip('warn');
+    }
+  }
+  var soundGateAt = 0;
+  function freshSoundOk() {
+    var now = performance.now();
+    if (now - soundGateAt < 900) return false;
+    soundGateAt = now;
+    return true;
+  }
+
+  /* ---------- title screen ---------- */
+  function renderTitle() {
+    var loaded = loadFromStorage();
+    var has = !!(loaded && loaded.state);
+    var btn = el('btn-start'), nb = el('btn-new'), box = el('title-save');
+    if (btn) btn.textContent = has ? 'Continue Shift' : 'Start Shift';
+    if (nb) nb.hidden = !has;
+    if (box) {
+      if (has) {
+        var s = loaded.state;
+        box.hidden = false;
+        box.innerHTML = '<div><b>Shift ' + (s.shiftNo || 1) + ' · ' + esc(chapterLabel(s.chapter)) + '</b><span>Cash ' + money(s.cash) + ' · Rep ' + fmtInt(s.rep) + ' · ' + esc(fmtTime(s.stats.playSec || 0)) + ' played</span></div>';
+      } else {
+        box.hidden = true; box.innerHTML = '';
+      }
+    }
+    var ver = el('title-version');
+    if (ver) ver.textContent = VERSION;
+  }
+  function showTitle() {
+    screen = 'title';
+    state = null; view = null; needsRender = false;
+    clearModal(); modalQueue = [];
+    el('screen-game').hidden = true;
+    el('screen-title').hidden = false;
+    renderTitle();
+    try { root.scrollTo(0, 0); } catch (e) { /* ignore */ }
+  }
+
+  /* ---------- start / continue ---------- */
+  function enterGame() {
+    screen = 'game';
+    el('screen-title').hidden = true;
+    el('screen-game').hidden = false;
+    var now = performance.now();
+    lastFrame = now; lastRealAt = Date.now(); lastAutoAt = now; lastHudAt = 0;
+    lastSeenLogT = state.simTime;
+    try { root.scrollTo(0, 0); } catch (e) { /* ignore */ }
+    renderAll();
+    needsRender = false;
+  }
+  function startNewGame() {
+    state = E.newGame(Date.now());
+    state.flags.started = true;
+    state.flags.seenChapter = 1;
+    state.flags.introSeen = true;
+    factoryId = 'panzer'; lineIdx = 0; tab = 'factory'; researchFactory = 'panzer'; hall = 'panzer';
+    modalQueue = [];
+    saveGame();
+    enterGame();
+    /* GDD 16: no pop-ups except the shift report. The first step shows as the hint card on the factory floor. */
+    toast('New works open. Start the Panzer II blueprint.', 'good');
+  }
+  function onTitleStart() {
+    var loaded = loadFromStorage();
+    if (!loaded || !loaded.state) { modalQueue = []; startNewGame(); return; }
+    state = loaded.state;
+    normalizeLoadedState();
+    factoryId = 'panzer'; lineIdx = 0; tab = 'factory';
+    researchFactory = 'panzer';
+    hall = 'panzer';
+    modalQueue = [];
+    enterGame();
+    var elapsed = (Date.now() - (state.savedAt || Date.now())) / 1000;
+    if (elapsed > 1.5) applyAway(elapsed); else saveGame();
+    if (loaded.fromBackup) toast('Main save was damaged. The backup was loaded.', 'warn');
+  }
+
+  /* ---------- HUD, dots, chapters ---------- */
+  function anySteelShort() {
+    if (!state) return false;
+    for (var fi = 0; fi < FACTORY_ORDER.length; fi++) {
+      var f = state.factories[FACTORY_ORDER[fi]];
+      if (!f || !f.unlocked) continue;
+      for (var li = 0; li < f.lines.length; li++) {
+        var l = f.lines[li];
+        if (!l.model || l.stations[0]) continue;
+        if (state.steel < H.steelCost(VEH[l.model], l.tier || 1) - 1e-9) return true;
+      }
+    }
+    return false;
+  }
+  /* GDD 16: one line naming the soonest finish (research, tier or order) with its time. */
+  function nextFinishInfo() {
+    if (!state) return '';
+    var best = null;
+    for (var i = 0; i < state.research.active.length; i++) {
+      var r = state.research.active[i];
+      var sec = Math.max(0, r.remaining);
+      if (!best || sec < best.sec) best = { sec: sec, text: r.label + ' research' };
+    }
+    for (var j = 0; j < state.contracts.active.length; j++) {
+      var c = state.contracts.active[j];
+      var left = Math.max(0, c.endsAt - state.simTime);
+      if (!best || left < best.sec) best = { sec: left, text: CT[c.type].name + ' ends' };
+    }
+    if (!best) return 'Next finish: none. Start research or take an order.';
+    return 'Next finish: ' + best.text + ' · ' + fmtTime(best.sec);
+  }
+  function renderHud() {
+    if (!state) return;
+    var host = el('hud-res'); if (!host) return;
+    var pwNeed = E.powerNeed(state), pwSup = E.powerSupply(state);
+    var crNeed = E.workersNeed(state);
+    var chTxt = el('hud-chapter'); if (chTxt) chTxt.textContent = chapterLabel(state.chapter);
+    var repNext = state.chapter < 5 ? '<small>/' + fmtInt(CHAPTERS[state.chapter].rep) + '</small>' : '';
+    /* GDD 16: cash and cash-per-hour always; steel, power and crew show only when within 15% of a cap (or short). */
+    var cap = E.steelCap(state);
+    var steelNear = state.steel >= cap * 0.85 || anySteelShort();
+    var pwNear = pwSup > 0 && (pwNeed >= pwSup * 0.85 || pwNeed > pwSup);
+    var crNear = state.workers > 0 && (state.workers - crNeed <= state.workers * 0.15 || crNeed > state.workers);
+    var html = '';
+    html += '<div class="res res--cash"><span class="res__label">Cash</span><span class="res__val">' + money(state.cash) + '</span><small class="res__rate" id="hud-rate">$' + fmtInt(E.incomePerHour(state)) + '/h</small></div>';
+    html += '<div class="res"><span class="res__label">Rep</span><span class="res__val">' + fmtInt(Math.floor(state.rep)) + repNext + '</span></div>';
+    html += '<div class="res' + (anySteelShort() ? ' res--warn' : '') + '"' + (steelNear ? '' : ' hidden') + '><span class="res__label">Steel</span><span class="res__val">' + Math.floor(state.steel) + '<small>/' + cap + '</small></span></div>';
+    html += '<div class="res' + (pwNeed > pwSup ? ' res--warn' : '') + '"' + (pwNear ? '' : ' hidden') + '><span class="res__label">Power</span><span class="res__val">' + pwNeed + '<small>/' + pwSup + '</small></span></div>';
+    html += '<div class="res' + (crNeed > state.workers ? ' res--warn' : '') + '"' + (crNear ? '' : ' hidden') + '><span class="res__label">Crew</span><span class="res__val">' + crNeed + '<small>/' + state.workers + '</small></span></div>';
+    host.innerHTML = html;
+    var nf = el('next-finish'); if (nf) nf.textContent = nextFinishInfo();
+    var ml = el('tab-museum-label');
+    if (ml) ml.textContent = 'Museum ' + clampPct(E.progressStats(state, ROSTER).ratio) + '%';
+  }
+  function canResearchNow() {
+    if (!state) return false;
+    if (state.research.active.length >= state.researchSlots) return false;
+    for (var i = 0; i < ROSTER.length; i++) {
+      var v = ROSTER[i];
+      if (state.chapter < v.ch || state.rep < v.rep) continue;
+      var done = state.research.done[v.id] || 0;
+      if (done < 1 && !E.isResearching(state, 'vehicle', v.id, 0)) return true;
+      if (done >= 1 && done < 3) {
+        var nx = done + 1;
+        if (!E.isResearching(state, 'tier', v.id, nx) && state.cash >= H.tierCost(v, nx)) return true;
+      }
+    }
+    return false;
+  }
+  /* GDD 16: no red-dot badges except completable contracts. The Contracts badge counts open orders. */
+  function tickDots() {
+    if (!state) return;
+    var bc = el('badge-contracts');
+    if (bc) {
+      var n = state.contracts.active.length;
+      bc.hidden = !(n > 0 && tab !== 'contracts');
+      bc.textContent = n ? String(n) : '';
+    }
+  }
+
+  /* ---------- primary render ---------- */
+  function renderAll() {
+    if (screen !== 'game' || !state) return;
+    renderHud();
+    tickDots();
+    renderTab();
+  }
+  function renderTab() {
+    if (!state || screen !== 'game') return;
+    /* GDD 16: four tabs only — Factory, Research, Contracts, Museum. */
+    var tabs = ['factory', 'contracts', 'research', 'museum'];
+    for (var i = 0; i < tabs.length; i++) {
+      var sec = el('tab-' + tabs[i]);
+      if (!sec) continue;
+      if (tabs[i] === tab) sec.hidden = false;
+      else { sec.hidden = true; sec.innerHTML = ''; }
+    }
+    var rootEl = el('tab-' + tab);
+    if (!rootEl) return;
+    if (tab === 'factory') renderFactory(rootEl);
+    else if (tab === 'contracts') renderContracts(rootEl);
+    else if (tab === 'research') renderResearch(rootEl);
+    else if (tab === 'museum') renderMuseum(rootEl);
+    var btns = document.querySelectorAll('.tabbtn');
+    for (var b = 0; b < btns.length; b++) {
+      var on = btns[b].getAttribute('data-tab') === tab;
+      btns[b].classList.toggle('active', on);
+      if (on) btns[b].setAttribute('aria-current', 'page'); else btns[b].removeAttribute('aria-current');
+    }
+    paintTabArt(rootEl);
+    if (tab === 'factory') initViewForCanvas(rootEl); else view = null;
+    if (tab === 'factory') lastFactorySig = factorySig();
+  }
+
+  /* ---------- live loop & auto refresh ---------- */
+  function loop(ts) {
+    root.requestAnimationFrame(loop);
+    if (screen === 'title') {
+      if (ts - titleLastAt > 33) {
+        titleLastAt = ts;
+        var tc = el('title-canvas');
+        if (tc && V && V.drawTitleScene) V.drawTitleScene(tc, ts, { motion: settings.motion });
+      }
+      return;
+    }
+    if (!state) return;
+    var nowMs = ts;
+    if (document.hidden) { lastFrame = nowMs; return; }
+
+    /* live simulation */
+    var dt = (nowMs - lastFrame) / 1000;
+    lastFrame = nowMs;
+    var wallElapsed = (Date.now() - lastRealAt) / 1000;
+    if (dt > 4 || wallElapsed > 6) {
+      /* The page was frozen or the phone slept. Catch up with the same offline simulation. */
+      lastRealAt = Date.now();
+      if (wallElapsed > 1.5) applyAway(wallElapsed);
+    } else if (dt > 0) {
+      E.advance(state, dt, { offline: false });
+      lastRealAt = Date.now();
+      processNewLog();
+    }
+
+    /* HUD */
+    if (nowMs - lastHudAt > 200) { lastHudAt = nowMs; renderHud(); }
+
+    /* the living factory floor */
+    if (tab === 'factory' && view) {
+      if (view.canvas.clientWidth && view.cssW !== view.canvas.clientWidth) view.resize();
+      view.draw(state, factoryId, lineIdx, nowMs, { motion: settings.motion });
+    }
+
+    /* soft refresh of the open tab */
+    if (nowMs - lastAutoAt > 1000) {
+      lastAutoAt = nowMs;
+      if (!modal && !pointerHeld && nowMs - lastPointerAt > 650) {
+        tickDots();
+        if (tab === 'factory') {
+          var sig = factorySig();
+          if (needsRender || sig !== lastFactorySig) { needsRender = false; renderTab(); }
+          else syncFactoryLive();
+        } else {
+          needsRender = false;
+          renderTab();
+        }
+      }
+    }
+  }
+
+/* ============================ factory tab ============================ */
+  function ensureFactorySelection() {
+    if (!state) return;
+    if (!FACTORIES[factoryId] || !state.factories[factoryId] || !state.factories[factoryId].unlocked) factoryId = 'panzer';
+    if (!state.factories[factoryId].lines[lineIdx]) lineIdx = 0;
+  }
+  function curLine() { ensureFactorySelection(); return state.factories[factoryId].lines[lineIdx] || null; }
+
+  function marketChipHtml(v, tier) {
+    var price = E.marketPrice(state, v.id, tier);
+    var pct = E.marketFactorPct(state, v.id);
+    var cls = pct > 0 ? 'up' : (pct < 0 ? 'down' : '');
+    var sign = pct > 0 ? '+' : (pct < 0 ? '−' : '');
+    var margin = price - H.unitCost(v, tier);
+    return 'Market <b>$' + fmtInt(price) + '</b> <span>cost $' + fmtInt(H.unitCost(v, tier)) + ' · margin $' + fmtInt(margin) + '</span>';
+  }
+  function trendText(id) {
+    var pct = E.marketFactorPct(state, id);
+    return (pct > 0 ? '+' : (pct < 0 ? '−' : '')) + Math.abs(pct) + '%';
+  }
+  function effBuildTime(v, line, tier) {
+    var speed = Math.max(0.05, E.speedFactor(state) * (1 + E.bonuses(state).speed));
+    return H.buildTime(v, tier) * E.toolFactor(line || { tooling: 0 }) / speed;
+  }
+  function modelMeta(v, line, tier) {
+    return 'Cycle ' + fmt1(effCycle(v, line, tier)) + 's · Steel ' + H.steelCost(v, tier) + ' · Sells ~$' + fmtInt(E.marketPrice(state, v.id, tier));
+  }
+  function slowReasonBits() {
+    var out = [];
+    if (!state) return out;
+    if (E.powerNeed(state) > E.powerSupply(state)) out.push('Low power.');
+    if (E.workersNeed(state) > state.workers) out.push('Short crew.');
+    return out;
+  }
+  function slowNoteText() {
+    var bits = [];
+    var pw = E.powerNeed(state), ps = E.powerSupply(state);
+    if (pw > ps) bits.push('Low power: supply ' + ps + ', need ' + pw + '.');
+    var wk = E.workersNeed(state);
+    if (wk > state.workers) bits.push('Short crew: ' + state.workers + ' of ' + wk + '.');
+    return bits.join(' ');
+  }
+  function lineStatus(line, v, tier) {
+    if (line && line.blocked) return { cls: 'pill--warn', label: 'Yard full · paused at final assembly' };
+    if (!v) return { cls: 'pill--warn', label: 'No model' };
+    var needSteel = H.steelCost(v, tier);
+    if (!line.stations[0] && state.steel < needSteel - 1e-9) return { cls: 'pill--warn', label: 'Waiting for steel' };
+    var speed = E.speedFactor(state) * (1 + E.bonuses(state).speed);
+    if (speed < 0.999) return { cls: 'pill--warn', label: 'Slow · ' + Math.round(speed * 100) + '%' };
+    return { cls: 'pill--ok', label: 'Building' };
+  }
+
+  /* Buy button with clear states. A disabled buy button always names the item and the full price. */
+  function buyBtn(act, attrs, cost, main, sub, opts) {
+    opts = opts || {};
+    var disabled = false, mainTxt = main, subTxt = sub + ' · $' + fmtInt(cost);
+    if (opts.block) {
+      disabled = true; mainTxt = opts.blockMain || 'Locked'; subTxt = opts.blockSub || (sub + ' · $' + fmtInt(cost));
+    } else if (cost > state.cash) {
+      disabled = true; mainTxt = 'Need $' + fmtInt(Math.ceil(cost - state.cash)) + ' more'; subTxt = (opts.needSub || sub) + ' · $' + fmtInt(cost);
+    }
+    return '<button type="button" class="btn btn-buy" data-act="' + act + '"' + (attrs ? ' ' + attrs : '') + (disabled ? ' disabled' : '') + '><span class="btn-main">' + esc(mainTxt) + '</span><span class="btn-sub">' + esc(subTxt) + '</span></button>';
+  }
+
+  function anyBlueprint() {
+    for (var i = 0; i < ROSTER.length; i++) if ((state.research.done[ROSTER[i].id] || 0) >= 1) return true;
+    return false;
+  }
+  function anyEmptyLine() {
+    for (var fi = 0; fi < FACTORY_ORDER.length; fi++) {
+      var fid = FACTORY_ORDER[fi], f = state.factories[fid];
+      if (!f || !f.unlocked) continue;
+      for (var li = 0; li < f.lines.length; li++) if (!f.lines[li].model) return { fid: fid, idx: li };
+    }
+    return null;
+  }
+  function tutorialHint() {
+    if (!anyBlueprint()) {
+      return { icon: '1', text: 'Open Research and start the Panzer II blueprint. Free, 30 seconds.', btn: 'Open Research', act: 'go-research', attrs: ' data-factory="panzer"', key: 'h1' };
+    }
+    var empty = anyEmptyLine();
+    if (empty) {
+      return { icon: '2', text: 'Pick a model for ' + FACTORIES[empty.fid].name + ' Line ' + (empty.idx + 1) + '. It takes the blueprint you researched.', btn: 'Pick model', act: 'hint-pick', attrs: ' data-factory="' + empty.fid + '" data-idx="' + empty.idx + '"', key: 'h2:' + empty.fid + empty.idx };
+    }
+    if (state.yard.length > 0) {
+      return { icon: '3', text: state.yard.length + (state.yard.length > 1 ? ' vehicles wait' : ' vehicle waits') + ' in the sale yard. Sell them or accept an order that needs them.', btn: 'Sell all', act: 'sell-all-yard', attrs: '', key: 'hy:' + state.yard.length };
+    }
+    if (state.stats.contractsDone === 0 && state.contracts.active.length === 0 && state.contracts.offers.length > 0) {
+      return { icon: '3', text: 'Open the Orders board and accept your first order. Orders pay more than the open market.', btn: 'Open Orders', act: 'tab', attrs: ' data-tab="contracts"', key: 'h3' };
+    }
+    var line = curLine();
+    if (line && line.model) {
+      var v = VEH[line.model], tier = line.tier || 1;
+      if (!line.stations[0] && state.steel < H.steelCost(v, tier) - 1e-9 && state.cash >= E.STEEL_LOT_COST && state.steel < E.steelCap(state) - 0.01) {
+        return { icon: '!', text: 'The line is waiting for steel. Buy a lot to keep it moving.', btn: 'Buy steel $72', act: 'buy-steel', attrs: '', key: 'hs' };
+      }
+    }
+    var slow = slowReasonBits();
+    if (slow.length) return { icon: '!', text: 'Lines run slow: ' + slow.join(' ') + ' Add power or crew below.', btn: '', act: '', attrs: '', key: 'hw:' + slow.join('') };
+    return null;
+  }
+
+  /* GDD 16: the affordability budget is cash on hand plus about 15 minutes of current income. */
+  function upgradeBudget() { return state.cash + E.incomePerHour(state) / 4; }
+  function anyLineBlockedUi() {
+    for (var fi = 0; fi < FACTORY_ORDER.length; fi++) {
+      var f = state.factories[FACTORY_ORDER[fi]];
+      if (!f || !f.unlocked) continue;
+      for (var li = 0; li < f.lines.length; li++) if (f.lines[li].blocked) return true;
+    }
+    return false;
+  }
+
+  function factorySig() {
+    if (!state) return '';
+    ensureFactorySelection();
+    var f = state.factories[factoryId], line = f.lines[lineIdx];
+    var v = line && line.model ? VEH[line.model] : null, tier = line ? (line.tier || 1) : 1;
+    var parts = [factoryId, lineIdx, f.lines.length, line ? line.model : '', tier];
+    parts.push(state.cash >= E.STEEL_LOT_COST, state.steel >= E.steelCap(state) - 0.01, !(state.steelMill >= E.MAX_MILL) && state.cash >= E.millCost(state));
+    parts.push(state.cash >= E.genCost(state), state.cash >= E.hireCost(state));
+    var ti = E.toolingInfo(state, factoryId, lineIdx); parts.push(ti.ok, ti.code || '');
+    var li = E.lineUnlockInfo(state, factoryId); parts.push(li.ok, li.code || '');
+    parts.push(!!v, v ? (H.steelCost(v, tier) <= state.steel || !!(line && line.stations[0])) : true);
+    var hint = tutorialHint(); parts.push(hint ? hint.key : '');
+    parts.push(E.powerNeed(state) > E.powerSupply(state), E.workersNeed(state) > state.workers);
+    parts.push(state.yard.length, state.yardLevel, state.autoSell ? 1 : 0, line ? (line.blocked ? 1 : 0) : 0, anyLineBlockedUi() ? 1 : 0);
+    parts.push(Math.floor(upgradeBudget() / 25), state.cash >= E.yardUpgradeCost(state) || state.yardLevel >= E.YARD_MAX_LEVEL);
+    return parts.join('|');
+  }
+
+  function upCard(icon, title, value, valueId, note, btnHtml) {
+    return '<div class="up-card"><div class="up-head"><span class="up-icon">' + ico(icon) + '</span><div class="grow"><div class="up-title">' + title + '</div><div class="up-val" id="' + valueId + '">' + value + '</div></div></div>' +
+      '<div class="up-note">' + note + '</div><div class="up-actions">' + btnHtml + '</div></div>';
+  }
+
+  function renderFactory(rootEl) {
+    ensureFactorySelection();
+    var f = state.factories[factoryId], fac = FACTORIES[factoryId];
+    var line = f.lines[lineIdx];
+    var v = line.model ? VEH[line.model] : null, tier = line.tier || 1;
+    var html = '';
+
+    html += '<div class="chip-row chip-row--wrap" role="tablist" aria-label="Factories">';
+    FACTORY_ORDER.forEach(function (fid) {
+      var fc = FACTORIES[fid], ff = state.factories[fid];
+      if (!ff.unlocked) {
+        html += '<button type="button" class="fchip locked" data-act="factory" data-factory="' + fid + '" data-locked="1">' + ico('lock') + ' ' + esc(CHIP_NAMES[fid]) + ' <small>Ch. ' + fc.chapter + '</small></button>';
+      } else {
+        html += '<button type="button" class="fchip' + (fid === factoryId ? ' active' : '') + '" data-act="factory" data-factory="' + fid + '">' + esc(CHIP_NAMES[fid]) + ' <small>' + ff.lines.length + (ff.lines.length > 1 ? ' lines' : ' line') + '</small></button>';
+      }
+    });
+    html += '</div>';
+
+    html += '<div class="chip-row" role="tablist" aria-label="Production lines">';
+    f.lines.forEach(function (l, i) {
+      var lab = l.model ? VEH[l.model].name + ' · ' + TIERS[l.tier || 1].name : 'Empty';
+      html += '<button type="button" class="fchip fchip--line' + (i === lineIdx ? ' active' : '') + '" data-act="line" data-idx="' + i + '">Line ' + (i + 1) + ' <small>' + esc(lab) + '</small></button>';
+    });
+    if (f.lines.length < 3) {
+      var ui = E.lineUnlockInfo(state, factoryId), n = f.lines.length + 1;
+      if (ui.code === 'chapter') html += '<button type="button" class="fchip fchip--add" disabled>' + ico('lock') + ' Line ' + n + ' <small>' + esc(ui.reason) + '</small></button>';
+      else if (ui.ok) html += '<button type="button" class="fchip fchip--add" data-act="line-open">+ Line ' + n + ' <small>$' + fmtInt(ui.cost) + '</small></button>';
+      else html += '<button type="button" class="fchip fchip--add" disabled>+ Line ' + n + ' <small>$' + fmtInt(ui.cost) + ' · Need $' + fmtInt(Math.ceil(ui.cost - state.cash)) + ' more</small></button>';
+    }
+    html += '</div>';
+
+    html += '<div class="stage-frame"><canvas id="factory-canvas" class="stage-canvas" aria-label="Living factory floor"></canvas>' +
+      '<span class="stage-tag">' + esc(CHIP_NAMES[factoryId]) + ' · Line ' + (lineIdx + 1) + '</span>' +
+      '<span class="stage-market" id="fx-market">' + (v ? marketChipHtml(v, tier) : '<span>Line idle</span>') + '</span></div>';
+
+    var hint = tutorialHint();
+    if (hint) {
+      html += '<div class="hint-card"><span class="hint-ic">' + esc(hint.icon) + '</span><div class="grow"><b>' + (hint.btn ? 'Next step' : 'Heads up') + '</b><span>' + esc(hint.text) + '</span></div>' +
+        (hint.btn ? '<button type="button" class="btn btn-gold btn-tiny" data-act="' + hint.act + '"' + hint.attrs + '>' + esc(hint.btn) + '</button>' : '') + '</div>';
+    }
+
+    var st = lineStatus(line, v, tier), slowNote = slowNoteText();
+    html += '<section class="panel"><div class="line-panel">';
+    html += '<div class="line-head"><h2>Line ' + (lineIdx + 1) + '</h2><span class="pill ' + st.cls + '" id="fx-line-status">' + esc(st.label) + '</span><span class="small muted" id="fx-slow-note"' + (slowNote ? '' : ' hidden') + '>' + esc(slowNote) + '</span></div>';
+
+    var artSpan = v
+      ? '<span class="model-btn__art"><canvas data-art="v" data-id="' + v.id + '" data-tier="' + tier + '" data-facing="' + facingFor(v) + '"></canvas></span>'
+      : '<span class="model-btn__art" style="display:grid;place-items:center;font-family:var(--font-display);font-size:30px;color:#a3947c">?</span>';
+    html += '<button type="button" class="model-btn" data-act="model-open">' + artSpan +
+      '<span class="model-btn__info"><span class="model-btn__name">' + (v ? esc(v.name) + '<small>' + TIERS[tier].name + '</small>' : 'Pick a model') + '</span>' +
+      '<span class="model-btn__meta" id="fx-model-meta">' + (v ? esc(modelMeta(v, line, tier)) : 'Choose a researched vehicle for this line.') + '</span></span>' +
+      '<span class="model-btn__arrow">' + (v ? 'Change' : 'Pick') + '</span></button>';
+
+    var market = v ? E.marketPrice(state, v.id, tier) : 0;
+    html += '<div class="stat-row">' +
+      '<div class="stat"><b id="fx-stat-build">' + (v ? fmt1(effCycle(v, line, tier)) + 's' : '—') + '</b><span>Cycle time</span></div>' +
+      '<div class="stat"><b id="fx-stat-market">' + (v ? '$' + fmtInt(market) : '—') + '</b><span>Market price</span></div>' +
+      '<div class="stat"><b id="fx-stat-steel">' + (v ? H.steelCost(v, tier) : '—') + '</b><span>Steel each</span></div>' +
+      '<div class="stat"><b id="fx-stat-trend">' + (v ? '$' + fmtInt(E.unitMargin(state, v.id, tier)) : '—') + '</b><span>Margin each</span></div>' +
+      '</div>';
+
+    var ti = E.toolingInfo(state, factoryId, lineIdx);
+    var toolBtn;
+    if (ti.code === 'max') toolBtn = '<button type="button" class="btn btn-buy" disabled><span class="btn-main">Top tooling level</span><span class="btn-sub">Level ' + E.MAX_TOOLING + ' of ' + E.MAX_TOOLING + '</span></button>';
+    else toolBtn = buyBtn('tooling-up', '', ti.cost, 'Upgrade tooling', 'Tooling Lv ' + (line.tooling + 1));
+    html += '<div class="divider"></div><div class="tool-row"><div class="tool-info"><b>Line tooling · level ' + line.tooling + ' of ' + E.MAX_TOOLING + '</b><span>Each level makes this line 10% faster.' + (line.tooling ? ' Now −' + (line.tooling * 10) + '% time.' : '') + '</span></div>' + toolBtn + '</div>';
+    html += '</div></section>';
+
+    /* sale yard (GDD 15): finished vehicles wait here when auto-sell is off; lines pause at final assembly when it is full */
+    var ycap = E.yardCap(state), yi = state.yard.length, yFull = yi >= ycap;
+    var yNet = 0; for (var yk = 0; yk < state.yard.length; yk++) yNet += E.marketPrice(state, state.yard[yk].model, state.yard[yk].tier || 1) - H.unitCost(VEH[state.yard[yk].model]);
+    var yHtml = '';
+    yHtml += '<section class="panel yard-panel"><div class="panel-head"><div><div class="panel-title">Sale yard · ' + yi + ' of ' + ycap + '</div><div class="panel-sub">' + (state.autoSell ? 'Auto-sell is on: each finished vehicle sells at market price right away.' : 'Auto-sell is off: finished vehicles park here. When the yard is full, lines pause at final assembly.') + '</div></div>' +
+      '<button type="button" class="fchip' + (state.autoSell ? ' active' : '') + '" data-act="toggle-autosell" aria-pressed="' + (state.autoSell ? 'true' : 'false') + '">Auto-sell: ' + (state.autoSell ? 'On' : 'Off') + '</button></div>';
+    if (yi) {
+      yHtml += '<div class="yard-row">';
+      for (var yd = 0; yd < yi; yd++) {
+        var yv = VEH[state.yard[yd].model], yt = state.yard[yd].tier || 1;
+        yHtml += '<button type="button" class="yard-item" data-act="yard-item" data-idx="' + yd + '" aria-label="Inspect ' + esc(yv.name) + ' ' + TIERS[yt].name + '"><canvas data-art="v" data-id="' + yv.id + '" data-tier="' + yt + '" data-facing="' + facingFor(yv) + '"></canvas><span class="yard-item__name">' + esc(yv.name) + '</span><span class="yard-item__meta">' + TIERS[yt].name + ' · $' + fmtInt(E.marketPrice(state, yv.id, yt)) + '</span></button>';
+      }
+      yHtml += '</div><div class="yard-actions"><button type="button" class="btn btn-gold btn-buy" data-act="sell-all-yard"><span class="btn-main">Sell all ' + yi + (yi > 1 ? ' vehicles' : ' vehicle') + '</span><span class="btn-sub">Cash +$' + fmtInt(yNet) + ' after materials</span></button></div>';
+    } else {
+      yHtml += '<div class="empty-note">No vehicles parked. ' + (state.autoSell ? 'Turn Auto-sell off to park vehicles here and sell them yourself.' : 'Finished vehicles will park here.') + '</div>';
+    }
+    if (state.yardLevel >= E.YARD_MAX_LEVEL) yHtml += '<div class="tool-row"><div class="tool-info"><b>Yard size · ' + ycap + ' spaces</b><span>Top size.</span></div></div>';
+    else if (yFull || E.yardUpgradeCost(state) <= upgradeBudget()) yHtml += '<div class="tool-row"><div class="tool-info"><b>Yard size · ' + ycap + ' spaces</b><span>Adds 4 more spaces for finished vehicles.</span></div>' + buyBtn('yard-upgrade', '', E.yardUpgradeCost(state), 'Add 4 spaces', 'Sale yard Lv ' + (state.yardLevel + 1)) + '</div>';
+    yHtml += '</section>';
+    html += yHtml;
+
+    /* upgrades: GDD 16 affordability rule. Show only what is within reach now or within about 15 minutes of income. */
+    var budget = upgradeBudget();
+    var cards = '';
+    var lotFull = state.steel >= E.steelCap(state) - 0.01;
+    if (E.STEEL_LOT_COST <= budget || lotFull) {
+      cards += upCard('steel', 'Steel lot', 'Steel ' + Math.floor(state.steel) + ' / ' + E.steelCap(state), 'fx-up-steel', '+60 steel for $72. Each vehicle takes steel off the line.',
+        lotFull
+          ? '<button type="button" class="btn btn-buy" disabled><span class="btn-main">Store is full</span><span class="btn-sub">Steel lot · $' + E.STEEL_LOT_COST + '</span></button>'
+          : buyBtn('buy-steel', '', E.STEEL_LOT_COST, 'Buy 60 steel', 'Steel lot'));
+    }
+    if (state.steelMill >= E.MAX_MILL || E.millCost(state) <= budget) {
+      cards += upCard('mill', 'Steel mill', 'Level ' + state.steelMill + ' of ' + E.MAX_MILL + ' · ' + E.steelRate(state).toFixed(1) + ' steel/s', 'fx-up-mill', 'Makes steel all the time, even while you are away. Store cap ' + E.steelCap(state) + '.',
+        state.steelMill >= E.MAX_MILL
+          ? '<button type="button" class="btn btn-buy" disabled><span class="btn-main">Top level</span><span class="btn-sub">Steel mill · level ' + E.MAX_MILL + ' of ' + E.MAX_MILL + '</span></button>'
+          : buyBtn('buy-mill', '', E.millCost(state), 'Upgrade steel mill', 'Steel mill Lv ' + (state.steelMill + 1)));
+    }
+    if (E.genCost(state) <= budget) {
+      cards += upCard('bolt', 'Generator', 'Supply ' + E.powerSupply(state) + ' power', 'fx-up-gen', 'Each generator adds 3 power. Lines slow down when power is short (need ' + E.powerNeed(state) + ' now).',
+        buyBtn('buy-gen', '', E.genCost(state), 'Add generator', 'Generator +3 power'));
+    }
+    if (E.hireCost(state) <= budget) {
+      cards += upCard('crew', 'Hire workers', 'Crew ' + state.workers + ' · need ' + E.workersNeed(state), 'fx-up-crew', 'Each hire brings 4 workers. Lines slow down when crew is short.',
+        buyBtn('buy-workers', '', E.hireCost(state), 'Hire 4 workers', 'Crew +4'));
+    }
+    var luc = E.lineUnlockInfo(state, factoryId);
+    if (luc.ok && (luc.cost <= budget || state.factories[factoryId].lines.length < 2)) {
+      cards += upCard('wrench', 'New line', 'Line ' + (state.factories[factoryId].lines.length + 1) + ' in this works', 'fx-up-line', 'A second line doubles this works. It needs its own steel, power and crew.',
+        buyBtn('line-open', '', luc.cost, 'Open line ' + (state.factories[factoryId].lines.length + 1), 'Production line'));
+    }
+    if (!cards) cards = '<div class="empty-note">Nothing new to buy within reach yet. Keep the line rolling and come back.</div>';
+    html += '<section class="panel"><div class="panel-head"><div><div class="panel-title">Works upgrades</div><div class="panel-sub">Only what you can afford now or within about 15 minutes of income is shown.</div></div></div><div class="upgrades-grid">' + cards + '</div></section>';
+
+    rootEl.innerHTML = html;
+  }
+
+  function initViewForCanvas(rootEl) {
+    var cv = rootEl ? rootEl.querySelector('#factory-canvas') : null;
+    if (!cv) { view = null; return; }
+    var old = view;
+    view = new V.FactoryView(cv);
+    if (old && old.pops && old.pops.length) view.pops = old.pops;
+    view.resize();
+    ensureFactorySelection();
+    view.draw(state, factoryId, lineIdx, performance.now(), { motion: settings.motion });
+  }
+  function setHTML(id, html) { var e = el(id); if (e) e.innerHTML = html; }
+  function setText(id, txt) { var e = el(id); if (e) e.textContent = txt; }
+  function syncFactoryLive() {
+    if (!state || tab !== 'factory') return;
+    ensureFactorySelection();
+    var line = curLine(); if (!line) return;
+    var v = line.model ? VEH[line.model] : null, tier = line.tier || 1;
+    setHTML('fx-market', v ? marketChipHtml(v, tier) : '<span>Line idle</span>');
+    var st = lineStatus(line, v, tier);
+    var pill = el('fx-line-status');
+    if (pill) { pill.className = 'pill ' + st.cls; pill.textContent = st.label; }
+    var note = el('fx-slow-note');
+    if (note) { var s = slowNoteText(); note.textContent = s; note.hidden = !s; }
+    setHTML('fx-up-steel', 'Steel ' + Math.floor(state.steel) + ' / ' + E.steelCap(state));
+    setHTML('fx-up-mill', 'Level ' + state.steelMill + ' of ' + E.MAX_MILL + ' · ' + E.steelRate(state).toFixed(1) + ' steel/s');
+    setHTML('fx-up-gen', 'Supply ' + E.powerSupply(state) + ' power');
+    setHTML('fx-up-crew', 'Crew ' + state.workers + ' · need ' + E.workersNeed(state));
+    if (v) {
+      setText('fx-model-meta', modelMeta(v, line, tier));
+      setText('fx-stat-build', fmt1(effCycle(v, line, tier)) + 's');
+      setText('fx-stat-market', '$' + fmtInt(E.marketPrice(state, v.id, tier)));
+      setText('fx-stat-trend', '$' + fmtInt(E.unitMargin(state, v.id, tier)));
+    }
+  }
+
+  /* ============================ contracts tab ============================ */
+  function typeBadge(type) {
+    var ct = CT[type];
+    return '<span class="type-badge" style="background:' + ct.color + '">' + ico(TYPE_ICON[type] || 'star') + ' ' + esc(ct.name) + '</span>';
+  }
+  function fmtClock(sec) {
+    sec = Math.max(0, Math.ceil(sec));
+    var m = Math.floor(sec / 60), r = sec % 60;
+    return m + ':' + (r < 10 ? '0' : '') + r;
+  }
+  function lineCanBuild(id, minTier) {
+    for (var fi = 0; fi < FACTORY_ORDER.length; fi++) {
+      var f = state.factories[FACTORY_ORDER[fi]];
+      if (!f || !f.unlocked) continue;
+      for (var li = 0; li < f.lines.length; li++) if (f.lines[li].model === id && (f.lines[li].tier || 1) >= minTier) return true;
+    }
+    return false;
+  }
+  function anyLineBuilds(id) {
+    for (var fi = 0; fi < FACTORY_ORDER.length; fi++) {
+      var f = state.factories[FACTORY_ORDER[fi]];
+      if (!f || !f.unlocked) continue;
+      for (var li = 0; li < f.lines.length; li++) if (f.lines[li].model === id) return true;
+    }
+    return false;
+  }
+  function offerCardHtml(o, boardLeft) {
+    var v = VEH[o.id], ct = CT[o.type], T = TIERS[o.minTier];
+    var full = state.contracts.active.length >= SIM.MAX_ACTIVE_CONTRACTS;
+    var needTxt = 'Need ' + o.need + ' × ' + v.name + ' ' + T.name + (o.minTier > 1 ? ' or better' : '');
+    var tip = '';
+    if (o.minTier > 1 && !lineCanBuild(o.id, o.minTier)) tip = '<div class="cc-desc">Tip: research ' + esc(v.name) + ' ' + T.name + ' first. Tap Accept when you have a line ready.</div>';
+    return '<article class="contract-card" data-oid="' + o.oid + '">' +
+      '<div class="cc-strip" style="background:' + ct.color + '"></div>' +
+      '<div class="cc-inner">' +
+      '<div class="cc-head">' + typeBadge(o.type) + '<span class="cc-timer" title="The board refreshes in this time">Ends in ' + fmtSec(boardLeft) + '</span></div>' +
+      '<div class="cc-main"><div class="cc-art"><canvas data-art="v" data-id="' + v.id + '" data-tier="' + o.minTier + '" data-facing="' + facingFor(v) + '"></canvas></div>' +
+      '<div class="grow"><div class="cc-title">' + esc(v.name) + ' <span class="muted" style="font-family:var(--font-body);font-size:13px">' + T.name + '</span></div><div class="cc-role">' + esc(v.nationName) + ' · ' + esc(v.role) + '</div><div class="cc-need">' + esc(needTxt) + '</div></div></div>' +
+      '<div class="cc-pay-grid"><div class="cc-pay"><b>$' + fmtInt(o.pay) + '</b><span>Each</span></div><div class="cc-pay"><b>$' + fmtInt(o.bonusPay) + '</b><span>Bonus</span></div><div class="cc-pay"><b>+' + o.rep + '</b><span>Rep</span></div></div>' +
+      '<div class="cc-desc">' + esc(ct.desc) + (o.minTier > 1 ? ' Counts ' + T.name + ' or better.' : ' Any mark of this vehicle counts.') + '</div>' + tip +
+      '<div class="cc-foot">' +
+      '<button type="button" class="btn btn-primary" data-act="offer-accept" data-oid="' + o.oid + '"' + (full ? ' disabled' : '') + '><span class="btn-main">' + (full ? 'Orders full' : 'Accept order') + '</span><span class="btn-sub">' + (full ? SIM.MAX_ACTIVE_CONTRACTS + ' active orders' : 'Pay on delivery') + '</span></button>' +
+      '<button type="button" class="btn btn-ghost btn-pass" data-act="offer-decline" data-oid="' + o.oid + '" aria-label="Pass this offer">Pass</button>' +
+      '</div></div></article>';
+  }
+  function activeCardHtml(c) {
+    var v = VEH[c.id];
+    var left = Math.max(0, c.endsAt - state.simTime);
+    var pct = clampPct(c.progress / c.need);
+    var note = '';
+    if (!lineCanBuild(c.id, c.minTier)) {
+      note = anyLineBuilds(c.id)
+        ? '<div class="cc-desc" style="color:#8f2a20;font-weight:800">A line builds this vehicle below ' + TIERS[c.minTier].name + '. Research the upgrade to count it.</div>'
+        : '<div class="cc-desc" style="color:#8f2a20;font-weight:800">No line builds this vehicle yet. Pick it on the Factory tab.</div>';
+    }
+    return '<article class="active-card">' +
+      '<div class="ac-top">' + typeBadge(c.type) + '<span class="ac-name">' + esc(v.name) + ' ' + TIERS[c.minTier].name + '</span><span class="cc-timer' + (left < 20 ? ' late' : '') + '">' + (left > 0 ? 'Ends in ' + fmtClock(left) : 'Time is up') + '</span></div>' +
+      '<div class="ac-prog"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="ac-meta"><span>Delivered <b>' + c.progress + ' / ' + c.need + '</b></span><span>Each <b>$' + fmtInt(c.pay) + '</b></span><span>Bonus <b>$' + fmtInt(c.bonusPay) + '</b> · Rep <b>+' + c.rep + '</b></span></div>' + note + '</article>';
+  }
+  function renderContracts(rootEl) {
+    var cts = state.contracts;
+    var boardLeft = Math.max(0, Math.ceil(cts.nextOfferAt - state.simTime));
+    var html = '';
+    html += '<div class="contracts-note"><span>Board refreshes in <b>' + fmtSec(boardLeft) + '</b></span><span>Active orders <b>' + cts.active.length + ' / ' + SIM.MAX_ACTIVE_CONTRACTS + '</b></span></div>';
+    html += '<section class="panel"><div class="panel-head"><div><div class="panel-title">Offers on the board</div><div class="panel-sub">Pay comes on delivery. The bonus comes when the whole order is done.</div></div></div><div class="offer-list">';
+    if (!cts.offers.length) {
+      html += '<div class="empty-note">No offers right now. ' + (E.eligibleModels(state).length ? 'New offers arrive when the board refreshes.' : 'Research a vehicle and the board will fill with orders.') + '</div>';
+    } else {
+      for (var i = 0; i < cts.offers.length; i++) html += offerCardHtml(cts.offers[i], boardLeft);
+    }
+    html += '</div></section>';
+    html += '<section class="panel"><div class="panel-head"><div><div class="panel-title">Your orders</div><div class="panel-sub">Finished vehicles fill active orders first. The order that ends first gets them.</div></div></div><div class="active-list">';
+    if (!cts.active.length) html += '<div class="empty-note">No active orders. Accept one from the board above.</div>';
+    else for (var j = 0; j < cts.active.length; j++) html += activeCardHtml(cts.active[j]);
+    html += '</div></section>';
+    rootEl.innerHTML = html;
+  }
+
+  /* ============================ research tab ============================ */
+  function ensureResearchFactory() {
+    if (!FACTORIES[researchFactory] || !state.factories[researchFactory] || !state.factories[researchFactory].unlocked) researchFactory = 'panzer';
+  }
+  function researchRow1(v, chapterLocked) {
+    var done = state.research.done[v.id] || 0;
+    var infoTxt = 'Sells $' + fmtInt(H.priceAt(v, 1)) + ' · cycle ' + fmt1(cycleTime(v, 1)) + 's · steel ' + H.steelCost(v, 1);
+    if (done >= 1) {
+      return '<div class="tier-row done"><span class="tr-tag">Mk I</span><div class="tr-info"><b>Blueprint ready</b>' + infoTxt + '</div><span class="pill pill--ok">' + ico('check') + ' Ready</span></div>';
+    }
+    if (chapterLocked) {
+      return '<div class="tier-row hold"><span class="tr-tag">Mk I</span><div class="tr-info"><b>Locked</b>Opens in Chapter ' + v.ch + ' · ' + esc(CHAPTERS[v.ch - 1].name) + '</div><span class="pill pill--warn">' + ico('lock') + ' Locked</span></div>';
+    }
+    var activeR = E.isResearching(state, 'vehicle', v.id, 0);
+    if (activeR) {
+      return '<div class="tier-row ready"><span class="tr-tag">Mk I</span><div class="tr-info"><b>Researching the blueprint</b>' + Math.ceil(activeR.remaining) + 's left · ' + infoTxt + '</div><span class="pill pill--gold">In progress</span></div>';
+    }
+    var info = E.researchInfo(state, 'vehicle', v.id, 0);
+    var busy = state.research.active.length >= state.researchSlots;
+    var dis = true, main = 'Research', sub = 'Free · ' + v.research + 's';
+    if (info.ok) {
+      if (busy) { main = 'Slots busy'; sub = 'All slots busy · blueprint'; }
+      else dis = false;
+    } else if (info.code === 'rep') {
+      main = 'Needs ' + fmtInt(v.rep) + ' Rep'; sub = 'You have ' + fmtInt(Math.floor(state.rep)) + ' Rep';
+    } else {
+      main = info.label || 'Locked'; sub = info.reason || 'Locked';
+    }
+    return '<div class="tier-row ' + (!dis ? 'ready' : 'hold') + '"><span class="tr-tag">Mk I</span><div class="tr-info"><b>Blueprint</b>' + infoTxt + '</div>' +
+      '<button type="button" class="btn btn-buy" data-act="rs-start" data-kind="vehicle" data-id="' + v.id + '" data-tier="0"' + (dis ? ' disabled' : '') + '><span class="btn-main">' + esc(main) + '</span><span class="btn-sub">' + esc(sub) + '</span></button></div>';
+  }
+  function tierRow(v, tier) {
+    var cur = state.research.done[v.id] || 0;
+    var T = TIERS[tier];
+    var infoTxt = 'Sells $' + fmtInt(H.priceAt(v, tier)) + ' · cycle ' + fmt1(cycleTime(v, tier)) + 's · steel ' + H.steelCost(v, tier);
+    if (cur >= tier) {
+      return '<div class="tier-row done"><span class="tr-tag">' + T.name + '</span><div class="tr-info"><b>' + T.name + ' ready</b>' + infoTxt + '</div><span class="pill pill--ok">' + ico('check') + ' Ready</span></div>';
+    }
+    var activeR = E.isResearching(state, 'tier', v.id, tier);
+    if (activeR) {
+      return '<div class="tier-row ready"><span class="tr-tag">' + T.name + '</span><div class="tr-info"><b>Researching ' + T.name + '</b>' + Math.ceil(activeR.remaining) + 's left · ' + infoTxt + '</div><span class="pill pill--gold">In progress</span></div>';
+    }
+    var info = E.researchInfo(state, 'tier', v.id, tier);
+    var busy = state.research.active.length >= state.researchSlots;
+    var dis = true, main, sub;
+    if (cur < tier - 1) { main = 'Locked'; sub = 'Research ' + TIERS[tier - 1].name + ' first'; }
+    else if (info.code === 'cash') { main = 'Need $' + fmtInt(Math.ceil(info.cost - state.cash)) + ' more'; sub = T.name + ' upgrade · $' + fmtInt(info.cost); }
+    else if (busy) { main = 'Slots busy'; sub = T.name + ' upgrade · $' + fmtInt(info.cost); }
+    else if (info.ok) { dis = false; main = 'Research ' + T.name; sub = '$' + fmtInt(info.cost) + ' · ' + info.time + 's'; }
+    else { main = info.label || 'Locked'; sub = info.reason || 'Locked'; }
+    return '<div class="tier-row ' + (!dis ? 'ready' : 'hold') + '"><span class="tr-tag">' + T.name + '</span><div class="tr-info"><b>' + T.name + ' upgrade</b>' + infoTxt + '</div>' +
+      '<button type="button" class="btn btn-buy" data-act="rs-start" data-kind="tier" data-id="' + v.id + '" data-tier="' + tier + '"' + (dis ? ' disabled' : '') + '><span class="btn-main">' + esc(main) + '</span><span class="btn-sub">' + esc(sub) + '</span></button></div>';
+  }
+  function researchCardHtml(v) {
+    var done = state.research.done[v.id] || 0;
+    var chapterLocked = state.chapter < v.ch;
+    var repLocked = state.rep < v.rep;
+    var art = chapterLocked
+      ? '<div class="veh-art unknown">?</div>'
+      : '<div class="veh-art"><canvas data-art="v" data-id="' + v.id + '" data-tier="' + Math.max(1, done) + '" data-facing="' + facingFor(v) + '"' + (repLocked ? ' data-dim="0.55"' : '') + '></canvas></div>';
+    var tags = '<span class="pill">' + fmtInt(v.rep) + ' Rep</span><span class="pill">Blueprint ' + v.research + 's</span>';
+    if (done >= 1) tags += '<span class="pill pill--ok">' + ico('check') + ' Found</span>';
+    else if (chapterLocked) tags += '<span class="pill pill--warn">' + ico('lock') + ' Chapter ' + v.ch + '</span>';
+    else if (repLocked) tags += '<span class="pill pill--warn">Needs Rep</span>';
+    else tags += '<span class="pill pill--ok">Open</span>';
+    var cls = 'veh-card' + (done >= 1 ? ' researched' : '') + (chapterLocked ? ' locked' : '');
+    var descTxt = chapterLocked ? ('Opens in Chapter ' + v.ch + ': ' + CHAPTERS[v.ch - 1].name + '.') : v.desc;
+    return '<article class="' + cls + '"><div class="veh-head">' + art + '<div class="grow"><div class="veh-name">' + esc(chapterLocked ? 'Classified design' : v.name) + '</div>' +
+      '<div class="veh-sub">' + (chapterLocked ? 'Chapter ' + v.ch + ' design' : esc(v.nationName + ' · ' + v.role + ' · ' + v.year)) + '</div><div class="veh-tags">' + tags + '</div></div></div>' +
+      '<p class="veh-desc">' + esc(descTxt) + '</p><div class="tier-list">' + researchRow1(v, chapterLocked) + (chapterLocked ? '' : tierRow(v, 2) + tierRow(v, 3)) + '</div></article>';
+  }
+  function renderResearch(rootEl) {
+    ensureResearchFactory();
+    var html = '';
+    html += '<section class="panel"><div class="panel-head"><div><div class="panel-title">Research slots</div><div class="panel-sub">Projects run by themselves, even while you are away.</div></div></div><div class="rslots">';
+    for (var i = 0; i < state.researchSlots; i++) {
+      var r = state.research.active[i];
+      if (r) {
+        var pct = r.total > 0 ? Math.max(0, Math.min(1, 1 - r.remaining / r.total)) : 0;
+        html += '<div class="rslot"><span class="rslot__ic">' + (i + 1) + '</span><div class="rslot__body"><div class="rslot__label">' + esc(r.label) + '</div><div class="rslot__time">' + Math.ceil(r.remaining) + 's left · ' + clampPct(pct) + '%</div><div class="rslot__bar"><i style="width:' + clampPct(pct) + '%"></i></div></div></div>';
+      } else {
+        html += '<div class="rslot rslot--empty">Slot ' + (i + 1) + ' is open. Pick a project below.</div>';
+      }
+    }
+    html += '</div></section>';
+
+    html += '<div class="chip-row chip-row--wrap" role="tablist" aria-label="Research by works">';
+    FACTORY_ORDER.forEach(function (fid) {
+      var ff = state.factories[fid], fc = FACTORIES[fid];
+      if (!ff.unlocked) {
+        html += '<button type="button" class="fchip locked" data-act="rs-factory" data-factory="' + fid + '" data-locked="1">' + ico('lock') + ' ' + esc(fc.short) + ' <small>Ch. ' + fc.chapter + '</small></button>';
+        return;
+      }
+      var list = BY_FACTORY[fid], got = 0;
+      for (var k = 0; k < list.length; k++) if ((state.research.done[list[k].id] || 0) >= 1) got++;
+      html += '<button type="button" class="fchip' + (fid === researchFactory ? ' active' : '') + '" data-act="rs-factory" data-factory="' + fid + '">' + esc(fc.short) + ' <small>' + got + ' / ' + list.length + '</small></button>';
+    });
+    html += '</div>';
+
+    html += '<div class="veh-list">';
+    var vlist = BY_FACTORY[researchFactory];
+    for (var j = 0; j < vlist.length; j++) html += researchCardHtml(vlist[j]);
+    html += '</div>';
+    rootEl.innerHTML = html;
+  }
+
+  /* ============================ museum tab ============================ */
+  function ensureHall() {
+    if (!FACTORIES[hall] || !state.factories[hall] || !state.factories[hall].unlocked) {
+      hall = 'panzer';
+      for (var i = 0; i < FACTORY_ORDER.length; i++) if (state.factories[FACTORY_ORDER[i]].unlocked) hall = FACTORY_ORDER[i];
+    }
+  }
+  function hallBonusItems(ratio) {
+    var items = [
+      [0.25, '25% · +2% market prices'],
+      [0.5, '50% · +3% build speed'],
+      [0.75, '75% · +4% order pay'],
+      [1, '100% · +6% market prices']
+    ];
+    return items.map(function (it) {
+      var on = ratio >= it[0] - 1e-9;
+      return '<span class="mb-item' + (on ? ' on' : '') + '"><i>' + (on ? '✓' : '·') + '</i>' + it[1] + '</span>';
+    }).join('');
+  }
+  function msRow(label, st) {
+    return '<div class="ms-row"><span>' + esc(label) + '</span><span class="bar"><i style="width:' + clampPct(st.ratio) + '%"></i></span><em>' + clampPct(st.ratio) + '%</em></div>';
+  }
+  function renderMuseum(rootEl) {
+    ensureHall();
+    var bonuses = E.bonuses(state);
+    var html = '';
+    html += '<div class="chip-row chip-row--wrap" role="tablist" aria-label="Museum halls">';
+    FACTORY_ORDER.forEach(function (fid) {
+      var ff = state.factories[fid], fc = FACTORIES[fid];
+      if (!ff.unlocked) {
+        html += '<button type="button" class="fchip locked" data-act="hall" data-hall="' + fid + '" data-locked="1">' + ico('lock') + ' ' + esc(HALL_NAMES[fid]) + ' <small>Chapter ' + fc.chapter + '</small></button>';
+        return;
+      }
+      var hs = bonuses.halls[fid];
+      html += '<button type="button" class="fchip' + (fid === hall ? ' active' : '') + '" data-act="hall" data-hall="' + fid + '">' + esc(HALL_NAMES[fid]) + ' <small>' + clampPct(hs.ratio) + '%</small></button>';
+    });
+    html += '</div>';
+
+    var hs = bonuses.halls[hall], fac = FACTORIES[hall];
+    html += '<div class="hall-banner"><div><div class="eyebrow">Hall ' + (FACTORY_ORDER.indexOf(hall) + 1) + ' of 4 · ' + esc(fac.name) + '</div><h2>' + esc(HALL_NAMES[hall]) + '</h2>' +
+      '<p>Four points per vehicle: one for the blueprint and one for each mark you build here. Each gift opens as the hall fills.</p></div>' +
+      '<div class="hall-bar"><i style="width:' + clampPct(hs.ratio) + '%"></i></div>' +
+      '<div class="small" style="color:#e6eef5"><b>' + hs.pts + ' of ' + hs.max + ' points</b> · ' + hs.found + ' of ' + hs.total + ' blueprints found · ' + hs.tiers + ' build marks · ' + clampPct(hs.ratio) + '%</div>' +
+      '<div class="hall-bonus-grid">' + hallBonusItems(hs.ratio) + '</div></div>';
+
+    html += '<div class="ex-grid">';
+    var list = BY_FACTORY[hall] || [];
+    for (var i = 0; i < list.length; i++) {
+      var v = list[i];
+      var found = (state.research.done[v.id] || 0) >= 1;
+      var b = Math.min(3, state.museum.built[v.id] || 0);
+      if (!found) {
+        /* GDD 16/17: an empty plinth shows a dim silhouette and the name of what belongs there, so the player knows what to hunt for. */
+        html += '<button type="button" class="exhibit unknown" data-act="exhibit" data-id="' + v.id + '"><span class="exhibit__stage"><canvas data-art="v" data-id="' + v.id + '" data-tier="1" data-facing="' + facingFor(v) + '" data-dim="0.22"></canvas></span>' +
+          '<span class="exhibit__plaque"><span class="exhibit__name">' + esc(v.name) + '</span><span class="exhibit__meta"><span>Missing</span><span>0 / 4</span></span></span></button>';
+        continue;
+      }
+      var tierShow = Math.max(1, b);
+      html += '<button type="button" class="exhibit" data-act="exhibit" data-id="' + v.id + '"><span class="exhibit__stage"><canvas data-art="v" data-id="' + v.id + '" data-tier="' + tierShow + '" data-facing="' + facingFor(v) + '"' + (b === 0 ? ' data-dim="0.55"' : '') + '></canvas></span>' +
+        '<span class="exhibit__plaque"><span class="exhibit__name">' + esc(v.name) + '</span><span class="exhibit__meta"><span>' + TIERS[tierShow].name + (b === 0 ? ' · blueprint' : '') + '</span><span class="stars">' + starsHtml(b) + '</span></span></span></button>';
+    }
+    html += '</div>';
+
+    var bClass = E.classStats(state), bNat = E.nationStats(state);
+    html += '<div class="museum-stats"><div class="ms-card"><div class="ms-title">Progress by class</div>' +
+      msRow(CLASSES.tank.name, bClass.tank) + msRow(CLASSES.plane.name, bClass.plane) + msRow(CLASSES.ship.name, bClass.ship) +
+      '</div><div class="ms-card"><div class="ms-title">Progress by nation</div>' +
+      NATION_ORDER.map(function (n) { return msRow(NATIONS[n].name, bNat[n]); }).join('') + '</div></div>';
+    html += '<p class="small" style="color:#c3d1dd;text-align:center;padding:0 8px">Museum gifts right now: <b>+' + Math.round(bonuses.market * 100) + '%</b> market prices · <b>+' + Math.round(bonuses.speed * 100) + '%</b> build speed · <b>+' + Math.round(bonuses.contract * 100) + '%</b> order pay.</p>';
+    rootEl.innerHTML = html;
+  }
+
+  /* ---------- museum spec card ---------- */
+  var SPEC_ROW_SRC = ['spec'];
+  function specModalHtml(id, tier) {
+    var v = VEH[id];
+    var cur = state.research.done[id] || 0;
+    var b = Math.min(3, state.museum.built[id] || 0);
+    var dim = tier > b ? 0.6 : 1;
+    var chips = '';
+    for (var t = 1; t <= 3; t++) {
+      chips += '<button type="button" class="tier-chip' + (t === tier ? ' active' : '') + '" data-act="spec-tier" data-tier="' + t + '" aria-pressed="' + (t === tier) + '">' + TIERS[t].name + ' · $' + fmtInt(H.priceAt(v, t)) + '</button>';
+    }
+    var starChips = '';
+    for (var k = 1; k <= 3; k++) starChips += '<span class="mus-star' + (b >= k ? ' on' : '') + '">' + TIERS[k].name + (b >= k ? ' built ★' : ' not built') + '</span>';
+    var rows = '';
+    rows += '<tr><td>Work per vehicle</td><td>' + fmtClean(H.buildTime(v, tier)) + 's over 4 stations</td></tr>';
+    rows += '<tr><td>One rolls off every</td><td>' + fmt1(cycleTime(v, tier)) + 's</td></tr>';
+    rows += '<tr><td>Steel each</td><td>' + H.steelCost(v, tier) + '</td></tr>';
+    rows += '<tr><td>Market price</td><td>~$' + fmtInt(H.priceAt(v, tier)) + '</td></tr>';
+    rows += '<tr><td>Army order pay</td><td>$' + fmtInt(E.contractPay(state, 'army', id, tier)) + ' each</td></tr>';
+    rows += '<tr><td>Museum points</td><td>' + ((cur >= 1 ? 1 : 0) + b) + ' of 4</td></tr>';
+    for (var s = 0; s < v.specRows.length; s++) rows += '<tr><td>' + esc(v.specRows[s][0]) + '</td><td>' + esc(v.specRows[s][1]) + '</td></tr>';
+    return '<div class="modal-head"><div><div class="modal-kicker">Museum · ' + esc(v.nationName) + ' · ' + esc(v.clsName) + '</div><div class="modal-title">' + esc(v.name) + '</div></div><button type="button" class="modal-x" data-act="modal-close" aria-label="Close">×</button></div>' +
+      '<div class="modal-body">' +
+      '<div class="spec-top"><div class="spec-art"><canvas data-art="spec" data-id="' + id + '" data-tier="' + tier + '" data-facing="' + facingFor(v) + '"' + (dim < 1 ? ' data-dim="' + dim + '"' : '') + '></canvas></div>' +
+      '<div class="spec-info"><div class="spec-name">' + esc(v.name) + ' <span class="spec-sub" style="font-size:14px">' + TIERS[tier].name + '</span></div><div class="spec-sub">' + esc(v.fullName) + '</div><div class="spec-sub">' + esc(v.nationName + ' · ' + v.role + ' · ' + v.year) + '</div><div class="spec-desc">' + esc(v.desc) + '</div></div></div>' +
+      '<div class="tier-switch">' + chips + '</div>' +
+      '<div class="mus-stars">' + starChips + '</div>' +
+      '<table class="spec-table">' + rows + '</table>' +
+      '<p class="small muted">' + (tier > b ? 'This mark has not been built yet. The picture is a preview.' : 'This mark is on display in the hall.') + ' Found: ' + (cur >= 1 ? 'blueprint ready.' : 'not researched yet.') + '</p>' +
+      '</div>';
+  }
+  function paintSpecModal() {
+    if (!modal || modal.kind !== 'spec') return;
+    var id = modal.data.id, tier = modal.data.tier;
+    var rootM = el('modal-root');
+    rootM.innerHTML = '<div class="modal-backdrop" data-act="close-modal"><div class="modal modal--wide" role="dialog" aria-modal="true">' + specModalHtml(id, tier) + '</div></div>';
+    paintTabArt(rootM);
+  }
+  function openSpec(id, tier) {
+    tier = Math.max(1, Math.min(3, tier || 1));
+    modal = { kind: 'spec', data: { id: id, tier: tier } };
+    document.body.classList.add('modal-open');
+    paintSpecModal();
+  }
+
+  /* ---------- model picker ---------- */
+  function openPicker() {
+    ensureFactorySelection();
+    var f = state.factories[factoryId], fac = FACTORIES[factoryId];
+    var line = f.lines[lineIdx];
+    var list = BY_FACTORY[factoryId].filter(function (v) { return (state.research.done[v.id] || 0) >= 1; });
+    var html = '<div class="modal-head"><div><div class="modal-kicker">' + esc(fac.name) + ' · Line ' + (lineIdx + 1) + '</div><div class="modal-title">Pick a model</div></div><button type="button" class="modal-x" data-act="modal-close" aria-label="Close">×</button></div><div class="modal-body">';
+    if (!list.length) {
+      html += '<div class="empty-note">No blueprint is ready for this works yet. Open Research and start a free project.</div><div class="modal-actions"><button type="button" class="btn btn-primary btn-big" data-act="go-research" data-factory="' + factoryId + '">Open Research</button></div>';
+    } else {
+      html += '<p class="small muted">Four stations work at once. The line builds the best mark you have researched, and a vehicle rolls off every quarter of its build time.</p><div class="pick-list">';
+      list.forEach(function (v) {
+        var tier = state.research.done[v.id] || 1;
+        var active = line.model === v.id;
+        html += '<button type="button" class="pick-item' + (active ? ' active' : '') + '" data-act="model-pick" data-id="' + v.id + '"><span class="pick-item__art"><canvas data-art="v" data-id="' + v.id + '" data-tier="' + tier + '" data-facing="' + facingFor(v) + '"></canvas></span>' +
+          '<span class="pick-item__info"><span class="pick-item__name">' + esc(v.name) + '<span class="pick-chip">' + TIERS[tier].name + '</span></span><span class="pick-item__meta">' + esc(v.role) + ' · cycle ' + fmt1(cycleTime(v, tier)) + 's · steel ' + H.steelCost(v, tier) + '</span></span>' +
+          '<span class="pick-item__price">$' + fmtInt(E.marketPrice(state, v.id, tier)) + '<small>market now</small></span></button>';
+      });
+      html += '</div>';
+      if (line.model) html += '<div class="modal-actions"><button type="button" class="btn btn-ghost" data-act="pick-stop">Stop this line</button><button type="button" class="btn btn-ghost" data-act="modal-close">Keep ' + esc(VEH[line.model].name) + '</button></div>';
+    }
+    html += '</div>';
+    openModal(html, 'picker');
+    paintTabArt(el('modal-root'));
+  }
+
+  /* ============================ report tab ============================ */
+  var SPENT_NAMES = { steel: 'Steel lots', steelMill: 'Steel mill', power: 'Generators', workers: 'Hiring', tooling: 'Tooling', line: 'New lines', research: 'Research', researchSlot: 'Research slots' };
+  function spentRows(map) {
+    var keys = Object.keys(map || {}).filter(function (k) { return map[k] > 0; });
+    if (!keys.length) return '';
+    keys.sort(function (a, b) { return map[b] - map[a]; });
+    return '<div class="rep-title">Where the cash went</div>' + keys.map(function (k) { return repRow(SPENT_NAMES[k] || k, '−$' + fmtInt(map[k])); }).join('');
+  }
+  function breakdownRows(map, title) {
+    var keys = Object.keys(map || {}).filter(function (k) { return map[k] > 0 && VEH[k]; });
+    if (!keys.length) return '';
+    keys.sort(function (a, b) { return map[b] - map[a]; });
+    return '<div class="rep-title">' + esc(title) + '</div>' + keys.map(function (k) { return repRow(VEH[k].name, '× ' + fmtInt(map[k])); }).join('');
+  }
+  function renderReport(rootEl) {
+    var s = E.shiftSummary(state);
+    var html = '';
+    html += '<div class="report-doc">' +
+      '<div class="report-head"><div class="eyebrow">Shift ' + s.no + ' · In progress</div><h2>Shift Report</h2><p>' + esc(chapterLabel(state.chapter)) + ' · ' + esc(fmtTime(s.time)) + ' on this shift</p></div>' +
+      '<div class="rep-grid">' +
+      '<div class="rep-cell ' + (s.netCash > 0 ? 'good' : (s.netCash < 0 ? 'bad' : '')) + '"><b>' + signedMoney(s.netCash) + '</b><span>Net cash</span></div>' +
+      '<div class="rep-cell"><b>' + fmtInt(s.builtTotal) + '</b><span>Built</span></div>' +
+      '<div class="rep-cell"><b>' + fmtInt(s.contractsDone) + '</b><span>Orders done</span></div>' +
+      '<div class="rep-cell"><b>' + (s.repEarned > 0 ? '+' : '') + fmtInt(s.repEarned) + '</b><span>Rep earned</span></div>' +
+      '</div>' +
+      '<div class="rep-title">Money</div>' +
+      repRow('Cash at shift start', money(s.cashStart)) +
+      repRow('Market sales', signedMoney(s.marketCash)) +
+      repRow('Order pay', signedMoney(s.contractCash)) +
+      repRow('Order bonuses', signedMoney(s.contractBonus)) +
+      repRow('Spent', s.spentTotal > 0 ? '−$' + fmtInt(s.spentTotal) : '$0') +
+      '<div class="rep-row total"><span>Net cash change</span><b>' + signedMoney(s.netCash) + '</b></div>' +
+      spentRows(s.spent) +
+      '<div class="rep-title">Work</div>' +
+      repRow('Built', fmtInt(s.builtTotal)) +
+      repRow('Sold on the open market', fmtInt(s.soldTotal)) +
+      repRow('Delivered to orders', fmtInt(s.deliveredTotal)) +
+      repRow('Orders done / run out of time', fmtInt(s.contractsDone) + ' / ' + fmtInt(s.contractsExpired)) +
+      repRow('Research finished', fmtInt(s.researchDone)) +
+      repRow('Upgrades bought', fmtInt(s.upgrades)) +
+      repRow('Steel used', fmtInt(s.steelUsed)) +
+      '<div class="rep-row total"><span>Rep now</span><b>' + fmtInt(s.repNow) + '</b></div>' +
+      breakdownRows(s.built, 'Built by model') + breakdownRows(s.sold, 'Sold by model') + breakdownRows(s.delivered, 'Delivered by model') +
+      '<div class="report-foot"><button type="button" class="btn btn-primary btn-big" data-act="shift-end"><span class="btn-main">End Shift &amp; File Report</span><span class="btn-sub">Starts Shift ' + (s.no + 1) + '</span></button></div>' +
+      '</div>';
+
+    html += '<section class="panel"><div class="panel-head"><div><div class="panel-title">Filed reports</div><div class="panel-sub">' + (state.reports.length === 1 ? 'Your filed report stays with your save.' : 'The last ' + state.reports.length + ' reports stay with your save.') + '</div></div></div>';
+    if (!state.reports.length) html += '<div class="empty-note">No filed reports yet. End a shift to file one.</div>';
+    else {
+      html += '<div style="display:flex;flex-direction:column;gap:8px">';
+      state.reports.forEach(function (r) {
+        html += '<div class="hist-item"><div><b>Shift ' + r.no + '</b>' + esc(fmtTime(r.time)) + ' · built ' + fmtInt(r.builtTotal) + ' · sold ' + fmtInt(r.soldTotal) + ' · orders ' + fmtInt(r.contractsDone) + '</div><span>' + signedMoney(r.netCash) + '<br>Rep ' + fmtInt(r.repNow) + '</span></div>';
+      });
+      html += '</div>';
+    }
+    html += '</section>';
+    html += '<section class="panel"><div class="set-row"><div><b>Settings &amp; Save</b><span>Sound, motion, backup, import and delete save.</span></div><button type="button" class="btn btn-ghost btn-tiny" data-act="settings">Open</button></div></section>';
+    rootEl.innerHTML = html;
+  }
+
+  /* ---------- canvas art for cards, lists and the museum ---------- */
+  function paintTabArt(rootEl) {
+    if (!rootEl) return;
+    var list = rootEl.querySelectorAll('canvas[data-art]');
+    for (var i = 0; i < list.length; i++) {
+      var cv = list[i];
+      var v = VEH[cv.getAttribute('data-id')];
+      if (!v) continue;
+      var kind = cv.getAttribute('data-art');
+      var tier = parseInt(cv.getAttribute('data-tier'), 10) || 1;
+      var facing = parseInt(cv.getAttribute('data-facing'), 10) || 1;
+      var dim = cv.hasAttribute('data-dim') ? parseFloat(cv.getAttribute('data-dim')) : 1;
+      var cw = cv.clientWidth || (kind === 'spec' ? 300 : 96);
+      var chh = cv.clientHeight || (kind === 'spec' ? 180 : 60);
+      if (!cw || !chh) continue;
+      var dpr = Math.min(2.5, root.devicePixelRatio || 1);
+      cv.width = Math.max(1, Math.round(cw * dpr));
+      cv.height = Math.max(1, Math.round(chh * dpr));
+      var ctx = cv.getContext('2d');
+      if (!ctx) continue;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cw, chh);
+      var padX = kind === 'spec' ? Math.round(cw * 0.09) : 8;
+      var padY = kind === 'spec' ? Math.round(chh * 0.1) : 5;
+      Art.drawFit(ctx, v, {
+        tier: tier, cx: cw / 2, cy: chh / 2 + (v.art.t === 'tank' ? 2 : 0), w: cw, h: chh,
+        padX: padX, padY: padY, facing: facing, t: 0, dim: dim < 1 ? dim : undefined, smoke: false
+      });
+    }
+  }
+
+/* ============================ settings, backup, install ============================ */
+  function settingsModalHtml() {
+    function pressed(v) { return v ? 'true' : 'false'; }
+    return '<div class="modal-head"><div><div class="modal-kicker">Settings &amp; Save</div><div class="modal-title">Settings</div></div><button type="button" class="modal-x" data-act="modal-close" aria-label="Close">×</button></div>' +
+      '<div class="modal-body">' +
+      '<div class="set-group"><div class="set-title">Game</div>' +
+      '<div class="set-row"><div><b>Sound</b><span>Short clicks and coins.</span></div><button type="button" class="toggle" data-act="toggle-sound" aria-pressed="' + pressed(settings.sound) + '" aria-label="Sound"></button></div>' +
+      '<div class="set-row"><div><b>Motion</b><span>Animated factory floor.</span></div><button type="button" class="toggle" data-act="toggle-motion" aria-pressed="' + pressed(settings.motion) + '" aria-label="Motion"></button></div>' +
+      '</div>' +
+      '<div class="set-group"><div class="set-title">How idle works</div>' +
+      '<p class="small muted">' + esc(IDLE_FORMULA) + '</p>' +
+      '<p class="small muted">The shift report opens after 15 minutes away or more. It is the only pop-up in the game.</p>' +
+      '</div>' +
+      '<div class="set-group"><div class="set-title">Install on your phone</div>' +
+      '<div class="set-row"><div><b>Home screen icon</b><span>Own icon. Plays offline after the first load.</span></div><button type="button" class="btn btn-ghost btn-tiny" data-act="install-help">How</button></div>' +
+      '</div>' +
+      '<div class="set-group"><div class="set-title">Save &amp; backup</div>' +
+      '<p class="small muted">Your game saves by itself every few seconds. Make a backup copy here and keep it safe.</p>' +
+      '<div class="file-row">' +
+      '<button type="button" class="btn btn-ghost btn-tiny" data-act="export-copy">Copy backup</button>' +
+      '<button type="button" class="btn btn-ghost btn-tiny" data-act="export-download">Download backup</button>' +
+      '<button type="button" class="btn btn-ghost btn-tiny" data-act="import-file">Load from file</button>' +
+      '</div>' +
+      '<input type="file" id="import-file" accept=".json,.txt,application/json,text/plain" hidden>' +
+      '<textarea id="import-text" class="savebox" spellcheck="false" autocomplete="off" placeholder="Or paste a backup here, then press Load pasted backup."></textarea>' +
+      '<button type="button" class="btn btn-ghost btn-tiny btn-block" data-act="import-apply">Load pasted backup</button>' +
+      '</div>' +
+      '<div class="set-group"><div class="set-title">Danger zone</div>' +
+      '<div class="set-row"><div><b>Delete save</b><span>Removes this save from this device.</span></div><button type="button" class="btn btn-danger btn-tiny" data-act="delete-save">Delete</button></div>' +
+      '</div>' +
+      '<div class="set-group"><div class="set-title">About</div>' +
+      '<p class="small"><b>Arsenal: WW2 Tank Factory</b> · ' + esc(VERSION) + '</p>' +
+      '<p class="small muted">All art is drawn in code. No ads. No purchases. No tracking. No data leaves your phone.</p>' +
+      '<div class="set-row"><div><b>Updates</b><span>Checked when the game opens and when you come back.</span></div><button type="button" class="btn btn-ghost btn-tiny" data-act="check-update">Check now</button></div>' +
+      '</div>' +
+      '<div class="modal-actions"><button type="button" class="btn btn-primary btn-big" data-act="modal-close">Close</button></div>' +
+      '</div>';
+  }
+  function openSettings() { openModal(settingsModalHtml(), 'settings'); }
+
+  function confirmModalHtml(kind) {
+    var isNew = kind === 'new';
+    return '<div class="modal-head"><div><div class="modal-kicker">' + (isNew ? 'New game' : 'Delete save') + '</div><div class="modal-title">' + (isNew ? 'Start a new game?' : 'Delete this save?') + '</div></div><button type="button" class="modal-x" data-act="modal-close" aria-label="Close">×</button></div>' +
+      '<div class="modal-body"><p>' + (isNew ? 'Your old save on this device will be replaced when the new game starts. Export a backup first if you want to keep it.' : 'This removes your save and backup from this device. It cannot be undone. Export a backup first if you want to keep it.') + '</p>' +
+      '<div class="modal-actions"><button type="button" class="btn btn-ghost" data-act="modal-close">Cancel</button><button type="button" class="btn ' + (isNew ? 'btn-primary' : 'btn-danger') + '" data-act="' + (isNew ? 'new-confirm' : 'delete-confirm') + '">' + (isNew ? 'Start new game' : 'Delete save') + '</button></div></div>';
+  }
+
+  function installModalHtml() {
+    return '<div class="modal-head"><div><div class="modal-kicker">Install</div><div class="modal-title">Add to home screen</div></div><button type="button" class="modal-x" data-act="modal-close" aria-label="Close">×</button></div><div class="modal-body">' +
+      '<ol class="how-list">' +
+      '<li><b>iPhone (Safari):</b> Tap the Share button. Scroll down and tap <b>Add to Home Screen</b>. Tap <b>Add</b>.</li>' +
+      '<li><b>Android (Chrome):</b> Tap the three-dot menu. Tap <b>Install app</b> or <b>Add to Home screen</b>. Tap <b>Install</b>.</li>' +
+      '<li><b>Open the new icon.</b> Arsenal opens like an app. It plays offline after the first load.</li>' +
+      '</ol><p class="small muted">The game keeps its own save on your phone. Nothing is sent to a server.</p>' +
+      '<div class="modal-actions"><button type="button" class="btn btn-primary btn-big" data-act="modal-close">Got it</button></div></div>';
+  }
+
+  function copyText(text) {
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) { return false; }
+    }
+    try {
+      if (root.navigator && root.navigator.clipboard && root.navigator.clipboard.writeText) {
+        return root.navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return fallback(); });
+      }
+    } catch (e2) { /* use the fallback */ }
+    return Promise.resolve(fallback());
+  }
+  function doExportCopy() {
+    if (!state) return;
+    var text = E.exportText(state);
+    copyText(text).then(function (ok) {
+      if (ok) toast('Backup copied. Paste it somewhere safe.', 'good');
+      else {
+        var ta = el('import-text');
+        if (ta) { ta.value = text; ta.focus(); ta.select(); }
+        toast('Copy did not work. The backup is in the text box. Select it and copy.', 'warn');
+      }
+    });
+  }
+  function doExportDownload() {
+    if (!state) return;
+    try {
+      var text = E.exportText(state);
+      var blob = new Blob([text], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      var d = new Date();
+      function p2(n) { return (n < 10 ? '0' : '') + n; }
+      a.href = url;
+      a.download = 'arsenal-save-' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '.json';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      toast('Backup file made. Check your downloads.', 'good');
+    } catch (e) { toast('Could not make the file. Use Copy backup instead.', 'warn'); }
+  }
+  function importSave(text) {
+    text = String(text || '').trim();
+    if (!text) { toast('Paste a backup first.', 'warn'); return false; }
+    var imported;
+    try { imported = E.deserialize(text); } catch (e) { toast(e.message || 'That is not save data.', 'warn'); blip('warn'); return false; }
+    clearModal(); modalQueue = [];
+    state = imported;
+    normalizeLoadedState();
+    factoryId = 'panzer'; lineIdx = 0; tab = 'factory'; researchFactory = 'panzer'; hall = 'panzer';
+    enterGame();
+    var elapsed = (Date.now() - (state.savedAt || Date.now())) / 1000;
+    if (elapsed > 1.5) applyAway(elapsed); else saveGame();
+    toast('Save loaded.', 'good');
+    return true;
+  }
+  function deleteSaveNow() {
+    storageRemove(KEY); storageRemove(BKEY);
+    modalQueue = [];
+    showTitle();
+    toast('Save deleted.', '');
+  }
+
+  /* ============================ actions ============================ */
+  function setTab(t) {
+    if (t === 'report') t = 'factory';
+    if (t !== 'factory' && t !== 'contracts' && t !== 'research' && t !== 'museum') return;
+    tab = t;
+    if (tab === 'research') ensureResearchFactory();
+    needsRender = false;
+    renderAll();
+    try { root.scrollTo(0, 0); } catch (e) { /* ignore */ }
+  }
+  function commit() {
+    if (!state) return;
+    needsRender = false;
+    saveGame();
+    renderAll();
+  }
+
+  function handleAct(act, target) {
+    var res, fid, val;
+    switch (act) {
+      case 'title-start': onTitleStart(); return;
+      case 'title-new':
+        if (loadFromStorage()) openModal(confirmModalHtml('new'), 'confirm');
+        else { modalQueue = []; startNewGame(); }
+        return;
+      case 'title-how': openHowtoModal(); return;
+      case 'open-howto': openHowtoModal(); return;
+      case 'modal-close': closeModal(); return;
+      case 'tab': setTab(target.getAttribute('data-tab')); return;
+      case 'settings': openSettings(); return;
+      case 'factory':
+        fid = target.getAttribute('data-factory');
+        if (target.getAttribute('data-locked') === '1') { toast(FACTORIES[fid].name + ' opens in Chapter ' + FACTORIES[fid].chapter + ': ' + CHAPTERS[FACTORIES[fid].chapter - 1].name + '.', ''); return; }
+        factoryId = fid; lineIdx = 0; commit(); return;
+      case 'line':
+        lineIdx = parseInt(target.getAttribute('data-idx'), 10) || 0; commit(); return;
+      case 'line-open':
+        res = E.unlockLine(state, factoryId);
+        if (res.ok) { lineIdx = res.line.idx; toast('Line ' + (res.line.idx + 1) + ' is open.', 'good'); blip('buy'); commit(); }
+        else { toast(res.reason || 'Cannot open a line.', 'warn'); blip('warn'); }
+        return;
+      case 'model-open': openPicker(); return;
+      case 'hint-pick':
+        fid = target.getAttribute('data-factory');
+        if (FACTORIES[fid] && state.factories[fid] && state.factories[fid].unlocked) { factoryId = fid; lineIdx = parseInt(target.getAttribute('data-idx'), 10) || 0; }
+        renderTab(); openPicker(); return;
+      case 'model-pick':
+        val = target.getAttribute('data-id');
+        res = E.assignModel(state, factoryId, lineIdx, val);
+        if (res.ok) {
+          var pickedLine = state.factories[factoryId].lines[lineIdx];
+          closeModal();
+          toast('Line ' + (lineIdx + 1) + ' now builds the ' + VEH[val].name + ' ' + TIERS[pickedLine.tier || 1].name + '.', 'good');
+          blip('buy'); commit();
+        } else { toast(res.reason || 'Cannot pick that model.', 'warn'); }
+        return;
+      case 'pick-stop':
+        res = E.assignModel(state, factoryId, lineIdx, null);
+        if (res.ok) { closeModal(); toast('Line ' + (lineIdx + 1) + ' stopped.', ''); commit(); }
+        return;
+      case 'tooling-up':
+        res = E.upgradeTooling(state, factoryId, lineIdx);
+        if (res.ok) {
+          var ln = state.factories[factoryId].lines[lineIdx];
+          toast('Tooling is now level ' + ln.tooling + '. This line is ' + (ln.tooling * 10) + '% faster.', 'good');
+          blip('buy'); commit();
+        } else { toast(res.reason || 'Cannot upgrade tooling.', 'warn'); blip('warn'); }
+        return;
+      case 'buy-steel':
+        res = E.buySteel(state);
+        if (res.ok) { toast('+' + Math.round(res.added) + ' steel in the store.', 'good'); blip('buy'); commit(); }
+        else { toast(res.reason || 'Cannot buy steel.', 'warn'); blip('warn'); }
+        return;
+      case 'buy-mill':
+        res = E.upgradeSteelMill(state);
+        if (res.ok) { toast('Steel mill level ' + state.steelMill + '. It makes ' + E.steelRate(state).toFixed(1) + ' steel/s.', 'good'); blip('buy'); commit(); }
+        else { toast(res.reason || 'Cannot upgrade the mill.', 'warn'); blip('warn'); }
+        return;
+      case 'buy-gen':
+        res = E.buyGenerator(state);
+        if (res.ok) { toast('New generator. Power supply is now ' + E.powerSupply(state) + '.', 'good'); blip('buy'); commit(); }
+        else { toast(res.reason || 'Cannot buy a generator.', 'warn'); blip('warn'); }
+        return;
+      case 'buy-workers':
+        res = E.hireWorkers(state);
+        if (res.ok) { toast('Four workers hired. Crew is now ' + state.workers + '.', 'good'); blip('buy'); commit(); }
+        else { toast(res.reason || 'Cannot hire workers.', 'warn'); blip('warn'); }
+        return;
+      case 'toggle-autosell':
+        res = E.setAutoSell(state, !state.autoSell);
+        if (res.autoSell && state.yard.length) {
+          var sa = E.sellAllYard(state);
+          toast('Auto-sell is on. Sold ' + sa.n + ' parked vehicle' + (sa.n > 1 ? 's' : '') + '. Cash +$' + fmtInt(sa.revenue) + ' after materials.', 'good');
+          blip('cash');
+        } else {
+          toast(res.autoSell ? 'Auto-sell is on.' : 'Auto-sell is off. Vehicles park in the sale yard.', '');
+          blip('buy');
+        }
+        commit(); return;
+      case 'sell-all-yard':
+        res = E.sellAllYard(state);
+        if (res.ok && res.n > 0) { toast('Sold ' + res.n + '. Cash +$' + fmtInt(res.revenue) + ' after materials.', 'good'); blip('cash'); }
+        else toast('The sale yard is empty.', '');
+        commit(); return;
+      case 'yard-upgrade':
+        res = E.upgradeYard(state);
+        if (res.ok) { toast('Sale yard now holds ' + E.yardCap(state) + ' vehicles.', 'good'); blip('buy'); commit(); }
+        else { toast(res.reason || 'Cannot enlarge the yard.', 'warn'); blip('warn'); }
+        return;
+      case 'yard-item':
+        val = parseInt(target.getAttribute('data-idx'), 10) || 0;
+        if (state.yard[val]) openSpec(state.yard[val].model, state.yard[val].tier || 1);
+        return;
+      case 'buy-slot':
+        res = E.buyResearchSlot(state);
+        if (res.ok) { toast('Research slot ' + state.researchSlots + ' is open.', 'good'); blip('buy'); commit(); }
+        else { toast(res.reason || 'Cannot open a slot.', 'warn'); blip('warn'); }
+        return;
+      case 'offer-accept':
+        res = E.acceptOffer(state, parseInt(target.getAttribute('data-oid'), 10));
+        if (res.ok) { toast('Order accepted. The clock is running.', 'good'); blip('buy'); commit(); }
+        else { toast(res.reason || 'Cannot accept that order.', 'warn'); blip('warn'); commit(); }
+        return;
+      case 'offer-decline':
+        res = E.declineOffer(state, parseInt(target.getAttribute('data-oid'), 10));
+        if (res.ok) toast('Offer passed.', '');
+        commit(); return;
+      case 'go-research':
+        fid = target.getAttribute('data-factory');
+        if (fid && FACTORIES[fid] && state.factories[fid] && state.factories[fid].unlocked) researchFactory = fid;
+        if (modal) { clearModal(); modalQueue = []; }
+        setTab('research'); return;
+      case 'rs-factory':
+        fid = target.getAttribute('data-factory');
+        if (target.getAttribute('data-locked') === '1') { toast(FACTORIES[fid].name + ' opens in Chapter ' + FACTORIES[fid].chapter + '.', ''); return; }
+        researchFactory = fid; commit(); return;
+      case 'rs-start':
+        res = E.startResearch(state, target.getAttribute('data-kind'), target.getAttribute('data-id'), parseInt(target.getAttribute('data-tier'), 10) || 0);
+        if (res.ok) { toast('Research started: ' + res.item.label + '.', 'good'); blip('buy'); commit(); }
+        else { toast(res.reason || 'Cannot start that research.', 'warn'); blip('warn'); commit(); }
+        return;
+      case 'hall':
+        val = target.getAttribute('data-hall');
+        if (target.getAttribute('data-locked') === '1') { toast(HALL_NAMES[val] + ' opens in Chapter ' + FACTORIES[val].chapter + '.', ''); return; }
+        hall = val; commit(); return;
+      case 'exhibit':
+        val = target.getAttribute('data-id');
+        openSpec(val, Math.max(1, Math.min(3, state.museum.built[val] || 0)));
+        return;
+      case 'spec-tier':
+        if (modal && modal.kind === 'spec') { modal.data.tier = parseInt(target.getAttribute('data-tier'), 10) || 1; paintSpecModal(); }
+        return;
+      case 'shift-end':
+        res = E.endShift(state);
+        toast('Shift ' + res.no + ' filed. Shift ' + state.shiftNo + ' starts now.', 'gold');
+        blip('gold'); commit(); return;
+      case 'toggle-sound':
+        settings.sound = !settings.sound; saveSettings();
+        val = el('modal-root').querySelector('[data-act="toggle-sound"]');
+        if (val) val.setAttribute('aria-pressed', settings.sound ? 'true' : 'false');
+        if (settings.sound) blip('good');
+        return;
+      case 'toggle-motion':
+        settings.motion = !settings.motion; saveSettings();
+        val = el('modal-root').querySelector('[data-act="toggle-motion"]');
+        if (val) val.setAttribute('aria-pressed', settings.motion ? 'true' : 'false');
+        toast(settings.motion ? 'Motion is on.' : 'Motion is off. The floor holds still.', '');
+        return;
+      case 'export-copy': doExportCopy(); return;
+      case 'export-download': doExportDownload(); return;
+      case 'import-file':
+        val = el('import-file'); if (val) val.click(); return;
+      case 'import-apply':
+        val = el('import-text'); importSave(val ? val.value : ''); return;
+      case 'delete-save': openModal(confirmModalHtml('delete'), 'confirm'); return;
+      case 'delete-confirm': deleteSaveNow(); return;
+      case 'new-confirm':
+        modalQueue = []; clearModal(); startNewGame(); return;
+      case 'install-help': openModal(installModalHtml(), 'howto'); return;
+      case 'check-update': doCheckUpdate(); return;
+      case 'reload-update': doReloadUpdate(); return;
+      default: return;
+    }
+  }
+
+  function onClick(e) {
+    var t = e.target;
+    var actEl = t && t.closest ? t.closest('[data-act]') : null;
+    if (!actEl) return;
+    var act = actEl.getAttribute('data-act');
+    if (act === 'close-modal') {
+      if (actEl.classList.contains('modal-backdrop') && e.target === actEl) closeModal();
+      return;
+    }
+    if (actEl.disabled) return;
+    if (act !== 'reload-update') blip('click');
+    try { handleAct(act, actEl, e); }
+    catch (err) {
+      if (root.console && root.console.error) root.console.error(err);
+      toast('Something went wrong. Try that again.', 'warn');
+    }
+  }
+
+  /* ============================ service worker & updates ============================ */
+  function showUpdateBar() { var bar = el('update-bar'); if (bar) bar.hidden = false; }
+  function registerSW() {
+    if (!root.navigator || !('serviceWorker' in root.navigator)) return;
+    try {
+      root.navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
+        swReg = reg;
+        if (reg.waiting && root.navigator.serviceWorker.controller) showUpdateBar();
+        reg.addEventListener('updatefound', function () {
+          var nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', function () {
+            if (nw.state === 'installed' && root.navigator.serviceWorker.controller) showUpdateBar();
+          });
+        });
+        root.navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (reloading) root.location.reload();
+        });
+        try { reg.update(); } catch (e) { /* ignore */ }
+        setInterval(function () {
+          if (reg && !document.hidden) { try { reg.update(); } catch (e2) { /* ignore */ } }
+        }, 30 * 60 * 1000);
+      }).catch(function () { /* the game still runs without a service worker */ });
+    } catch (e3) { /* ignore */ }
+  }
+  function doReloadUpdate() {
+    if (state) saveGame();
+    reloading = true;
+    try { if (swReg && swReg.waiting) swReg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) { /* ignore */ }
+    setTimeout(function () { root.location.reload(); }, 450);
+  }
+  function doCheckUpdate() {
+    if (state) saveGame();
+    if (!swReg) { toast('Updates are checked when the game opens.', ''); return; }
+    toast('Checking for updates…', '');
+    var p = null;
+    try { p = swReg.update(); } catch (e) { p = null; }
+    if (!p || typeof p.then !== 'function') { toast('Could not check for updates right now.', 'warn'); return; }
+    p.then(function () {
+      setTimeout(function () {
+        var bar = el('update-bar');
+        if (bar && !bar.hidden) toast('New build ready. Press Reload.', 'gold');
+        else toast('You are on the newest build (' + VERSION + ').', 'good');
+      }, 900);
+    }).catch(function () { toast('Could not check for updates right now.', 'warn'); });
+  }
+
+  /* ============================ page events ============================ */
+  function onVisibility() {
+    if (document.hidden) {
+      if (screen === 'game' && state) saveGame();
+      return;
+    }
+    if (swReg) { try { swReg.update(); } catch (e) { /* ignore */ } }
+    if (screen === 'title') { renderTitle(); return; }
+    if (screen === 'game' && state) {
+      var elapsed = (Date.now() - lastRealAt) / 1000;
+      lastFrame = performance.now();
+      lastRealAt = Date.now();
+      if (elapsed > 0.75) applyAway(elapsed);
+    }
+  }
+  function onFilePicked(e) {
+    var t = e.target;
+    if (!t || t.id !== 'import-file') return;
+    var f = t.files && t.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () { importSave(String(reader.result || '')); };
+    reader.onerror = function () { toast('Could not read that file.', 'warn'); };
+    try { reader.readAsText(f); } catch (err) { toast('Could not read that file.', 'warn'); }
+    t.value = '';
+  }
+
+  /* ============================ boot & QA ============================ */
+  function boot() {
+    loadSettings();
+    el('screen-title').hidden = false;
+    el('screen-game').hidden = true;
+    renderTitle();
+
+    document.addEventListener('click', onClick, false);
+    document.addEventListener('pointerdown', function () { pointerHeld = true; lastPointerAt = performance.now(); }, true);
+    document.addEventListener('pointerup', function () { pointerHeld = false; lastPointerAt = performance.now(); }, true);
+    document.addEventListener('pointercancel', function () { pointerHeld = false; lastPointerAt = performance.now(); }, true);
+    document.addEventListener('visibilitychange', onVisibility, false);
+    document.addEventListener('change', onFilePicked, false);
+    document.addEventListener('keydown', function (e) { if ((e.key === 'Escape' || e.key === 'Esc') && modal) closeModal(); }, false);
+    root.addEventListener('pagehide', function () { if (screen === 'game' && state) saveGame(); });
+    root.addEventListener('beforeunload', function () { if (screen === 'game' && state) saveGame(); });
+    root.addEventListener('resize', function () { if (view) view.resize(); });
+    setInterval(function () { if (screen === 'game' && state && !document.hidden) saveGame(); }, Math.max(2000, SIM.SAVE_EVERY * 1000));
+
+    root.requestAnimationFrame(loop);
+    registerSW();
+
+    root.__ARSENAL_QA__ = {
+      version: C.BUILD,
+      getState: function () { return state; },
+      getTab: function () { return tab; },
+      getModalKind: function () { return modal ? modal.kind : null; },
+      isGame: function () { return screen === 'game'; },
+      startNew: function () { modalQueue = []; startNewGame(); return state; },
+      continueGame: function () { modalQueue = []; onTitleStart(); return state; },
+      closeModal: function () { closeModal(); },
+      closeAllModals: function () { var guard = 0; while ((modal || modalQueue.length) && guard++ < 20) closeModal(); },
+      setTab: function (t) { setTab(t); },
+      setFactory: function (fid, idx) { factoryId = fid; lineIdx = idx || 0; tab = 'factory'; commit(); },
+      save: function () { saveGame(); return storageGet(KEY); },
+      load: function () { return loadFromStorage(); },
+      exportText: function () { return state ? E.exportText(state) : ''; },
+      importSave: function (text) { return importSave(text); },
+      deleteSave: function () { deleteSaveNow(); },
+      settings: function () { return JSON.parse(JSON.stringify(settings)); },
+      simulateLive: function (totalSec, fps) {
+        if (!state) return null;
+        fps = fps || 60;
+        var chunk = 1 / fps, n = Math.round(totalSec / chunk), before = E.shiftSummary(state);
+        for (var i = 0; i < n; i++) { E.advance(state, chunk, { offline: false }); processNewLog(); }
+        var after = E.shiftSummary(state);
+        saveGame(); renderAll();
+        return { before: before, after: after };
+      },
+      simulateOffline: function (seconds) {
+        if (!state) return null;
+        var before = E.shiftSummary(state);
+        var r = E.advance(state, seconds, { offline: true });
+        var after = E.shiftSummary(state);
+        lastSeenLogT = state.simTime; needsRender = true;
+        var report = E.awayReport(before, after, seconds);
+        saveGame(); renderAll();
+        return { steps: r.steps, simulated: r.simulated, capped: r.capped, before: before, after: after, report: report };
+      },
+      goAway: function (seconds) {
+        if (!state) return null;
+        var out = applyAway(seconds);
+        renderAll();
+        return out;
+      },
+      advanceChunks: function (chunks, offline) {
+        if (!state) return null;
+        var before = E.shiftSummary(state);
+        for (var i = 0; i < chunks.length; i++) E.advance(state, chunks[i], { offline: !!offline });
+        processNewLog();
+        var after = E.shiftSummary(state);
+        saveGame(); renderAll();
+        return { before: before, after: after };
+      }
+    };
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})(typeof window !== 'undefined' ? window : globalThis);

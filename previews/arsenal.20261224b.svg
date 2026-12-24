@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="Arsenal artwork: a chunky tank on a factory line under warm workshop lights">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d3554"/><stop offset=".55" stop-color="#172b45"/><stop offset="1" stop-color="#0d1d30"/></linearGradient>
+    <radialGradient id="glow" cx="62%" cy="44%" r="46%"><stop offset="0" stop-color="#f6ecd8" stop-opacity=".22"/><stop offset=".6" stop-color="#c9562a" stop-opacity=".10"/><stop offset="1" stop-color="#172b45" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#172b45" stop-opacity="0"/><stop offset="1" stop-color="#0b1828"/></linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#f6ecd8" stroke-opacity=".07" stroke-width="1.5"/></pattern>
+    <pattern id="hazard" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="17" height="34" fill="#c9562a"/><rect x="17" width="17" height="34" fill="#f6ecd8"/></pattern>
+  </defs>
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <rect width="960" height="540" fill="url(#grid)"/>
+  <circle cx="628" cy="250" r="222" fill="#c9562a"/>
+  <circle cx="628" cy="250" r="222" fill="none" stroke="#0e1f33" stroke-width="10"/>
+  <circle cx="628" cy="250" r="174" fill="#162b44"/>
+  <circle cx="628" cy="250" r="148" fill="none" stroke="#f6ecd8" stroke-opacity=".22" stroke-width="4" stroke-dasharray="4 14" stroke-linecap="round"/>
+  <circle cx="628" cy="250" r="322" fill="url(#glow)"/>
+
+  <!-- searchlight beams -->
+  <path d="M40 540L330 40L410 40L94 540Z" fill="#f6ecd8" fill-opacity=".055"/>
+  <path d="M920 540L720 60L660 60L872 540Z" fill="#f6ecd8" fill-opacity=".045"/>
+
+  <!-- stars and sparks -->
+  <g fill="#f6ecd8">
+    <path d="M118 96c2.4 15 8.4 21 23.4 23.4-15 2.4-21 8.4-23.4 23.4-2.4-15-8.4-21-23.4-23.4 15-2.4 21-8.4 23.4-23.4Z" opacity=".9"/>
+    <path d="M862 122c1.8 11 6.2 15.4 17.2 17.2-11 1.8-15.4 6.2-17.2 17.2-1.8-11-6.2-15.4-17.2-17.2 11-1.8 15.4-6.2 17.2-17.2Z" fill="#c9562a"/>
+    <circle cx="196" cy="64" r="4.5" opacity=".7"/>
+    <circle cx="916" cy="228" r="5" fill="#c9562a"/>
+    <circle cx="72" cy="250" r="4" opacity=".6"/>
+    <path d="M820 44c1.6 10 5.6 14 15.6 15.6-10 1.6-14 5.6-15.6 15.6-1.6-10-5.6-14-15.6-15.6 10-1.6 14-5.6 15.6-15.6Z" fill="#c9562a" opacity=".8"/>
+  </g>
+
+  <!-- plane banking across the sky -->
+  <g transform="translate(176 128) rotate(-8)">
+    <path d="M-58 6c14-10 32-14 56-14 20 0 40 3 58 9l14-3 8 6-14 6c-16 6-38 10-62 10-10 0-20-1-28-3l-32 26-16-2 24-26-30-1z" fill="#f6ecd8"/>
+    <path d="M-8 8l34-32 14 1-22 36z" fill="#f6ecd8" stroke="#172b45" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M14 8l6 24 12 1 2-26z" fill="#e9dcc4"/>
+    <circle cx="-20" cy="4" r="9" fill="#c9562a"/>
+    <circle cx="-20" cy="4" r="4" fill="#f6ecd8"/>
+    <path d="M-58 6l-16-22 8-2 16 20z" fill="#e9dcc4"/>
+    <path d="M74 0l16-3M74 6l16 2" stroke="#172b45" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="66" cy="4" r="5" fill="#172b45"/>
+  </g>
+
+  <!-- far skyline: works and chimneys -->
+  <g fill="#12233a">
+    <rect x="0" y="392" width="960" height="148"/>
+    <path d="M0 392V330l58-26 58 26v62zM116 392V306l52-24 52 24v86zM236 392V342l64-28 64 28v50z"/>
+    <rect x="62" y="216" width="26" height="120" rx="6"/>
+    <rect x="52" y="206" width="46" height="16" rx="6"/>
+    <rect x="298" y="238" width="22" height="78" rx="6"/>
+    <rect x="290" y="230" width="38" height="14" rx="5"/>
+    <rect x="842" y="256" width="24" height="100" rx="6"/>
+    <rect x="833" y="246" width="42" height="15" rx="5"/>
+  </g>
+  <g fill="#f6ecd8" opacity=".8">
+    <circle cx="80" cy="190" r="13" opacity=".22"/><circle cx="102" cy="164" r="18" opacity=".16"/><circle cx="132" cy="130" r="24" opacity=".1"/>
+    <circle cx="314" cy="214" r="11" opacity=".2"/><circle cx="334" cy="190" r="16" opacity=".14"/><circle cx="360" cy="160" r="21" opacity=".09"/>
+    <circle cx="858" cy="230" r="12" opacity=".2"/><circle cx="880" cy="204" r="17" opacity=".13"/><circle cx="906" cy="174" r="22" opacity=".08"/>
+  </g>
+  <!-- lit factory windows -->
+  <g fill="#e0a83a">
+    <rect x="18" y="352" width="24" height="18" rx="3"/><rect x="54" y="352" width="24" height="18" rx="3"/><rect x="90" y="352" width="24" height="18" rx="3"/>
+    <rect x="140" y="330" width="24" height="18" rx="3"/><rect x="176" y="330" width="24" height="18" rx="3"/><rect x="140" y="360" width="24" height="18" rx="3"/><rect x="176" y="360" width="24" height="18" rx="3"/>
+    <rect x="262" y="352" width="22" height="16" rx="3"/><rect x="296" y="352" width="22" height="16" rx="3"/><rect x="330" y="352" width="22" height="16" rx="3"/>
+    <rect x="884" y="366" width="22" height="16" rx="3"/><rect x="918" y="366" width="22" height="16" rx="3"/>
+  </g>
+  <!-- gantry truss -->
+  <g stroke="#f6ecd8" stroke-opacity=".28" stroke-width="4" fill="none">
+    <path d="M0 84H960"/><path d="M0 118H960"/>
+    <path d="M30 84l40 34 40-34 40 34 40-34 40 34 40-34 40 34 40-34 40 34 40-34 40 34 40-34 40 34 40-34 40 34 40-34 40 34 40-34 40 34 40-34 40 34 40-34 40 34 40-34 40 34 40-34"/>
+  </g>
+  <!-- crane hook -->
+  <g stroke="#f6ecd8" stroke-width="5" fill="none" stroke-linecap="round">
+    <path d="M384 118V190" stroke-dasharray="2 12"/>
+    <path d="M384 190v18a14 14 0 1 0 20-12" stroke="#c9562a" stroke-width="8"/>
+    <rect x="371" y="182" width="26" height="16" rx="5" fill="#c9562a" stroke="none"/>
+  </g>
+
+  <!-- far warship on the horizon -->
+  <g transform="translate(706 348)" opacity=".55">
+    <path d="M0 22h182l-14 20H16z" fill="#0d1d30"/>
+    <rect x="42" y="10" width="16" height="12" fill="#0d1d30"/><rect x="72" y="4" width="22" height="18" fill="#0d1d30"/>
+    <rect x="118" y="10" width="16" height="12" fill="#0d1d30"/>
+    <path d="M84 4V-18M78-8h16M150 12V-8" stroke="#f6ecd8" stroke-opacity=".5" stroke-width="3" fill="none"/>
+    <rect x="30" y="23" width="14" height="4" fill="#c9562a"/><rect x="146" y="23" width="14" height="4" fill="#c9562a"/>
+  </g>
+
+  <!-- floor -->
+  <path d="M0 452h960v88H0z" fill="#0c1929"/>
+  <path d="M0 452h960" stroke="#f6ecd8" stroke-opacity=".18" stroke-width="3"/>
+  <g stroke="#f6ecd8" stroke-opacity=".08" stroke-width="3">
+    <path d="M60 540L220 452M300 540L400 452M620 540L540 452M880 540L720 452"/>
+  </g>
+
+  <!-- conveyor belt -->
+  <g>
+    <rect x="26" y="470" width="908" height="34" rx="17" fill="#172b45" stroke="#f6ecd8" stroke-opacity=".85" stroke-width="5"/>
+    <rect x="30" y="474" width="900" height="26" rx="13" fill="url(#hazard)" opacity=".92"/>
+    <g fill="#172b45">
+      <circle cx="86" cy="487" r="13"/><circle cx="206" cy="487" r="13"/><circle cx="326" cy="487" r="13"/><circle cx="446" cy="487" r="13"/><circle cx="566" cy="487" r="13"/><circle cx="686" cy="487" r="13"/><circle cx="806" cy="487" r="13"/><circle cx="902" cy="487" r="13"/>
+    </g>
+    <g fill="#e0a83a">
+      <circle cx="86" cy="487" r="5"/><circle cx="206" cy="487" r="5"/><circle cx="326" cy="487" r="5"/><circle cx="446" cy="487" r="5"/><circle cx="566" cy="487" r="5"/><circle cx="686" cy="487" r="5"/><circle cx="806" cy="487" r="5"/><circle cx="902" cy="487" r="5"/>
+    </g>
+  </g>
+
+  <!-- spark burst over the turret -->
+  <g stroke="#e0a83a" stroke-width="6" stroke-linecap="round">
+    <path d="M468 206l-18-22M470 200l4-28M480 208l22-16M456 222l-28 2"/>
+  </g>
+  <g fill="#f6ecd8"><circle cx="472" cy="208" r="9"/><circle cx="440" cy="186" r="4"/><circle cx="498" cy="178" r="4"/><circle cx="514" cy="204" r="5" fill="#e0a83a"/></g>
+
+  <!-- the tank -->
+  <g stroke="#141a1f" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="606" cy="458" rx="284" ry="16" fill="#081320" stroke="none" opacity=".6"/>
+    <!-- gun barrel -->
+    <rect x="716" y="282" width="228" height="30" rx="10" fill="#f6ecd8" stroke-width="12"/>
+    <rect x="866" y="288" width="18" height="18" rx="4" fill="#c9562a" stroke="none"/>
+    <rect x="918" y="272" width="30" height="50" rx="9" fill="#f6ecd8" stroke-width="12"/>
+    <!-- tracks -->
+    <rect x="356" y="368" width="478" height="84" rx="42" fill="#f6ecd8" stroke-width="14"/>
+    <!-- road wheels -->
+    <g stroke="none">
+      <circle cx="414" cy="412" r="24" fill="#1b2f46"/><circle cx="414" cy="412" r="9" fill="#e0a83a"/>
+      <circle cx="500" cy="412" r="24" fill="#1b2f46"/><circle cx="500" cy="412" r="9" fill="#e0a83a"/>
+      <circle cx="586" cy="412" r="24" fill="#1b2f46"/><circle cx="586" cy="412" r="9" fill="#e0a83a"/>
+      <circle cx="672" cy="412" r="24" fill="#1b2f46"/><circle cx="672" cy="412" r="9" fill="#e0a83a"/>
+      <circle cx="758" cy="412" r="24" fill="#1b2f46"/><circle cx="758" cy="412" r="9" fill="#e0a83a"/>
+    </g>
+    <g fill="none" stroke="#141a1f" stroke-width="7" opacity=".35">
+      <path d="M370 384h450M370 438h450"/>
+    </g>
+    <!-- hull -->
+    <path d="M338 322h436l70 42v22H338z" fill="#f6ecd8" stroke-width="14"/>
+    <path d="M356 340h400" stroke="#141a1f" stroke-width="6" opacity=".3"/>
+    <rect x="372" y="334" width="58" height="58" rx="8" fill="#e9dcc4" stroke-width="8"/>
+    <path d="M401 346v34M384 363h34" stroke="#172b45" stroke-width="11"/>
+    <rect x="318" y="366" width="30" height="18" rx="5" fill="#c9562a" stroke-width="8"/>
+    <!-- turret -->
+    <rect x="512" y="222" width="224" height="112" rx="28" fill="#f6ecd8" stroke-width="14"/>
+    <rect x="512" y="222" width="44" height="112" rx="20" fill="#c9562a" stroke-width="12"/>
+    <rect x="594" y="186" width="76" height="42" rx="14" fill="#f6ecd8" stroke-width="12"/>
+    <rect x="620" y="198" width="24" height="10" rx="4" fill="#e0a83a" stroke="none"/>
+    <rect x="716" y="252" width="42" height="56" rx="12" fill="#e9dcc4" stroke-width="12"/>
+    <circle cx="690" cy="266" r="12" fill="#e0a83a" stroke-width="6"/>
+    <path d="M548 292h56" stroke="#141a1f" stroke-width="7" opacity=".3"/>
+  </g>
+  <!-- signal lights -->
+  <g transform="translate(886 46)">
+    <rect x="0" y="0" width="34" height="72" rx="12" fill="#0e1f33" stroke="#f6ecd8" stroke-opacity=".6" stroke-width="4"/>
+    <circle cx="17" cy="18" r="7" fill="#c9562a"/><circle cx="17" cy="36" r="7" fill="#e0a83a"/><circle cx="17" cy="54" r="7" fill="#f6ecd8" opacity=".5"/>
+  </g>
+  <!-- corner gear -->
+  <g transform="translate(56 470)" fill="#c9562a" stroke="#0e1f33" stroke-width="7">
+    <path d="M-18-34h36l4 16 10 6 15-6 18 31-12 11 0 12 12 11-18 31-15-6-10 6-4 16h-36l-4-16-10-6-15 6-18-31 12-11v-12l-12-11 18-31 15 6 10-6z" transform="scale(.9)"/>
+    <circle r="15" fill="#172b45" stroke="#f6ecd8" stroke-width="6"/>
+  </g>
+</svg>

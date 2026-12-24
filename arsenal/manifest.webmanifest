@@ -1,0 +1,17 @@
+{
+  "name": "Arsenal: WW2 Tank Factory",
+  "short_name": "Arsenal",
+  "description": "Run a wartime factory. Build tanks, planes and ships. Sell them to win the war.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14212e",
+  "theme_color": "#14212e",
+  "categories": ["games", "simulation"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
