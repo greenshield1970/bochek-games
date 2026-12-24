@@ -1,6 +1,6 @@
 /* Shared-rule data only: culture records contain no private mechanics. */
 window.MOC={
-version:'1.2.1', schema:'mosaic-of-crowns.save/1',
+version:'1.3.0', schema:'mosaic-of-crowns.save/1',
 cultures:[
 ['aurelians','Aurelians','Record-Keeping','Footman',6,'#77813c','☀'],['kaito','Kaito','Mountaineering','Footman',6,'#445d8a','♜'],['bjornvik','Bjornvik','Hunting','Footman',6,'#a64c36','♢'],['zahara','Zahara','Horsemanship','Spear Rider',7,'#c78728','☾'],['solmeca','Solmeca','Farming','Footman',6,'#438b62','✥'],['nilotia','Nilotia','Irrigation','Footman',6,'#377ca3','≈'],['altai','Altai','Archery','Archer',6,'#518eb4','⌁'],['marisol','Marisol','Fishing','Footman',6,'#c65d60','⛵']
 ].map(([id,name,startSkill,startUnit,coin,color,icon])=>({id,name,startSkill,startUnit,coin,color,icon})),
