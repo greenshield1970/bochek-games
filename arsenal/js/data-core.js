@@ -1,11 +1,12 @@
 /* Arsenal: WW2 Tank Factory — core game data.
    All numbers, names and rules for the game live in the data-*.js files.
-   v1.2.0: roster, chapters, museum, stations and contracts aligned to gdd.md. */
+   v1.2.0: roster, chapters, museum, stations and contracts aligned to gdd.md.
+   v1.2.1: deep steelworks ladder, hidden research models, rising model prices and the All games link. */
 (function (root) {
   'use strict';
 
-  var BUILD = '1.2.0';
-  var VERSION_LABEL = 'v1.2.0';
+  var BUILD = '1.2.1';
+  var VERSION_LABEL = 'v1.2.1';
 
   /* GDD 9: museum nations: Germany, USSR, USA, UK, Japan (with France where applicable). Each has a named gallery. */
   var NATIONS = {
@@ -122,7 +123,7 @@
     STATION_COST_STEP: 1.8,     // GDD 14: each station tier costs x1.8 the previous tier cost
     STATION_BASE_SHARE: 0.05,   // base station tier-2 cost = 5% of the vehicle's line cost
     RETOOL_SHARE: 0.25,         // GDD 5: retool a line for 25% of the new vehicle's line cost
-    MAX_MILL: 5, MAX_RAIL: 5, MAX_POWER: 8, MAX_TRAINING: 5
+    MAX_MILL: 40, MAX_RAIL: 20, MAX_POWER: 8, MAX_TRAINING: 5  // v1.2.1: steelworks ladder to level 40 (60 steel/s), rail yard to level 20 (store 1,720)
   };
 
   var HELPERS = {

@@ -14,7 +14,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=1.2.0">
+  <link rel="stylesheet" href="styles.css?v=1.2.1">
 </head>
 <body>
   <!-- Title screen -->
@@ -38,8 +38,9 @@
       <div class="title-links">
         <button class="linkbtn" type="button" data-act="title-how">How to Play</button>
         <button class="linkbtn" id="btn-new" type="button" data-act="title-new" hidden>New Game</button>
+        <a class="linkbtn linkbtn--allgames" href="https://games.bochek.com/">All games</a>
       </div>
-      <p class="title-foot"><span id="title-version">v1.2.0</span> &middot; Plays offline after first load</p>
+      <p class="title-foot"><span id="title-version">v1.2.1</span> &middot; Plays offline after first load</p>
     </div>
   </section>
 
@@ -52,6 +53,7 @@
           <b>Arsenal</b>
           <span id="hud-chapter">Chapter 1 &middot; First Steel</span>
         </div>
+        <a class="hud-games" href="https://games.bochek.com/" aria-label="All games on games.bochek.com">All games</a>
         <button class="icon-btn" type="button" data-act="settings" aria-label="Settings">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.5-2-3.4-2.3 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.3-1-2 3.4 2 1.5a7.6 7.6 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.3 1 2-3.4zM13 15.4a3.4 3.4 0 1 1 0-6.8 3.4 3.4 0 0 1 0 6.8z" fill="currentColor"/></svg>
         </button>

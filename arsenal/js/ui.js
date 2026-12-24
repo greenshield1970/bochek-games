@@ -365,10 +365,10 @@
     return '<div class="modal-head"><div><div class="modal-kicker">Field manual</div><div class="modal-title">How to Play</div></div><button type="button" class="modal-x" data-act="modal-close" aria-label="Close">×</button></div>' +
       '<div class="modal-body">' +
       '<ol class="how-list">' +
-      '<li><b>Research a vehicle.</b> Open Research. Each class has its own tree: Armor, Air and Naval. A blueprint needs the chapter open and the vehicle before it in the same tree researched. It takes a research slot and its cost is shown on the button.</li>' +
+      '<li><b>Research a vehicle.</b> Open Research. Each class has its own tree: Armor, Air and Naval. A tree shows only its first model and the models whose predecessor already has its Mk I blueprint. The first blueprint (Panzer II) is free; every later blueprint costs more than the Mk III of the model before it. It takes a research slot and its cost is shown on the button.</li>' +
       '<li><b>Pick a model for a line.</b> On the Factory tab, tap the model button and pick a researched vehicle. Tanks and warships use four stations that work at once; aircraft use two. The slowest station is the bottleneck and sets the cycle.</li>' +
       '<li><b>Upgrade stations and retool.</b> Each station has tiers 1-5: every tier costs 1.8x the last and cuts that station\'s time by 1.5x. Changing a running line to another researched model is a retool: 25% of the new vehicle\'s line cost.</li>' +
-      '<li><b>Keep steel in the store.</b> Each vehicle uses steel. Buy a steel lot, or upgrade the steelworks (more steel per second) and the rail yard (bigger store).</li>' +
+      '<li><b>Keep steel in the store.</b> Each vehicle uses steel. Buy a steel lot, or upgrade the steelworks (more steel per second, 40 levels) and the rail yard (bigger store, 20 levels).</li>' +
       '<li><b>Power and crew.</b> Each station draws power; over a factory\'s capacity the newest line runs slower, so upgrade that factory\'s powerhouse. Each line needs a crew; short crew slows the newest lines, so hire workers. Training adds +1% to sale prices per level.</li>' +
       '<li><b>Vehicles roll to the sale point.</b> The first example of every vehicle waits for your choice: sell it, or place it in the museum for free. Later ones fill active contracts first, then sell at market price.</li>' +
       '<li><b>Take contracts.</b> Army orders, mixed Lend-Lease sets, fast Rush orders and, from Chapter 4, Prestige commissions for capital ships and heavy aircraft. Prestige commissions pay 3-5x and place the ship or bomber in your museum.</li>' +
@@ -795,6 +795,10 @@
 
   /* GDD 16: the affordability budget is cash on hand plus about 15 minutes of current income. */
   function upgradeBudget() { return state.cash + E.incomePerHour(state) / 4; }
+  function millNextText() {
+    if (state.steelMill >= E.MAX_MILL) return 'Steelworks top level ' + E.MAX_MILL + ' reached · ' + E.steelRate(state).toFixed(1) + ' steel/s';
+    return 'Next steelworks: level ' + (state.steelMill + 1) + ' of ' + E.MAX_MILL + ' · ' + E.steelRateAt(state.steelMill + 1).toFixed(1) + ' steel/s · $' + fmtInt(E.millCost(state));
+  }
   function anyLineBlockedUi() {
     for (var fi = 0; fi < FACTORY_ORDER.length; fi++) {
       var f = state.factories[FACTORY_ORDER[fi]];
@@ -962,10 +966,11 @@
           : buyBtn('buy-steel', '', E.STEEL_LOT_COST, 'Buy 60 steel', 'Steel lot'));
     }
     if (state.steelMill >= E.MAX_MILL || E.millCost(state) <= budget) {
-      cards += upCard('mill', 'Steelworks', 'Level ' + state.steelMill + ' of ' + E.MAX_MILL + ' · ' + E.steelRate(state).toFixed(1) + ' steel/s', 'fx-up-mill', 'Makes steel all the time, even while you are away.',
+      var millNext = state.steelMill + 1;
+      cards += upCard('mill', 'Steelworks', 'Level ' + state.steelMill + ' of ' + E.MAX_MILL + ' · ' + E.steelRate(state).toFixed(1) + ' steel/s', 'fx-up-mill', 'Makes steel all the time, even while you are away. ' + (state.steelMill >= E.MAX_MILL ? 'Top level reached.' : 'Next: level ' + millNext + ' makes ' + E.steelRateAt(millNext).toFixed(1) + ' steel/s.'),
         state.steelMill >= E.MAX_MILL
           ? '<button type="button" class="btn btn-buy" disabled><span class="btn-main">Top level</span><span class="btn-sub">Steelworks · level ' + E.MAX_MILL + ' of ' + E.MAX_MILL + '</span></button>'
-          : buyBtn('buy-mill', '', E.millCost(state), 'Upgrade steelworks', 'Steelworks Lv ' + (state.steelMill + 1)));
+          : buyBtn('buy-mill', '', E.millCost(state), 'Upgrade to Lv ' + millNext, 'Steelworks next level'));
     }
     if (state.railLevel >= E.MAX_RAIL || E.railCost(state) <= budget) {
       cards += upCard('steel', 'Rail yard', 'Level ' + state.railLevel + ' of ' + E.MAX_RAIL + ' · store ' + E.steelCap(state), 'fx-up-rail', 'Each level adds 80 to the steel store cap, so the works can hold more steel for busy lines.',
@@ -996,7 +1001,7 @@
         buyBtn('line-open', '', luc.cost, 'Open line ' + (state.factories[factoryId].lines.length + 1), 'Production line'));
     }
     if (!cards) cards = '<div class="empty-note">Nothing new to buy within reach yet. Keep the line rolling and come back.</div>';
-    html += '<section class="panel"><div class="panel-head"><div><div class="panel-title">Works upgrades</div><div class="panel-sub">Only what you can afford now or within about 15 minutes of income is shown.</div></div></div><div class="upgrades-grid">' + cards + '</div></section>';
+    html += '<section class="panel"><div class="panel-head"><div><div class="panel-title">Works upgrades</div><div class="panel-sub">Only what you can afford now or within about 15 minutes of income is shown.</div></div></div><div class="upgrades-grid">' + cards + '</div><div class="mill-next" id="fx-next-mill">' + ico('mill') + '<span>' + esc(millNextText()) + '</span></div></section>';
 
     /* GDD 16: the next factory shows as a purchasable card only when the player holds at least 50% of its price; before that it is a small greyed line. */
     var nextHtml = '';
@@ -1047,6 +1052,8 @@
     if (note) { var s = slowNoteText(); note.textContent = s; note.hidden = !s; }
     setHTML('fx-up-steel', 'Steel ' + Math.floor(state.steel) + ' / ' + E.steelCap(state));
     setHTML('fx-up-mill', 'Level ' + state.steelMill + ' of ' + E.MAX_MILL + ' · ' + E.steelRate(state).toFixed(1) + ' steel/s');
+    var millNextEl = el('fx-next-mill');
+    if (millNextEl) millNextEl.innerHTML = ico('mill') + '<span>' + esc(millNextText()) + '</span>';
     setHTML('fx-up-rail', 'Level ' + state.railLevel + ' of ' + E.MAX_RAIL + ' · store ' + E.steelCap(state));
     setHTML('fx-up-power', 'Supply ' + E.powerSupply(state, factoryId) + ' · need ' + E.powerNeed(state, factoryId));
     setHTML('fx-up-crew', 'Crew ' + state.workers + ' · need ' + E.crewTotals(state).need);
@@ -1197,6 +1204,13 @@
       '<div class="tier-list">' + researchRow1(v) + (done >= 1 ? tierRow(v, 2) + tierRow(v, 3) : '') + '</div>' +
       '<div class="veh-foot"><button type="button" class="linkbtn" data-act="exhibit" data-id="' + v.id + '">Spec card &amp; details</button></div></article>';
   }
+  /* v1.2.1 (Rudy): the tree never shows a model until the model before it in the same tree has at least its Mk I blueprint. Hidden, not greyed out. The first model of each tree has no model before it and is shown from the start. */
+  function visibleTree(cls) {
+    return BY_CLASS[cls].filter(function (v) {
+      var p = D.PREV[v.id];
+      return !p || (state.research.done[p] || 0) >= 1;
+    });
+  }
   function renderResearch(rootEl) {
     ensureResearchTree();
     var html = '';
@@ -1221,9 +1235,9 @@
     html += '</div>';
 
     var cur = TREE_BY_CLS[researchTree];
-    html += '<div class="tree-note"><b>' + esc(cur.label) + ' tree</b> · ' + esc(CLASSES[researchTree].one) + 's in service-entry order. A blueprint opens when its chapter is open and the vehicle before it in this tree is researched. Locked vehicles show their real name, year and spec card.</div>';
+    html += '<div class="tree-note"><b>' + esc(cur.label) + ' tree</b> · ' + esc(CLASSES[researchTree].one) + 's in service-entry order. A model stays hidden until the model before it in this tree has its Mk I blueprint. The first model of each tree is shown from the start. Locked models show their real name, year and spec card.</div>';
     html += '<div class="veh-list">';
-    var vlist = BY_CLASS[researchTree];
+    var vlist = visibleTree(researchTree);
     for (var j = 0; j < vlist.length; j++) html += researchCardHtml(vlist[j]);
     html += '</div>';
     rootEl.innerHTML = html;
@@ -1421,6 +1435,7 @@
       '<div class="set-group"><div class="set-title">About</div>' +
       '<p class="small"><b>Arsenal: WW2 Tank Factory</b> · ' + esc(VERSION) + '</p>' +
       '<p class="small muted">All art is drawn in code. No ads. No purchases. No tracking. No data leaves your phone.</p>' +
+      '<div class="set-row"><div><b>All games</b><span>Back to the games menu on games.bochek.com.</span></div><a class="btn btn-ghost btn-tiny" href="https://games.bochek.com/">All games</a></div>' +
       '<div class="set-row"><div><b>Updates</b><span>Checked when the game opens and when you come back.</span></div><button type="button" class="btn btn-ghost btn-tiny" data-act="check-update">Check now</button></div>' +
       '</div>' +
       '<div class="modal-actions"><button type="button" class="btn btn-primary btn-big" data-act="modal-close">Close</button></div>' +
@@ -1602,7 +1617,7 @@
         return;
       case 'buy-mill':
         res = E.upgradeSteelMill(state);
-        if (res.ok) { toast('Steel mill level ' + state.steelMill + '. It makes ' + E.steelRate(state).toFixed(1) + ' steel/s.', 'good'); blip('buy'); commit(); }
+        if (res.ok) { toast('Steelworks level ' + state.steelMill + ' of ' + E.MAX_MILL + '. It makes ' + E.steelRate(state).toFixed(1) + ' steel/s.', 'good'); blip('buy'); commit(); }
         else { toast(res.reason || 'Cannot upgrade the mill.', 'warn'); blip('warn'); }
         return;
       case 'buy-power':

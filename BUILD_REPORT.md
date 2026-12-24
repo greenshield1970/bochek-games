@@ -1,145 +1,138 @@
 # Arsenal: WW2 Tank Factory — build report
 
-Date: December 24, 2026. Version: **v1.2.0** (GDD gap-closing pass). GitHub branch: `arsenal-release` in `greenshield1970/bochek-games`.
+Date: December 24, 2026. Version: **v1.2.1** (Rudy's post-play feedback pass on top of the live v1.2.0). GitHub branch: `arsenal-release` in `greenshield1970/bochek-games`.
 
 ## 1. Status at a glance
 
 | Item | State |
 | --- | --- |
-| Game build (`arsenal/`) | **v1.2.0**, 20 files, same folder layout and manifest, same service-worker shell list (cache name bumped to `arsenal-v1.2.0`). Plays end to end offline. |
-| Engine QA (`tests/engine.test.cjs`) | **315 passed, 0 failed** |
-| Browser QA (`tests/browser.qa.cjs`) | **146 passed, 0 failed** (headless Chromium, 390×844 phone size + offline session + shelf session) |
-| Deploy pack (`node tools/pack.cjs`) | **0 failed**. Zip: `dist/arsenal-site-20261224.zip` (138.6 KB, 22 files + 4 folders, sha256 `95b895ffbb8312f17b16d30cda7e9a7492faf983a537079386ad9ceb25af39e8`) |
-| GitHub branch | Pushed to `greenshield1970/bochek-games` branch `arsenal-release` as one new commit on top of `3919b17c5647151c66faeb53db3c0eed02a827dc` (14 files: `BUILD_REPORT.md` + 13 changed files in `arsenal/`; section 8) |
-| Deploy to games.bochek.com | **NOT DONE.** The live site was not touched by this pass. |
-| Live site check | Not verified live from this machine. The user uploaded v1.1.0, and the live shelf has 4 cards. |
-| Untouched on purpose | root `index.html` of the live shelf, `site/index.html`, `previews/`, `arsenal/manifest.webmanifest`, `arsenal/js/art.js`, icons, folder layout, service-worker shell list (only version + cache name changed), root menu files |
+| Game build (`arsenal/`) | **v1.2.1**, 20 files, same folder layout and manifest, same service-worker shell list (cache name bumped to `arsenal-v1.2.1`). Plays end to end offline. |
+| Engine QA (`tests/engine.test.cjs`) | **328 passed, 0 failed** |
+| Browser QA (`tests/browser.qa.cjs`) | **157 passed, 0 failed** (headless Chromium, 390×844 phone size) |
+| Deploy pack (`node tools/pack.cjs`) | **0 failed**. Zip: `dist/arsenal-site-20261224.zip` (140.1 KB, 22 files + 4 folders, sha256 `9a313a1df6875b6f3d67605f189d75172769438b0e070b00b9b46cd44cccc2e8`) |
+| GitHub branch | Pushed to `greenshield1970/bochek-games` branch `arsenal-release` as one new commit on top of `3ca260c73678b34df3d5fc82bd71702effdba6ba` (v1.2.0; 13 files: `BUILD_REPORT.md` + 12 changed files in `arsenal/`; section 8) |
+| Deploy to games.bochek.com | **NOT DONE.** The live site was not touched by this pass. v1.2.0 is live because the user uploaded `arsenal/` only; the live menu was not touched. |
+| Untouched on purpose | root `index.html` of the live shelf, `site/index.html`, `previews/`, the menu files, `arsenal/manifest.webmanifest`, `arsenal/js/art.js`, `arsenal/js/factory-view.js`, icons, folder layout, service-worker shell list (only version + cache name changed), root menu files |
 
-## 2. What closed against `gdd.md`
+## 2. What changed in v1.2.1 (Rudy's feedback)
 
-Every item below is a gap that `BUILD_REPORT.md` v1.1.0 listed as open. Each is closed and has the test that proves it.
+Each item is a rule Rudy set after playing v1.2.0. Each is closed and has the test that proves it.
 
-### 2.1 Vehicle roster and chapter assignment (GDD 13/14, priority 1) — CLOSED
-- **70 vehicles exactly**: 40 tanks, 18 aircraft, 12 warships, re-keyed to the GDD names and numbering.
-  - Tanks 1–10 / 11–20 / 21–29 / 30–40 across Chapters 1–4 (10 / 10 / 9 / 11). Includes the vehicles v1.1.0 lacked: M26 Pershing and M4A3E8 (1945), Archer (1945), and the rest of the GDD list. First tank is the Panzer II, then T-26, BT-7, Panzer 38(t), Panzer III, Matilda, Char B1, Hetzer ("Hago"), Crusader, M3 Stuart; the armor tree follows roster number order.
-  - Aircraft 1–18: Chapter 2 has 8, Chapter 3 has 6, Chapter 4 has 2 (B-17, Lancaster are the prestige heavies), Epilogue has 2 (F-86 Sabre, MiG-15 in the Experimental Hangar).
-  - Warships 1–12: Chapter 3 has 6, Chapter 4 has 6 (Hood, Bismarck, King George V, Enterprise, Yamato, Iowa; Gato is 1943).
-  - Nations for the museum galleries: Germany 20, USSR 12, USA 19, UK 13, Japan 5, France 1.
-  - Prestige builds (used by the Prestige Commission): B-17, Lancaster, Hood, Bismarck, King George V, Enterprise, Yamato, Iowa.
-- **Proof**: engine §1 (roster has 70; classes 40/18/12; chapters 10/10/9/11 and 8/6/2/2 and 6/6; numbers run 1..N without gaps; named GDD vehicles present; prestige set; nation counts; works assignment; `checkRoster()` returns no errors). Browser §2 (40 armor cards, 18 air cards), §5 (Mk II name, chapter 2 opens).
+### 2.1 Steel mill: no cap that stops steel output (GDD §7) — CLOSED
+- **Cap raised to 40 levels** (`SIM.MAX_MILL` 5 → **40**), and the **rail yard to 20 levels** (`SIM.MAX_RAIL` 5 → **20**, steel store 120 + 80 × level, max **1,720**). Neither cap can be reached in normal play before the cost curve does its usual job, so steel can never become the wall that ends a run.
+- **Cost ladder unchanged**, as asked: steelworks `round(220 × 1.85^level)` ($220, 407, 753, 1,393, 2,577, 4,767, 8,820, …); rail yard `round(180 × 1.9^level)` ($180, 342, 650, 1,235, 2,346, 4,457, …).
+- **Output keeps pace at high levels**: `steelRate = 0.7 × level + 0.02 × level²` steel/s. Lv 1 0.7, Lv 5 **4.0**, Lv 6 4.92, Lv 10 **9.0**, Lv 25 **30.0**, Lv 40 **60.0** steel/s. A fully upgraded Maus line (Mk III, stations tier 5) eats **4.9 steel/s**: mill Lv 10 runs one, Lv 25 runs six.
+- **Next mill level and cost are always visible** in the Works panel: a grey line (`#fx-next-mill`, `Next steelworks: level N of 40 · rate · $cost`) stays on screen even when the card is hidden by the affordability rule; the card itself shows the rate and the next level ("Upgrade to Lv N", note "Next: level N makes X steel/s"), and the level 40 top shows "Top level reached".
+- **Proof**: engine §5 — first five costs unchanged ($220/407/753/1,393/2,577), Lv 5 rate 4.0, next $4,767, Lv 6 buys for $4,767 and makes 4.92, rates Lv 0/1/5/10/25/40 = 0/0.72/4/9/30/60, Lv 39 → Lv 40 buys (60.0/s) and only then refuses (`code === 'max'`), trickle 40 + 4.0/s × 10 s = 80, Maus max-line steel draw 4.9/s covered by Lv 10 and 6× by Lv 25, rail ladder reaches Lv 20 (store 1,720) with the old first five costs and the clamp at 1,720. Browser §1 — grey line "Next steelworks: level 1 of 40 · 0.7 steel/s · $220", card "Level 0 of 40 · 0.0 steel/s", "Upgrade to Lv 1", "Steelworks next level · $220"; browser §4 (Ch. 4 fixture at Lv 5) — card/grey line "Level 5 of 40 · 4.0 steel/s", "Next steelworks: level 6 of 40 · 4.9 steel/s · $4,767", tap buys Lv 6 → "Level 6 of 40 · 4.9 steel/s", next line "level 7 of 40 · 5.9 steel/s · $8,820", button "Upgrade to Lv 7".
 
-### 2.2 Chapter unlock order (GDD 8, priority 2) — CLOSED
-- Chapters are **1939, 1941, 1943, 1945, Epilogue** (First Steel, The War Widens, Heavy Metal, Last Offensives, Cold War Dawn).
-- Chapter tags and prices: $0, **$50,000**, **$450,000**, **$2,500,000**, **$0**.
-- Opening order: Chapter 1 → Armor Works; Chapter 2 → **Factory 2 + Airfield Plant**; Chapter 3 → **Factory 3 + Naval Yard**; Chapter 4 → **Heavy Works**; Epilogue → **Experimental Hangar**, opens automatically when Chapter 4 is complete (all 19 1945 vehicles researched).
-- Works order: Armor Works, Factory 2, Airfield Plant, Factory 3, Naval Yard, Heavy Works, Hangar.
-- **Rep is removed** from the game (HUD, costs, gates, chapter rules). Chapter progress is cash price plus the Chapter 4 research gate. Research slots stay free: 1 at start, 2 from Chapter 2, 3 from Chapter 4.
-- **Proof**: engine §2 (tags in order; prices; opens map; buying gates; chapter 2 opens only Factory 2 + Airfield Plant; epilogue needs 19/19; epilogue free; hangar auto; no double buy; no chapter past epilogue; 3 slots). Browser §1 (7 works chips, 6 locked, "Ch. 2"…"Epilogue" labels; next-works card at half price), §5 (buy Chapter 2 for $50,000 → cash $0, Factory 2 + Airfield Plant open, 2 slots, 4 chips still locked).
+### 2.2 Research tree hides models until the previous model has Mk I (GDD §13, §14, §16) — CLOSED
+- `renderResearch` now filters each class tree: a model is in the DOM only if it has no predecessor (`PREV` is null) or its predecessor's `research.done` is at least 1. **Hidden, not greyed out**; the tree-note, How-to-Play item and research card count chips follow the visible list.
+- At the start: Armor shows only **Panzer II** (the free Chapter 1 model); Air shows only **Hurricane** (first model, "Chapter 2" locked card); Naval shows only **Type VII** (first model, "Chapter 3" locked card). After Panzer II Mk I: Armor shows Panzer II + T-26, BT-7 still absent.
+- **Proof**: browser §2 — start armor cards = 1 (Panzer II), no T-26/BT-7/Maus text and no `[data-id="t26"]` node; after Panzer II Mk I cards = 2 (Panzer II, T-26), no BT-7 text/node; air = 1 card (Hurricane, Chapter 2, no `bf109` node); naval = 1 card (Type VII, Chapter 3, no `gato` node). Engine §10 scans the updated tree-note/How-to-Play wording.
 
-### 2.3 Museum by nation, first-example choice, +5% bonus (GDD 9, priority 3) — CLOSED
-- **Six national galleries** (Germany, USSR, USA, UK, Japan, France), each with its own hall name and plinths for every vehicle of that nation.
-- **First example**: the first vehicle built of a model parks in the sale yard flagged `first` (even with auto-sell on; one pending choice per model). The player chooses **Place in museum** (free, permanent) or **Sell it** (market price, +$72 for a Panzer II, margin after $120 materials). Once chosen, the choice is final; later examples sell at market as normal.
-- **Completed nation = +5% sale prices** for that nation's vehicles only: `market price = round(price × (1 + museum bonus + 0.01 × training level))`. Char B1 $576 → **$605**; Panzer II stays $192.
-- **Museum credit**: a completed Prestige Commission places its vehicle in its national gallery for free (counts toward the gallery and the bonus).
-- **Proof**: engine §3 (first example parks flagged; one pending; place is free and permanent; sell pays +$72 and records "sold"; later ones never park again; France completes → $576 → $605, Panzer II stays $192; bonus only that nation; creditMuseum places B-17 and counts once; class progress). Browser §2 (first-example box, place in museum → "Museum 1%", next build auto-sells +$72), §5 (6 nation chips with counts, German gallery 20 plinths with 19 unknown dim silhouettes named "Missing", bonus note, France gallery 1 plinth, France complete → star, "Gallery complete: +5% sale prices for French vehicles", `marketPrice` 605 / 192).
+### 2.3 Unlock prices: only the first model of the first factory is free (GDD §14) — CLOSED
+- **Only the Panzer II blueprint is free** (`rcost === 0`). Every other blueprint costs cash inside its GDD chapter range: e.g. T-26 $500, M3 Lee $15,000 (first Ch. 2 tank), Tiger I $80,000 (first Ch. 3 tank), Comet $400,000 (first Ch. 4 tank), Hurricane $41,500 (first aircraft, Ch. 2), Type VII $282,500 (first ship, Ch. 3), F-86 $1,000,000 (first jet, Epilogue), MiG-15 $2,500,000.
+- **Every blueprint costs more than the Mk III of the model before it in its tree**: GDD tier costs are 1.8× steps, Mk III = `round(1.8 × round($10 of 1.8 × price))`. The linear-per-chapter research curve already clears every Mk III floor (lowest margins: Ch. 1 T-26 $500 vs Panzer II Mk III $396; later models clear by 3–100×), so no GDD research cost/time range was broken. A guard in `data.js` (`lockBlueprintLadder`) lifts any future edit that would fall below the floor, and `checkRoster()` now reports the rule as an error.
+- **Proof**: engine §1 — free blueprints = `panzer2` only; every blueprint > previous Mk III for all 70; first models of later factories/classes (M3 Lee > M3 Stuart Mk III, Hurricane > M3 Lee Mk III, Type VII > B-17 Mk III, Tiger I > M18 Mk III, Comet > Chi-Nu Mk III, F-86 > Me 262 Mk III); `checkRoster()` clean.
 
-### 2.4 Stations, tiers, bottleneck, retool (GDD 5, 14, priority 4) — CLOSED
-- **Station counts**: tanks 4 (Hull, Turret, Engine, Final assembly; shares .30/.30/.20/.20), **aircraft 2** (Airframe .6, Engine / fitting .4), warships 4 (Keel, Hull, Guns, Fitting out; .25 each).
-- **Build time = sum of station times**; `stationTime = base × tierTime / 1.5^(stationTier−1)`. Bottleneck = the station with the largest share; cycle = slowest station time at equal shares (Panzer II 6.0 s at Mk I).
-- **Station tiers 1–5**, each level ×1.5 output on that station. Cost to raise to tier n = `round(lineCost × 0.05 × 1.8^(n−2))`: Panzer II $175 / $315 / $567 / $1,021.
-- **Retool cost 25% of the new vehicle's line cost** (Panzer II → Panzer III: 25% of $5,500 = **$1,375**); empty line is free; same model is a free no-op; retooling clears stations (work in progress lost) and keeps station tiers; a new blueprint only auto-fills an empty line.
-- **Research-tree order** replaces free model picking: each tank follows the previous one in the armor tree (Panzer II → T-26 → BT-7 → Panzer 38(t) → …), aircraft and ships likewise.
-- **Proof**: engine §4 (station counts 4/2/4; times 6+6+4+4; bottleneck Hull 30%; tier costs $175/$315/$567/$1,021; tier 2 gives 6 s → 4 s and moves bottleneck to Turret at 33%, +0.5 power; cap tier 5; hurricane 2 stations 60/40; naval 4 × 900 s; retool $1,375, clears stations, keeps tiers, refusals leave state unchanged; new blueprint fills the empty line for free and leaves the busy line on Panzer II). Browser §2 (4 station rows, Hull bottleneck tag "30% of build time", 6.0 s, tier 1 → tier 2 for $175, bottleneck moves to Turret "33%", power warning 4.5/4), §4 (airfield line Hurricane: 2 rows Airframe / Engine-fitting; Factory 2 T-34: 4 rows; picker text "This line has 2 stations (airframe, engine/fitting)" and "retooled for 25%"), §5 (Mk II 4.0 s with full crew).
+### 2.4 Sale prices rise with every later model (GDD §14) — CLOSED
+- **Unit prices now rise strictly down every class tree**; since market price stays `round(1.6 × cost)` at all three marks (GDD), **market price and margin per vehicle rise too**. 40 rows re-priced, 30 rows already rising were left alone, and the **GDD representative rows keep their exact costs and sale prices**: Panzer II $120 / $192 / margin $72; Matilda $300 / $480; T-34/76 $900 / $1,440; M4 Sherman $1,050 / $1,680; Tiger I $3,400 / $5,440; M26 $7,500 / $12,000; P-51 $4,200 / $6,720; Bismarck $300,000 (contract-only prestige, market $480,000).
+- Tanks (price $): 120, 140, 155, 170, 220, 300, 360, 380, 420, 450, 480, 700, 900, 960, 1000, 1025, 1050, 1150, 1300, 1450, 3400, 3700, 4100, 4500, 5000, 5600, 6200, 6600, 7000, 7150, 7250, 7400, 7500, 7900, 8300, 8700, 9100, 9500, 10400, 11000.
+- Aircraft ($): 800, 830, 860, 900, 950, 1000, 1050, 1400, 1600, 1800, 4200, 4400, 4600, 6500, 8000, 9000, 14000, 15000. Ships ($): 9000, 11000, 14000, 22000, 24000, 42000, 48000, 300000, 310000, 330000, 360000, 390000.
+- **Proof**: engine §1 — down every tree each later model has higher price, higher market price and a bigger margin; market = round(1.6 × cost) at marks 1/2/3 for all 70; GDD anchor rows exact; `checkRoster()` checks all three rules as errors. Browser §2/§5 — Panzer II $192 / $72, Char B1 market $605 with France +5%, Panzer II unchanged $192.
 
-### 2.5 Contracts: Lend-Lease mixed and Prestige Commission scope (GDD 6, priority 5) — CLOSED
-- **Army Order** (Ch. 1+): 1 model, 10–40 vehicles, 6–24 h, pays 1.3–1.6×.
-- **Lend-Lease** (Ch. 2+, at least 2 researched models): **mixed set of 2–3 distinct vehicle types**, 20–60 vehicles in total, 12–48 h, pays 1.4–1.8× the combined market value; weighted toward older roster entries.
-- **Rush Order** (Ch. 3+): 5–15 vehicles, 1–4 h, 2.0×.
-- **Prestige Commission** (Ch. 4+ and a **researched prestige model**): one prestige capital ship or heavy bomber (the 8 prestige vehicles only), **1 vehicle**, **3–7 days**, pays **3–5×** unit value, and gives **museum credit** (placed in its national gallery on completion).
-- **Board**: 4 offers (GDD 3–5), refresh 150 s, 3 active contracts max, one of each available type then filled out. Accept/decline by offer id; expiry costs nothing.
-- **Proof**: engine §6 (all type shapes and ranges; Ch1 all Army; Ch2 has Lend-Lease mixed; Ch3 has Rush; Prestige only Ch4 with a prestige model; 300 board refreshes all valid and all four present; Lend-Lease always 2–3 distinct types and weights older models; Prestige B-17 fixture completes, pays 3.5× and places B-17 in the USA gallery; expiry free; parked vehicles fill a new contract). Browser §4 (4 cards, Pass removes one, accept → active card, badge "1", next-finish names the contract; Ch4 board shows Army, Lend-Lease mixed "13 × T-34/76 + 13 × Panzer II + 11 × B-17 Flying Fortress · 3 types · 37 vehicles", Rush, Prestige Commission "1 build · Museum credit").
+### 2.5 "All games" link back to the menu (charter URL exception; GDD §2, §19) — CLOSED
+- One small link to `https://games.bochek.com/` in three places: the **title screen** link row (`.linkbtn--allgames`), the **in-game top bar** (`.hud-games`, 42 px tall pill left of the Settings button, present on every tab), and **Settings → About** (`All games`). No `target="_blank"`; same tab.
+- **Easy to find on a phone, not covering the factory view**: the HUD link sits inside the top bar; the browser test checks it is visible, in the 390 px viewport, ≥ 42 px tall, hit-testable at its centre, and that the top bar's bottom is above the factory canvas top. At ≥ 820 px the top-bar grid becomes `auto 1fr auto auto`.
+- **Charter kept**: `https://games.bochek.com/` is the only outside URL in the whole game folder (1 occurrence in `ui.js`, 2 in `index.html`); the service worker still ignores cross-origin requests. `tools/pack.cjs` allows this one URL in game files and nowhere else.
+- **Proof**: engine §10 — URL scan finds nothing except the menu link; title + HUD anchors exact; Settings link exact; one occurrence in `ui.js`; no frames or new-tab links. Browser §0 — title link visible/tappable inside the phone viewport; §1 — HUD link href/text/height/centre hit-test, top bar bottom ≤ canvas top, and only 2 external anchors on the page, both the menu link; §7 — Settings link present. Pack — URL scan over staged files passes with the same allowlist.
 
-### 2.6 Research, resources, upgrade costs, rounding (GDD 7, 14, priority 6) — CLOSED
-- **Tiers cost exactly 1.8× each step**: Mk II = round to $10 of 1.8 × price; Mk III = round(1.8 × Mk II), which is exactly 1.8×. Panzer II: Mk I $120 → Mk II **$220** → Mk III **$396** (the old 1.85× Mk III $480 is gone). Each mark is ×1.5 output (work 20 → 13.33 → 8.89 s). Tier research = max(30, round(blueprint time × 1.5 for Mk II / 2.25 for Mk III)): **45 s and 68 s** for the Panzer II.
-- **Research**: three chronological class trees; blueprint + Mk II + Mk III per vehicle; each blueprint cost/time sits inside its chapter curve (Ch1 $0–$4,000 / 30–300 s … Epilogue $1M–$2.5M / 12–36 h); first tank blueprint free / 30 s; the previous vehicle in the class tree is required.
-- **Steel**: cap 120 + 80 × rail level; steelworks rate 0.7 × level steel/s; steelworks cost round(220 × 1.85^level) (5 levels); rail yard cost round(180 × 1.9^level) (5 levels); lot $72 for +60, clamped to cap.
-- **Power**: each works has its own powerhouse with base supply (Armor Works 4, Factory 2 6, Airfield 6, Factory 3 8, Naval Yard 8, Heavy Works 10, Hangar 8) and +4 per level, cost round(160 × 1.55^level), 8 levels. Station draw = 1 + 0.5 × (tier − 1) + 0.5 × (station tier − 1). **Short power slows the newest line** (factor = supply share, floor 0.25), then crew shortfall (factor = staffed share, floor 0.25); combined speed = max(0.25, power × crew), never zero.
-- **Crew**: 8 workers at start; hire cost round(70 × 1.17^hire), +4 workers; a line needs stations × (2 + tier − 1) workers; lines are staffed in order. **Training** 0–5 levels, round(500 × 2^level), +1% sale price per level for every vehicle.
-- **Proof**: engine §5 (Panzer II row; $192/$72; $220/$396 exact 1.8× for every vehicle; 45 s / 68 s; research curve ranges and endpoints; PREV chain; two slots; steelworks/rail/powerhouse/hire/training cost ladders and caps; power short → newest line 25% floor, one powerhouse level covers both; crew short → line 1 first, hires restore; training +5% → $202; Mk II line draw 6.5). Browser §2 (Panzer II $192 / $72 / 5 steel / 6.0 s; hire/training cards), §4 (crew-short Mk II), §5 (Mk II $192 / $72 / 4.0 s with 16 workers), §7 (settings).
+### 2.6 Which GDD rules these four changes touch (ranges kept)
+| Change | GDD rule | How the numbers stay inside |
+| --- | --- | --- |
+| 1. Steelworks ladder | **§7** (steel soft resource, steelworks + rail upgrades), **§16** (affordability: cards only when affordable within ~15 min income) | Cost ladders unchanged ($220 × 1.85^level; $180 × 1.9^level; lot $72/+60); only the caps (40 mill / 20 rail) and the high-level rate term are new. The next-mill line is shown outside the card grid so the affordability rule for cards still holds. |
+| 2. Hidden research models | **§13** (roster and tree order; GDD said locked vehicles were browsable — Rudy's new rule overrides that for the next model), **§14** (research gated by the previous model), **§16** (research view) | No vehicle, price, cost or gate changes from this item; it is a visibility filter (`PREV` + `done >= 1`). First model of each tree stays visible. |
+| 3. Blueprint prices | **§14** (research cost/time curve per chapter; first blueprint free only Panzer II; Mk III threshold; 1.8× tier cost) | Every blueprint stays inside its chapter range: Ch1 $0–4,000 / 30 s–5 min, Ch2 $15k–60k / 15 min–2 h, Ch3 $80k–350k / 2–8 h, Ch4 $400k–1.5M / 8–24 h, Epilogue $1M–2.5M / 12–36 h. T-26 $500 / 60 s is the tightest Ch1 row and still clears Panzer II Mk III $396. Research times are unchanged. |
+| 4. Rising sale prices | **§14** (representative economics rows; market = 1.6 × unit cost; margin grows down the line) | All representative rows kept exact (list in 2.4); only non-anchor rows moved, each still `round(1.6 × cost)` market at Mk I/II/III. |
+| 5. All games link | **§2 / §19** (charter: no outside URLs) — one explicit exception for the games menu; **§18** (offline shell) | One URL only, in-shell anchors, no external assets or requests; SW cache bumped to `arsenal-v1.2.1`; offline reload still passes. |
 
 ### 2.7 Supporting changes in the same pass
-- **UI** (same four tabs, no new tab): factory tab shows stations as rows (tier, share, bottleneck tag, upgrade button with cost), bottleneck cycle and effective cycle time, power/crew warning strip, first-example box, works chips per chapter, next-works chapter card; Research tab has the three class trees; Contracts tab shows 4 offers with mixed Lend-Lease parts and the Prestige museum-credit line; Museum tab has nation galleries with exhibits, "Missing" plinths, gallery bonus note.
-- **Save**: `SAVE_VERSION` 1 with new state (`factories.works1…`, `museum.placed/choice/built/credit/rev`, `research.done`, `powerhouse`). A v1.1 save is detected, validated and migrated (old factories/lines/yard mapped, slots clamped, missing works locked); old-roster vehicle ids that no longer exist are dropped.
-- **Service worker**: same shell list (20 entries), `VERSION = '1.2.0'`, cache `arsenal-v1.2.0`. `index.html` loads `styles.css?v=1.2.0`, title version `v1.2.0`.
-- **Rules kept**: four tabs, HUD collapse rule, 15-minute shift report with the verbatim idle formula, yard-full pause at final assembly, affordability rule, no intro or chapter pop-ups, charter (no ads, purchases, analytics, tracking, outside URLs).
-- **Proof**: engine §8 (v1.1 save detected, validated, migrated, runs in v1.2.0), §9 (TC-1…TC-5 parity, 48 h catch-up 1,176 ms here), §10 (static scan: 11 scripts, 20 shell entries, CSS version = SW version = build, manifest unchanged with 3 icons, no Rep, no dead actions, charter terms absent). Browser §0–§10 (title, tabs, HUD, research, first example, yard, contracts, chapters, stations, museum, shift reports, settings/backup, persistence/delete, offline reload from `arsenal-v1.2.0`).
+- **Version bump**: `BUILD '1.2.1'`, `VERSION_LABEL 'v1.2.1'`, `sw.js VERSION '1.2.1'`, cache `arsenal-v1.2.1`, `styles.css?v=1.2.1`, title label `v1.2.1`; same 20-entry SW shell list and 11 scripts.
+- **Text**: tree-note ("A model stays hidden until the model before it in this tree has its Mk I blueprint…"), How-to-Play items 1 (research/blueprints) and 4 (steelworks 40 levels, rail 20 levels), steelworks buy toast ("Steelworks level N of 40…").
+- **Engine helpers**: `steelRateAt(level)` exported next to `steelRate(state)`.
+- **CSS**: title link anchor colour, `.hud-games` pill, `.mill-next` grey line, wide top-bar grid.
+- **Pack script**: `tools/pack.cjs` URL allowlist now accepts `https://games.bochek.com/` in game files (still refuses anything else, and still accepts the shelf's `https://chessstrategia.bochek.com/` in the root `index.html`).
+- **Tests**: engine 315 → **328** checks (13 new, 7 updated for the new caps/version), browser 146 → **157** checks (11 new, 4 updated). 48 h catch-up fixture still passes (two maxed lines, 691,200 steps).
 
 ## 3. Still open or approximate
 
-These are the remaining differences, stated plainly:
+1. **Naval builds are not slipway-staged.** A warship line has the four GDD stations (Keel, Hull, Guns, Fitting out at 25% each) and needs its full work time, but any number of naval lines can build at once (limited only by power and crew, like tanks), and materials are charged once per vehicle when it is sold or delivered, not in stages.
+2. **Per-vehicle numbers are tuning data.** The GDD names the 70 vehicles and gives the rules and the Panzer II row (and the Mk II/Mk III points); the other 69 rows (work time, price, steel, line cost, research cost/time) are this build's numbers, set inside the GDD chapter cost/time ranges. In v1.2.1, 40 unit prices were raised so every later model costs, sells and earns more than the earlier ones, while keeping the GDD representative rows exact.
+3. **The steelworks cost ladder is exponential by design** (unchanged at $220 × 1.85^level). Levels are purchasable to 40, but the cost at Lv 15 is $2.24M and at Lv 20 is $48.5M, so in practice the cost curve (not the cap) limits how far a player goes; Lv 10–15 (9–15 steel/s) already covers several maxed lines.
+4. **Economy gates are tuning targets.** Chapter prices ($50,000 / $450,000 / $2,500,000), line costs (e.g. Panzer III $5,500, line 2 $12,000), station cost base (5% of line cost) and power/crew ladders are set by this build within the GDD formulas. With Rep removed, chapter gates are cash only (plus the Chapter 4 research gate for the Epilogue).
+5. **Station tiers 4–5 have no extra artwork.** Tiers 1–5 are fully modelled in time, cost and power; vehicle art has three drawings keyed to the model tier.
+6. **Lend-Lease weighting and pay are our tuning.** The 1.4–1.8× range, 2–3 types, 20–60 total and 12–48 h are the GDD's; the exact per-offer weighting toward older models is this build's choice.
+7. **Prestige Commission gives 1 vehicle** (GDD range 1–2) for one of the 8 prestige vehicles, pays 3–5× unit value, window 3–7 days; offered from Chapter 4 when one of them is researched.
+8. **Old v1.1 saves lose old-roster vehicles** during migration (ids not in the GDD roster are dropped, no cash compensation).
+9. **48 h catch-up was measured only on this VM** (1,336 ms for two lines, 691,200 steps; under the 5,000 ms test limit).
+10. **Not tested live**: the deployed site, the live shelf, real iPhone Safari / Android Chrome, home-screen install, the update bar. The staged `site/index.html` is the older 3-card copy and was left alone as instructed.
+11. **Idle catch-up granularity** stays at the 0.25 s simulation step for live and offline (parity proven by TC-1…TC-4); correct, not optimised further.
+12. **The All games link navigates in the same tab.** Tested for presence, href, visibility, tap size and that it does not cover the canvas; the actual navigation to games.bochek.com was not followed in the test (it would leave the game).
 
-1. **Naval builds are not slipway-staged.** A warship line has the four GDD stations (Keel, Hull, Guns, Fitting out at 25% each) and needs its full work time, but any number of naval lines can build at once (limited only by power and crew, like tanks), and materials are charged once per vehicle when it is sold or delivered, not in stages. A "one hull at a time per slipway" rule and stage-by-stage payments are not modelled.
-2. **Per-vehicle numbers are tuning data.** The GDD names the 70 vehicles and gives the rules and the Panzer II row (and the Mk II/Mk III points); the other 69 rows (work time, price, steel, line cost, research cost/time) are this build's numbers, set inside the GDD chapter cost/time ranges. They are balance targets, not transcribed GDD values.
-3. **Economy gates are tuning targets.** Chapter prices ($50,000 / $450,000 / $2,500,000), line costs (e.g. Panzer III $5,500, line 2 $12,000), station cost base (5% of line cost) and steel/rail/power/crew ladders are set by this build within the GDD formulas. With Rep removed, chapter gates are cash only (plus the Chapter 4 research gate for the Epilogue).
-4. **Station tiers 4–5 have no extra artwork.** Tiers 1–5 are fully modelled in time, cost and power; vehicle art has three drawings (Mk I–Mk III) keyed to the model tier, not to station tiers, and the factory view still draws the line at model tier.
-5. **Lend-Lease weighting and pay are our tuning.** The 1.4–1.8× range, 2–3 types, 20–60 total and 12–48 h are the GDD's; the exact per-offer weighting toward older models (roster position) is this build's choice.
-6. **Prestige Commission gives 1 vehicle** (GDD range 1–2) for one of the 8 prestige vehicles, pays 3–5× unit value, window 3–7 days. The prestige vehicles themselves are ordinary research items in Chapters 3–4; the commission is offered from Chapter 4 when one of them is researched.
-7. **Old v1.1 saves lose old-roster vehicles.** Migration keeps factories, line models still in the roster, tiers, yard items still in the roster and museum progress for surviving models; any vehicle id not in the GDD roster is dropped (with the old yard queue mapped into the sale yard). No cash compensation is added.
-8. **48 h catch-up was measured only on this VM** (1,176 ms for two lines, 691,200 steps; under the 3 s GDD target here). Not re-measured on a phone.
-9. **Not tested live**: the deployed site, the 4-card live shelf, real iPhone Safari / Android Chrome, home-screen install, the update bar. The staged `site/index.html` is still the older 3-card copy and was left alone as instructed; the browser suite only logs a NOTE for it (it checks `arsenal/` card, preview file and model fields).
-10. **Idle catch-up granularity** stays at the 0.25 s simulation step for live and offline (parity proven by TC-1…TC-4); it is correct, just not optimised beyond the measured time.
-
-## 4. Key numbers in v1.2.0
+## 4. Key numbers in v1.2.1
 
 - Start: $1,500 cash, 40 steel (cap 120), 4 power (supply 4), 8 workers, 1 research slot, Armor Works line 1 open, Chapter 1 (1939).
 - Roster: 40 tanks (Ch 10/10/9/11), 18 aircraft (8/6/2/2), 12 ships (6/6); nations Germany 20, USSR 12, USA 19, UK 13, Japan 5, France 1.
 - Panzer II: price $120, work 20 s, line cost $3,500, steel 5, research free / 30 s, market $192, margin $72, cycle 6.0 s (Hull bottleneck, 6 s = 30%), Mk I art. Mk II: research $220 / 45 s, work 13.33 s, cycle 4.0 s with full crew; Mk III: $396 / 68 s, work 8.89 s.
+- Research: only Panzer II free; blueprint costs rise strictly and sit in the GDD chapter ranges; every blueprint > previous model Mk III; T-26 $500 / 60 s, M3 Lee $15,000, Hurricane $41,500, Tiger I $80,000, Type VII $282,500, Comet $400,000, F-86 $1,000,000, MiG-15 $2,500,000.
+- Prices: see the full tank/aircraft/ship lists in 2.4; market = round(1.6 × price); GDD anchors kept (Matilda $300, T-34 $900, Sherman $1,050, Tiger I $3,400, M26 $7,500, P-51 $4,200; market $480 / $1,440 / $1,680 / $5,440 / $12,000 / $6,720).
 - Stations: Hull/Turret/Engine/Final assembly 6+6+4+4 s; Aircraft Airframe/Engine-fitting 60/40; Naval 4 × 900 s for a 3,600 s ship. Station tier 2/3/4/5 costs $175/$315/$567/$1,021 (Panzer II), each ×1.5 output; retool 25% of new line cost; station tier cap 5.
 - Tank thresholds: chapter 2 $50,000, 3 $450,000, 4 $2,500,000, Epilogue free after 19/19. Line 2 $12,000.
-- Steel lot $72 / +60; steelworks $220 × 1.85^level (max 5, 0.7 × level steel/s); rail $180 × 1.9^level (max 5, +80 cap); powerhouse $160 × 1.55^level (max 8, +4 supply); hire $70 × 1.17^hire (+4); training $500 × 2^level (max 5, +1% price each).
+- Steel lot $72 / +60; **steelworks $220 × 1.85^level, max level 40, rate 0.7 × level + 0.02 × level² steel/s (Lv 1 0.7, Lv 5 4.0, Lv 10 9.0, Lv 40 60.0)**; **rail yard $180 × 1.9^level, max level 20, +80 cap (max 1,720)**; powerhouse $160 × 1.55^level (max 8, +4 supply); hire $70 × 1.17^hire (+4); training $500 × 2^level (max 5, +1% price each).
 - Contracts: 4 offers, refresh 150 s, max 3 active. Army 10–40 / 6–24 h / 1.3–1.6×; Lend-Lease 20–60 / 12–48 h / 1.4–1.8× / 2–3 types; Rush 5–15 / 1–4 h / 2.0×; Prestige 1 / 3–7 d / 3–5× + museum credit.
 - Museum bonus +5% for a complete nation (Char B1 $576 → $605).
-- Save keys `arsenal.save.v1`, `arsenal.save.backup.v1`, `arsenal.settings.v1`; service worker cache `arsenal-v1.2.0`, 20 shell entries; build `1.2.0`, label `v1.2.0`.
+- Save keys `arsenal.save.v1`, `arsenal.save.backup.v1`, `arsenal.settings.v1`; service worker cache `arsenal-v1.2.1`, 20 shell entries; build `1.2.1`, label `v1.2.1`.
+- Outside URL: `https://games.bochek.com/` only (title, HUD top bar, Settings).
 
 ## 5. Test results (run on December 24, 2026)
 
-### `node tests/engine.test.cjs` — 315 passed, 0 failed
-Sections and representative checks (all 315 pass):
-1. **GDD roster (70 vehicles)** — 20 checks: class/chapter counts, numbering, named vehicles, prestige set, nations, works, spec rows, factory order, old tooling gone.
-2. **Chapter order and unlock (GDD 8)** — 29 checks: tags, prices, opens map, buy gates, slots, epilogue 19/19, auto hangar, no double buy.
-3. **Museum by nation (GDD 9)** — 31 checks: first-example flag and choice, place free/permanent, sell +$72, +5% France $576 → $605, credit, class/nation stats, training bonus.
-4. **Stations, tiers, bottleneck, retool (GDD 5/14)** — 45 checks: counts 4/2/4, station times/shares, bottleneck, tier cost ladder and caps, tier 2 effect, power draw, aircraft 60/40, naval stages, retool $1,375 rules, research-tree PREV, empty-line auto-assign.
-5. **Research curve, resources, upgrades, exact 1.8× tiers (GDD 7/14)** — 67 checks: Panzer II row, $220/$396, 45/68 s, curve ranges, PREV chain, two slots, steel/rail/power/hire/training ladders and caps, power and crew shortfall order and floors.
-6. **Contracts (GDD 6)** — 41 checks: shapes, chapter gating, 300 refresh fuzz, Lend-Lease mixing and weighting, Prestige completion with museum credit, expiry.
-7. **Sale yard and market sales** — 12 checks: park, pause, sell, auto-sell, upgrade ladder.
-8. **Save/load, validation, legacy migration** — 31 checks: round trip, corrupt/foreign refused, invalid time ignored, v1.1 save migrated, idempotent, runs in v1.2.0.
-9. **Idle simulation TC-1…TC-5 (GDD 15)** — 23 checks: live/offline parity, 12 h full, 48 h taper, 72 h/200 h stop, yard full away, 48 h catch-up 1,176 ms (limit 5,000 ms in test).
-10. **Static scan** — 24 checks: 11 scripts, 20 shell entries, CSS/SW/build version 1.2.0, manifest unchanged 3 icons, no Rep, no dead actions, no URLs or charter terms, GDD wording.
+### `node tests/engine.test.cjs` — 328 passed, 0 failed
+Sections and check counts (all pass):
+1. **GDD roster (70 vehicles)** — 25 checks: class/chapter counts, numbering, named vehicles, prestige set, nations, works, spec rows, factory order, old tooling gone, **v1.2.1: only Panzer II blueprint free, every blueprint > previous Mk III, first models of later factories/classes, prices/market/margins rise down every tree, market = round(1.6 × cost), GDD anchor rows exact**.
+2. **Chapter order and unlock (GDD 8)** — 27 checks.
+3. **Museum by nation (GDD 9)** — 30 checks.
+4. **Stations, tiers, bottleneck, retool (GDD 5/14)** — 43 checks.
+5. **Research curve, resources, upgrades, exact 1.8× tiers (GDD 7/14)** — 70 checks: Panzer II row, $220/$396, 45/68 s, curve ranges, PREV chain, two slots, steel/rail/power/hire/training ladders and caps, power and crew shortfall order and floors, **v1.2.1 steelworks to Lv 40 with unchanged first-five costs, rate formula, Lv 39→40 purchase, trickle, Maus max-line draw; rail to Lv 20 and 1,720 clamp**.
+6. **Contracts (GDD 6)** — 39 checks.
+7. **Sale yard and market sales** — 10 checks.
+8. **Save/load, validation, legacy migration** — 29 checks (migrated saves run in v1.2.1).
+9. **Idle simulation TC-1…TC-5 (GDD 15)** — 27 checks: live/offline parity, 12 h full, 48 h taper, 72 h/200 h stop, yard full away, 48 h catch-up 1,336 ms (limit 5,000 ms in test).
+10. **Static scan** — 24 checks: 11 scripts, 20 shell entries, CSS/SW/build version 1.2.1, manifest unchanged 3 icons, no Rep, no dead actions, **only outside URL is the All games link (title + HUD + Settings), no frames/new-tab links**, charter terms absent.
 11. **Games shelf** — 4 checks against the staged `site/index.html` (older 3-card copy; NOTE only).
 
-### `node tests/browser.qa.cjs` — 146 passed, 0 failed
+### `node tests/browser.qa.cjs` — 157 passed, 0 failed
 Headless Chromium at 390×844 (phone, touch), local server on 3001, offline session, desktop shelf session.
-- **§0 Title**: v1.2.0, Start Shift, canvas drawn, New Game hidden.
-- **§1 New game**: no pop-up; four tabs Factory/Research/Contracts/Museum; HUD only Cash $1,500 $0/h (Steel/Power/Crew hidden; steel shows at 110/120, hides at 40/120); no Rep; Museum 0%; badge hidden; next-finish "none"; hint "Free, 30 seconds." → Open Research; line-2 chip "Need $10,500 more · $12,000"; 7 works chips, 6 locked with chapter labels; affordability rule holds for the upgrades grid and every disabled button names "Need $X more" + item + price; no `#fx-up-slot` / tooling / gen controls; next-works panel names 1941 / $50,000 / half ($25,000).
-- **§2 Research + first vehicle + stations**: three class trees, 40 armor cards, free Panzer II blueprint, next-finish names research, 31 s later line builds Panzer II; 4 offers all Army; air tree 18 cards with "Chapter 2"; Panzer II Mk I, market $192, margin $72, steel 5, cycle 6.0 s, art tier 1; 4 station rows, Hull bottleneck "30% of build time" and "6.0s at this station", tier 1, "Raise to tier 2 $175"; HUD Power 4/4; tap upgrade → Hull tier 2, −$175, bottleneck Turret 33%, warning strip "Low power in Armor Works", red HUD power 4.5/4. First example: hint, first box with both choices, yard flag; place → free, yard empty, "Museum 1%", label; next Panzer II auto-sells +$72 each with full yard 0.
-- **§3 Sale yard**: 4 of 4 parked, 4 items, "YARD FULL · PAUSED AT FINAL ASSEMBLY"; spec card has station sum, bottleneck cycle, retool and no "Museum points"; Sell all "+$288 after materials"; yard panel updates; line resumes; auto-sell toggle.
-- **§4 Contracts**: 4 cards "Army Order", Pass removes one, accept → active card with delivered count, badge "1" off-tab and hidden on-tab, next-finish "Army Order ends". Chapter 4 fixture: Army, Lend-Lease (mixed 3 types × counts, "· 3 types · 37 vehicles", "20-60 vehicles in total"), Rush (2×, 5-15), Prestige Commission ("1 build", "Museum credit"); accept shows on active list; airfield line (Hurricane) 2 rows + picker text (2 stations, 25% retool); Factory 2 (T-34) 4 rows.
-- **§5 Chapters + museum**: $50,000 held → chapter card "Chapter 2 · 1941 — The War Widens", "Opens Factory 2 + Airfield Plant", buy → cash 0, both open, 2 slots, 4 chips still locked; airfield line empty → picker "No blueprint is ready"; Mk II fixture: name, $192, $72, cycle 4.0 s (16 workers), art tier 2; museum: 6 nation chips (Germany 1/20, USA 0/19), banner "Gallery 1 of 6 · Germany / Hall of German Armour", 20 plinths (1 placed, 19 unknown dim silhouettes, all "Missing"), bonus note "+5% … 19 more to place"; France hall 1 plinth; France complete: star chip, "Gallery complete: +5% sale prices for French vehicles", "1 of 1 vehicles placed", Char B1 $605, Panzer II $192.
-- **§6 Shift reports**: 5 min → no report; 1 h 02 m → report with heading, produced/sold/net cash, verbatim formula, closes in one tap; 6 h with auto-sell off → "Sale yard full at 00:01 — lines paused at final assembly", "Produced 4 vehicles", 4 in yard, line still paused; 72 h → "Away 48h 00m", "The first 48 hours ran; the rest is paused.", "After 48 h Production paused, nothing lost (24h 00m)", "Rate after 12 h 50% until 48 h", formula.
-- **§7 Settings**: formula verbatim, title + v1.2.0, no Rep; export → import restores cash; damaged main save loads backup with message.
-- **§8 Persistence**: Continue Shift + summary after reload, same cash; delete removes save and backup and returns to a fresh title.
-- **§9 Service worker**: installs; cache `arsenal-v1.2.0`; offline reload loads shell, data, `ROSTER.length === 70` and QA hooks.
-- **§10 Shelf** (staged copy): 3 cards, `arsenal/` card with `previews/arsenal.20261224b.svg` 960×540 + alt, title "Arsenal: WW2 Tank Factory"; preview SVG valid; only the 4 known staging 404s (root `styles.css?v=20261224a`, two old previews, arsenal preview; they exist on the server, not in this repo); NOTE that the staged shelf is the older 3-card copy and the live 4-card shelf was not changed.
+- **§0 Title**: v1.2.1, Start Shift, canvas drawn, New Game hidden; **All games link on the title screen: href `https://games.bochek.com/`, text "All games", visible, inside the phone viewport, tappable size, no new tab**.
+- **§1 New game**: no pop-up; four tabs; HUD only Cash $1,500 $0/h; no Rep; **HUD All games pill: href/text, 42 px tall, inside viewport, hit-testable at centre, top bar bottom above the factory canvas top; only 2 external anchors on the page, both the menu link**; museum label; badge; next-finish "none"; hint; line-2 chip; 7 works chips; affordability; **steelworks card "Level 0 of 40 · 0.0 steel/s", "Upgrade to Lv 1", "Steelworks next level · $220", note "Next: level 1 makes 0.7 steel/s"; grey line "Next steelworks: level 1 of 40 · 0.7 steel/s · $220"**; next-works panel.
+- **§2 Research + first vehicle + stations**: three class trees; **armor tree shows 1 card (Panzer II) at start, no T-26/BT-7/Maus in the DOM; after Panzer II Mk I → 2 cards (Panzer II, T-26), BT-7 still hidden; air tree 1 card (Hurricane, Chapter 2); naval tree 1 card (Type VII, Chapter 3)**; free Panzer II blueprint; 31 s later line builds Panzer II; 4 Army offers; Panzer II Mk I numbers ($192, $72, 5 steel, 6.0 s); 4 station rows, Hull bottleneck, tier upgrade $175, power warning; first-example flow.
+- **§3 Sale yard**: full/empty behaviour, Sell all "+$288 after materials", auto-sell toggle.
+- **§4 Contracts + Ch. 4 fixture**: 4 cards, Pass, accept, badge, next-finish; Army, Lend-Lease mixed, Rush, Prestige Commission; active list; **Works panel at Lv 5: "Level 5 of 40 · 4.0 steel/s", next line "level 6 of 40 · 4.9 steel/s · $4,767", tap buys Lv 6 → "Level 6 of 40 · 4.9 steel/s", next line "level 7 of 40 · 5.9 steel/s · $8,820", button "Upgrade to Lv 7"**; airfield line 2 rows + picker text; Factory 2 4 rows.
+- **§5 Chapters + museum**: $50,000 held → Chapter 2 card → buy → opens; Mk II fixture 4.0 s cycle; museum galleries, France complete $605 / Panzer II $192.
+- **§6 Shift reports**: 5 min none; 1 h 02 m report; 6 h yard full; 72 h capped report + formula.
+- **§7 Settings**: formula verbatim, title + v1.2.1, no Rep; **All games link to `https://games.bochek.com/` present**; export/import; damaged-save fallback.
+- **§8 Persistence**: Continue Shift, same cash; delete save + backup.
+- **§9 Service worker**: installs; cache `arsenal-v1.2.1`; offline reload loads shell, data, `ROSTER.length === 70` and QA hooks.
+- **§10 Shelf** (staged copy): 3 cards, `arsenal/` card + preview SVG 960×540, known staging 404s only; NOTE that the live shelf was not touched.
 - **Errors**: 0 console or page errors in any session.
 
 ### `node tools/pack.cjs` — 0 failed
 - Stages `deploy/`: `index.html` (from `site/index.html`), `previews/arsenal.20261224b.svg`, `arsenal/**` (20 files). 22 files + 4 folders.
-- Checks card markup, shell coverage, manifest/icons, version, no outside URLs or ad/purchase terms, unzip round trip.
-- Zip `dist/arsenal-site-20261224.zip`: 22 files, 4 folders, **138.6 KB** (141,940 bytes), sha256 `95b895ffbb8312f17b16d30cda7e9a7492faf983a537079386ad9ceb25af39e8`.
-- Folder layout inside `arsenal/` is unchanged; `manifest.webmanifest`, `art.js`, `favicon.svg` and the 4 PNG icons are identical to v1.1.0.
+- Checks card markup, shell coverage, manifest/icons, **URL scan (All games link is the only outside URL allowed in game files)**, no ad/purchase/analytics terms, unzip round trip.
+- Zip `dist/arsenal-site-20261224.zip`: 22 files, 4 folders, **140.1 KB** (143,465 bytes), sha256 `9a313a1df6875b6f3d67605f189d75172769438b0e070b00b9b46cd44cccc2e8`.
 
 ### What was NOT tested
-- The live site (games.bochek.com), the live 4-card shelf, the deploy endpoint. Not deployed by this pass.
+- The live site (games.bochek.com), the live shelf, the deploy endpoint. Not deployed by this pass.
+- Following the All games link out to games.bochek.com (presence, href, visibility and tap target are tested).
 - Real iPhone Safari / Android Chrome, home-screen install, touch feel.
 - The update bar with a newer build on a server.
 - Long human play sessions; balance was tuned with the engine tests.
@@ -149,32 +142,32 @@ Headless Chromium at 390×844 (phone, touch), local server on 3001, offline sess
 The branch root is the deploy root: `index.html` (shelf page), `previews/arsenal.20261224b.svg`, `arsenal/**` (20 files), `BUILD_REPORT.md`. Other folders from `main` are inherited and untouched. The live 4-card shelf is not in this repository copy of `site/index.html`.
 
 1. `node tools/pack.cjs` rebuilds `deploy/` and `dist/arsenal-site-20261224.zip` from `site/index.html`, `previews/` and `arsenal/`.
-2. With a deploy token set as the project secret `DEPLOY_TOKEN` (or in `deploy-keys/deploy-token.txt`): `node tools/pack.cjs --deploy`. It POSTs the zip to `https://games.bochek.com/deploy-games-4c7a91.php` with header `X-Deploy-Token`; the script never prints the token. Note: the staged `site/index.html` is the older 3-card shelf; if the 4-card live shelf must stay, upload only `arsenal/**` and skip the root `index.html` overwrite.
+2. With a deploy token set as the project secret `DEPLOY_TOKEN` (or in `deploy-keys/deploy-token.txt`): `node tools/pack.cjs --deploy`. It POSTs the zip to `https://games.bochek.com/deploy-games-4c7a91.php` with header `X-Deploy-Token`; the script never prints the token. Note: the staged `site/index.html` is the older 3-card shelf; to keep the live 4-card shelf, upload only `arsenal/**` and skip the root `index.html` overwrite (as the user did for v1.2.0).
 3. Check live: `https://games.bochek.com/arsenal/` and `https://games.bochek.com/`. Optional: `STRICT_SHELF=1 BASE=https://games.bochek.com/arsenal/index.html SHELF=https://games.bochek.com/ node tests/browser.qa.cjs`.
 
 ## 7. Files
 
-Changed in this pass (14 files pushed):
-- `arsenal/index.html` — v1.2.0, `styles.css?v=1.2.0`, 11 scripts (same list as before).
-- `arsenal/sw.js` — `VERSION = '1.2.0'`, cache `arsenal-v1.2.0`; same 20-entry shell list.
-- `arsenal/styles.css` — added station rows, first-example box, museum gallery, research-tree styles.
-- `arsenal/js/data-core.js` — build 1.2.0, nations, classes with station weights, factories/works, chapters, contract types, tiers, SIM constants, helpers.
-- `arsenal/js/data-tanks-axis.js`, `data-tanks-allies1.js`, `data-tanks-allies2.js`, `data-air.js`, `data-sea.js`, `data.js` — GDD roster of 70 vehicles, research-tree order, prestige flags, chapter assignment, nation.
-- `arsenal/js/engine.js` — chapters, museum galleries/first example/bonus/credit, stations/tiers/bottleneck/retool, research trees, resources (power per works, crew, training), contracts (mixed Lend-Lease, Prestige), legacy migration.
-- `arsenal/js/factory-view.js` — v1.2.0 works/line drawing adaptation.
-- `arsenal/js/ui.js` — new factory/research/contracts/museum views, 4 offers, nation galleries, first-example flow, station rows.
+Changed in this pass (13 files pushed):
+- `arsenal/index.html` — v1.2.1, `styles.css?v=1.2.1`, title All games link, HUD All games pill.
+- `arsenal/sw.js` — `VERSION = '1.2.1'`, cache `arsenal-v1.2.1`, `styles.css?v=1.2.1`; same 20-entry shell list.
+- `arsenal/styles.css` — `.hud-games`, `.linkbtn` anchor, `.mill-next` grey line, wide top-bar grid.
+- `arsenal/js/data-core.js` — build 1.2.1, `MAX_MILL 40`, `MAX_RAIL 20`.
+- `arsenal/js/data-tanks-axis.js`, `data-tanks-allies1.js`, `data-tanks-allies2.js`, `data-air.js`, `data-sea.js` — 40 unit prices raised so every later model sells for more; GDD anchor rows unchanged.
+- `arsenal/js/data.js` — blueprint ladder guard (`lockBlueprintLadder`), new `checkRoster()` rules (free blueprint, Mk III floor, rising price/market/margin).
+- `arsenal/js/engine.js` — `steelRateAt` (`0.7 × level + 0.02 × level²`), `steelRate`, export.
+- `arsenal/js/ui.js` — research tree filter (`visibleTree`), tree-note + How-to-Play text, steelworks card next-level text, `#fx-next-mill` grey line + live update, Settings All games link, steelworks toast.
 - `BUILD_REPORT.md` — this file.
 
-Unchanged this pass (7 files in `arsenal/`): `manifest.webmanifest`, `js/art.js`, `favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`.
+Unchanged this pass (8 files in `arsenal/`): `manifest.webmanifest`, `js/art.js`, `js/factory-view.js`, `favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`.
 
-Not changed: root `index.html`, `site/index.html`, `previews/`, `main` branch, live server.
+Not changed: root `index.html`, `site/index.html`, `previews/`, the menu files, `main` branch, live server.
 
-Also in the workspace (not part of the branch commit beyond what is listed): `tests/engine.test.cjs` (315 checks), `tests/browser.qa.cjs` (146 checks), `tools/pack.cjs`, `deploy/`, `dist/arsenal-site-20261224.zip`, `reference/`.
+Also in the workspace (not part of the branch commit beyond what is listed): `tests/engine.test.cjs` (328 checks), `tests/browser.qa.cjs` (157 checks), `tools/pack.cjs`, `deploy/`, `dist/arsenal-site-20261224.zip`, `reference/`.
 
 ## 8. GitHub branch `arsenal-release`
 
-- Repo: `greenshield1970/bochek-games` (public). Base: `main` at `a2fa9514e2f89de9841e61a65139acc57e48670b` (untouched).
-- Branch tip before this pass: `3919b17c5647151c66faeb53db3c0eed02a827dc` (v1.1.0 release, 23 files on top of `main`).
-- This pass adds **one commit on top** with 14 changed files: `BUILD_REPORT.md`; `arsenal/index.html`; `arsenal/sw.js`; `arsenal/styles.css`; `arsenal/js/data-core.js`; `arsenal/js/data-tanks-axis.js`; `arsenal/js/data-tanks-allies1.js`; `arsenal/js/data-tanks-allies2.js`; `arsenal/js/data-air.js`; `arsenal/js/data-sea.js`; `arsenal/js/data.js`; `arsenal/js/engine.js`; `arsenal/js/factory-view.js`; `arsenal/js/ui.js`.
-- No other file on the branch was touched (root `index.html`, `previews/arsenal.20261224b.svg`, the 7 unchanged files in `arsenal/` keep their v1.1.0 blobs).
+- Repo: `greenshield1970/bochek-games` (public). Base: `main` (untouched).
+- Branch tip before this pass: `3ca260c73678b34df3d5fc82bd71702effdba6ba` (v1.2.0 release, on top of `63b8908c8bce96f552548d9a435fa550ca0720c2`, with v1.1.0 tip `3919b17c5647151c66faeb53db3c0eed02a827dc` below it).
+- This pass adds **one commit on top** with 13 changed files: `BUILD_REPORT.md`; `arsenal/index.html`; `arsenal/sw.js`; `arsenal/styles.css`; `arsenal/js/data-core.js`; `arsenal/js/data-tanks-axis.js`; `arsenal/js/data-tanks-allies1.js`; `arsenal/js/data-tanks-allies2.js`; `arsenal/js/data-air.js`; `arsenal/js/data-sea.js`; `arsenal/js/data.js`; `arsenal/js/engine.js`; `arsenal/js/ui.js`.
+- No other file on the branch was touched (root `index.html`, `previews/arsenal.20261224b.svg`, the 8 unchanged files in `arsenal/`, and the menu files keep their previous blobs).
 - No token is stored in any file. No deploy was run. No live file was changed.

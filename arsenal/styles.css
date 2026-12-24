@@ -674,3 +674,23 @@ body.modal-open { overflow: hidden; }
 .ac-part__head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--ink); }
 .ac-part__head span { color: var(--muted); font-weight: 600; }
 .ac-part .ac-prog { margin-top: 3px; }
+
+/* ============================ v1.2.1: All games link, deep steelworks ladder ============================ */
+a.linkbtn { display: inline-flex; align-items: center; text-decoration: underline; }
+.title-links a.linkbtn { color: var(--panel); }
+.title-links a.linkbtn:hover { color: var(--gold); }
+.hud-games {
+  flex: none; display: inline-flex; align-items: center; height: 42px; padding: 0 10px; border-radius: 12px;
+  border: 2px solid #08121c; background: #1a2c3f; color: var(--panel); font-size: 11.5px; font-weight: 800; letter-spacing: 0.02em;
+  text-decoration: none; white-space: nowrap; box-shadow: 0 3px 0 rgba(0, 0, 0, .45);
+}
+.hud-games:hover { color: var(--gold); }
+.hud-games:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, .45); }
+a.btn { text-decoration: none; }
+.mill-next {
+  display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; padding: 8px 10px; border: 1.5px dashed rgba(22, 36, 47, 0.3);
+  border-radius: 11px; font-size: 12px; font-weight: 700; color: rgba(19, 35, 48, 0.8); background: rgba(22, 36, 47, 0.05);
+}
+.mill-next .ico { width: 15px; height: 15px; flex: none; margin-top: 1px; color: var(--orange-2); }
+@media (min-width: 820px) { .hud-brand { grid-template-columns: auto 1fr auto auto; } }
+@media (max-width: 360px) { .hud-games { padding: 0 7px; font-size: 10.5px; } }

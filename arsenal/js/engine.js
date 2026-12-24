@@ -1,4 +1,4 @@
-/* Arsenal: WW2 Tank Factory — simulation engine (v1.2.0: GDD roster, chapters, museum, stations, contracts; no DOM, no network).
+/* Arsenal: WW2 Tank Factory — simulation engine (v1.2.1: GDD roster, chapters, museum, stations, contracts, deep steelworks ladder; no DOM, no network).
    Live play and offline catch-up call the same fixed-step simulation, so both give the same result. */
 (function (root) {
   'use strict';
@@ -92,7 +92,11 @@
 
   /* ---------- steel (GDD 7) ---------- */
   function steelCap(state) { return 120 + 80 * clamp(state.railLevel || 0, 0, MAX_RAIL); }
-  function steelRate(state) { return 0.7 * clamp(state.steelMill || 0, 0, MAX_MILL); }
+  /* v1.2.1: the steelworks ladder is deep (40 levels) and keeps pace with fully upgraded lines:
+     output = 0.7 x level + 0.02 x level^2 steel/s (0.7 at Lv 1, 4.0 at Lv 5, 9.0 at Lv 10, 30.0 at Lv 25, 60.0 at Lv 40).
+     The cost ladder is unchanged: round(220 x 1.85^level). */
+  function steelRateAt(level) { var l = clamp(level || 0, 0, MAX_MILL); return 0.7 * l + 0.02 * l * l; }
+  function steelRate(state) { return steelRateAt(state.steelMill || 0); }
   function millCost(state) { return state.steelMill >= MAX_MILL ? 0 : Math.round(220 * Math.pow(1.85, state.steelMill)); }
   function railCost(state) { return state.railLevel >= MAX_RAIL ? 0 : Math.round(180 * Math.pow(1.9, state.railLevel)); }
   function buySteel(state) {
@@ -1360,7 +1364,7 @@
     placeInMuseum: placeInMuseum, firstPending: firstPending, creditMuseum: creditMuseum,
     marketPrice: marketPrice, marketFactor: marketFactor, marketFactorPct: marketFactorPct, unitMargin: unitMargin, incomePerHour: incomePerHour,
     /* resources */
-    steelCap: steelCap, steelRate: steelRate, millCost: millCost, railCost: railCost, buySteel: buySteel, upgradeSteelMill: upgradeSteelMill, upgradeRailYard: upgradeRailYard,
+    steelCap: steelCap, steelRate: steelRate, steelRateAt: steelRateAt, millCost: millCost, railCost: railCost, buySteel: buySteel, upgradeSteelMill: upgradeSteelMill, upgradeRailYard: upgradeRailYard,
     STEEL_LOT_COST: STEEL_LOT_COST, STEEL_LOT_AMOUNT: STEEL_LOT_AMOUNT, MAX_MILL: MAX_MILL, MAX_RAIL: MAX_RAIL, MAX_POWER: MAX_POWER, MAX_TRAINING: MAX_TRAINING,
     powerhouseLevel: powerhouseLevel, powerhouseCost: powerhouseCost, powerhouseInfo: powerhouseInfo, buyPowerhouse: buyPowerhouse,
     powerSupply: powerSupply, powerNeed: powerNeed, powerTotals: powerTotals, workersNeed: workersNeed, crewTotals: crewTotals,

@@ -60,28 +60,28 @@
     },
     {
       no: 9, id: 'kgv', name: 'King George V class', nation: 'uk', role: 'Battleship', year: 1940, ch: 4, prestige: true,
-      price: 56000, time: 28800, steel: 68, lineCost: 4000000,
+      price: 310000, time: 28800, steel: 68, lineCost: 4000000,
       spec: ['10 x 14 in guns', '374 mm', 'Steam turbines, 110,000 shp'],
       art: { t: 'ship', kind: 'ship', len: 256, hh: 22, turrets: [{ x: 0.20, guns: 4, size: 18 }, { x: 0.34, guns: 2, size: 18 }, { x: 0.74, guns: 4, size: 18 }], funnels: [{ x: 0.52, w: 15, h: 20 }], bridge: { x: 0.44, w: 32, h: 24 }, masts: [{ x: 0.47, h: 32, style: 'tower' }] },
       desc: 'Prince of Wales fought Bismarck days after commissioning'
     },
     {
       no: 10, id: 'enterprise', name: 'USS Enterprise (CV-6)', nation: 'usa', role: 'Aircraft Carrier', year: 1938, ch: 4, prestige: true,
-      price: 70000, time: 32400, steel: 72, lineCost: 4800000,
+      price: 330000, time: 32400, steel: 72, lineCost: 4800000,
       spec: ['Air group ~90 aircraft', '64 mm', 'Steam turbines, 120,000 shp'],
       art: { t: 'ship', kind: 'carrier', len: 264, hh: 22, turrets: [{ x: 0.22, guns: 2, size: 11 }, { x: 0.74, guns: 2, size: 11 }], funnels: [{ x: 0.60, w: 15, h: 22, tilt: 1 }], bridge: { x: 0.55, w: 28, h: 26 }, masts: [{ x: 0.57, h: 28, style: 'pole' }], planes: 4 },
       desc: 'Prestige build: most decorated US ship of the war'
     },
     {
       no: 11, id: 'yamato', name: 'Yamato', nation: 'japan', role: 'Battleship', year: 1941, ch: 4, prestige: true,
-      price: 85000, time: 36000, steel: 80, lineCost: 5200000,
+      price: 360000, time: 36000, steel: 80, lineCost: 5200000,
       spec: ['9 x 18.1 in guns — largest ever at sea', '410 mm', 'Steam turbines, 150,000 shp'],
       art: { t: 'ship', kind: 'ship', len: 286, hh: 24, turrets: [{ x: 0.22, guns: 3, size: 22 }, { x: 0.35, guns: 3, size: 22 }, { x: 0.76, guns: 3, size: 22 }], funnels: [{ x: 0.52, w: 16, h: 20 }], bridge: { x: 0.44, w: 30, h: 24 }, masts: [{ x: 0.47, h: 32, style: 'tripod' }] },
       desc: 'Prestige build: the largest battleship ever built'
     },
     {
       no: 12, id: 'iowa', name: 'Iowa class', nation: 'usa', role: 'Battleship', year: 1943, ch: 4, prestige: true,
-      price: 80000, time: 36000, steel: 76, lineCost: 5000000,
+      price: 390000, time: 36000, steel: 76, lineCost: 5000000,
       spec: ['9 x 16 in guns', '307 mm', 'Steam turbines, 212,000 shp'],
       art: { t: 'ship', kind: 'ship', len: 276, hh: 23, turrets: [{ x: 0.22, guns: 3, size: 20 }, { x: 0.35, guns: 3, size: 20 }, { x: 0.74, guns: 3, size: 20 }], funnels: [{ x: 0.52, w: 16, h: 22 }], bridge: { x: 0.44, w: 32, h: 26 }, masts: [{ x: 0.47, h: 34, style: 'tower' }] },
       desc: 'Prestige build: fastest battleships, served into the 1990s'

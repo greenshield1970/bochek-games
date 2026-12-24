@@ -1,4 +1,4 @@
-/* Arsenal: WW2 Tank Factory — merged roster and lookups (v1.2.0, GDD roster). */
+/* Arsenal: WW2 Tank Factory — merged roster and lookups (v1.2.1, GDD roster, rising prices and blueprint ladder). */
 (function (root) {
   'use strict';
   var core = root.ArsenalCore;
@@ -79,6 +79,21 @@
     }
   })();
 
+  /* v1.2.1: every blueprint after the free Panzer II must cost more than the Mk III of the model before it
+     in its class tree. The curve above already does this; this guard keeps it true after any data edit. */
+  (function lockBlueprintLadder() {
+    Object.keys(BY_CLASS).forEach(function (c) {
+      BY_CLASS[c].forEach(function (v, i) {
+        if (i === 0) return;
+        var floor = core.H.tierCost(BY_CLASS[c][i - 1], 3);
+        if (v.rcost <= floor) {
+          var max = RESEARCH_CURVE[v.ch][1];
+          v.rcost = Math.min(max, Math.ceil((floor + 1) / 500) * 500);
+        }
+      });
+    });
+  })();
+
   var BY_FACTORY = {};
   core.FACTORY_ORDER.forEach(function (f) { BY_FACTORY[f] = []; });
   ROSTER.forEach(function (v) { BY_FACTORY[v.factory].push(v); });
@@ -113,6 +128,18 @@
       if (!core.FACTORIES[v.factory]) errors.push(v.id + ' has unknown factory');
       if (v.cls === 'tank') chTanks[v.ch]++; else if (v.cls === 'plane') chPlanes[v.ch]++; else chShips[v.ch]++;
       if (v.prestige && v.ch < 3) errors.push(v.id + ' is a prestige build too early');
+    });
+    /* v1.2.1: free first blueprint only; blueprint cost above the previous model's Mk III; prices, market prices and margins rise down each tree. */
+    Object.keys(BY_CLASS).forEach(function (c) {
+      BY_CLASS[c].forEach(function (v, i) {
+        if (v.rcost === 0 && v.id !== 'panzer2') errors.push(v.id + ' blueprint is free; only Panzer II is free');
+        if (i === 0) return;
+        var p = BY_CLASS[c][i - 1];
+        if (!(v.rcost > core.H.tierCost(p, 3))) errors.push(v.id + ' blueprint $' + v.rcost + ' is not above ' + p.id + ' Mk III $' + core.H.tierCost(p, 3));
+        if (!(v.price > p.price)) errors.push(v.id + ' price $' + v.price + ' is not above ' + p.id + ' $' + p.price);
+        if (!(core.H.priceAt(v, 1) > core.H.priceAt(p, 1))) errors.push(v.id + ' market price is not above ' + p.id);
+        if (!((core.H.priceAt(v, 1) - v.price) > (core.H.priceAt(p, 1) - p.price))) errors.push(v.id + ' margin is not above ' + p.id);
+      });
     });
     if (chTanks.join(',') !== '0,10,10,9,11,0') errors.push('Tank chapters: ' + chTanks.join(','));
     if (chPlanes.join(',') !== '0,0,8,6,2,2') errors.push('Aircraft chapters: ' + chPlanes.join(','));
