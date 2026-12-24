@@ -2,10 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#10122e" />
     <title>Prism Vault — Match Three</title>
     <link rel="stylesheet" href="styles.css?v=20261224a" />
+    <link rel="stylesheet" href="/feedback/feedback.css?v=20261224a" />
   </head>
   <body>
     <main class="game-shell" aria-label="Prism Vault match three game">
@@ -39,7 +40,7 @@
           <button id="helpButton" class="control-button">? <span>HOW TO PLAY</span></button>
         </div>
       </section>
-      <footer>Created by OpenAI Codex <span>•</span> Original background artwork generated with OpenAI image generation</footer>
+      <footer>Created by OpenAI Codex <span>•</span> Original background artwork generated with OpenAI image generation <span>•</span> Cache, menu and feedback assistance by Freebuff<br /><button class="bochek-feedback-open" type="button" data-bochek-feedback-open aria-haspopup="dialog">Feedback</button></footer>
     </main>
 
     <div class="modal-layer" id="modalLayer" aria-live="assertive"></div>
@@ -56,5 +57,6 @@
       }
     })();
     </script>
+    <script src="/feedback/feedback.js?v=20261224a" data-game="game_prism_vault" data-version="20261224a" data-endpoint="/feedback/submit.php" data-level-source="#levelName"></script>
   </body>
 </html>
