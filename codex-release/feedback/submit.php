@@ -633,7 +633,7 @@ $payload = array(
     'message' => $note['message'],
 );
 if ($note['level'] !== null) {
-    $payload['level'] = $note['level'];
+    $payload['level'] = (string) $note['level'];
 }
 $payload['timestamp'] = gmdate('Y-m-d\TH:i:s\Z');
 $json = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
