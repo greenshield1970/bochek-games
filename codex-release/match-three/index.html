@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#10122e" />
     <title>Prism Vault — Match Three</title>
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=20261224a" />
   </head>
   <body>
     <main class="game-shell" aria-label="Prism Vault match three game">
@@ -43,6 +43,18 @@
     </main>
 
     <div class="modal-layer" id="modalLayer" aria-live="assertive"></div>
-    <script src="game-bundle.js"></script>
+    <script src="game-bundle.js?v=20261224a"></script>
+    <script>
+    (function () {
+      try {
+        if ('caches' in window) caches.keys().then(function (keys) { keys.forEach(function (k) { caches.delete(k); }); }).catch(function () {});
+      } catch (e) {}
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (rs) {
+          rs.forEach(function (r) { r.unregister().catch(function () {}); });
+        }).catch(function () {});
+      }
+    })();
+    </script>
   </body>
 </html>
