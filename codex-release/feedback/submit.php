@@ -664,4 +664,4 @@ if ($status === 0) {
     fb_fail($error === 'upstream_timeout' ? 504 : 502, $error);
 }
 error_log('bochek-feedback: upstream returned status ' . $status);
-fail(502, 'upstream_error');
+fb_fail(502, 'upstream_error');
