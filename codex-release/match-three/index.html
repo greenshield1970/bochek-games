@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#10122e" />
+    <title>Prism Vault — Match Three</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="game-shell" aria-label="Prism Vault match three game">
+      <header class="topbar">
+        <button class="icon-button map-button" id="mapButton" aria-label="Choose level">⌘</button>
+        <div class="brand" aria-label="Prism Vault"><span>PRISM</span><b>VAULT</b></div>
+        <button class="icon-button settings-button" id="settingsButton" aria-label="Motion settings">⚙</button>
+      </header>
+
+      <section class="mission-card" aria-live="polite">
+        <div class="level-kicker" id="levelName">CHAMBER I · FIRST LIGHT</div>
+        <div class="mission-row">
+          <div class="moves"><small>MOVES</small><strong id="movesLeft">18</strong></div>
+          <div class="objective"><span class="objective-gem"></span><div><small id="objectiveLabel">UNLOCK THE VAULT</small><strong id="objectiveValue">0 / 24</strong></div></div>
+          <div class="score"><small>SCORE</small><strong id="score">0</strong></div>
+        </div>
+      </section>
+
+      <section class="board-frame" aria-label="Game board">
+        <div class="board-glow"></div>
+        <div id="board" class="board" role="grid" aria-label="Swap adjacent gems to make matches"></div>
+        <div id="effects" class="effects" aria-hidden="true"></div>
+      </section>
+
+      <section class="lower-deck">
+        <div class="progress-wrap"><div class="progress-label"><span>VAULT CHARGE</span><span id="starText">☆☆☆</span></div><div class="progress-track"><i id="progressFill"></i></div></div>
+        <p class="hint" id="hint">Swap gems to align three or more.</p>
+        <div class="controls">
+          <button id="hintButton" class="control-button">✦ <span>HINT</span></button>
+          <button id="restartButton" class="control-button">↻ <span>RESTART</span></button>
+          <button id="helpButton" class="control-button">? <span>HOW TO PLAY</span></button>
+        </div>
+      </section>
+      <footer>Created by OpenAI Codex <span>•</span> Original background artwork generated with OpenAI image generation</footer>
+    </main>
+
+    <div class="modal-layer" id="modalLayer" aria-live="assertive"></div>
+    <script src="game-bundle.js"></script>
+  </body>
+</html>
