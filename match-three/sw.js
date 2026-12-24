@@ -1,5 +1,5 @@
 /* Retired Match Three worker, version 20261224b. New pages use a versioned stylesheet and bundle.
-   This clears old caches, removes itself, and reloads open game tabs once. */
+   Published from main on 2026-12-24. This clears old caches, removes itself, and reloads open game tabs once. */
 async function purge() {
   try {
     const keys = await caches.keys();
