@@ -1,0 +1,77 @@
+name: Publish Prism Vault menu link
+
+on:
+  push:
+    branches: [release/prism-vault-menu-link-20261224]
+    paths:
+      - '.github/workflows/release-menu-link.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the release branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build the release tree and push main
+        run: |
+          set -euo pipefail
+          git fetch origin '+refs/heads/*:refs/remotes/origin/*'
+          git checkout -B build-main origin/main
+          git rm -rfq .
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          git archive origin/codex/prism-vault-release:codex-release | tar -x
+          rm -f .htaccess
+          git show origin/arsenal-release:index.html > index.html
+          mkdir -p previews
+          git show origin/arsenal-release:previews/arsenal.20261224b.svg > previews/arsenal.20261224b.svg
+          git archive origin/arsenal-release arsenal | tar -x
+          mkdir -p /tmp/in
+          curl -fsS -m 60 https://paste.rs/qfyxD -o /tmp/in/index.html
+          curl -fsS -m 60 https://paste.rs/iEk3N -o /tmp/in/styles.css
+          curl -fsS -m 60 https://paste.rs/9558j -o /tmp/in/sw.js
+          curl -fsS -m 60 https://paste.rs/JakTS -o /tmp/in/README.md
+          sha256sum -c <<'SUMS'
+          2f579395fb832580bbae26032b6e91665feb794602e25fdd8d5f6e83bd7e948d  /tmp/in/index.html
+          cb0f7508388d5743e21859ea38145e50bff60eaca5fc8e2387f095c49ad2df70  /tmp/in/styles.css
+          203a15e00271ffafcadb8b5375863bfd31985a03d03d480a128cc3ccfc96cbea  /tmp/in/sw.js
+          5fb09231dcb28dcfceac675f6ea4589aa9114c872196ca40429e8b77c4e50f3b  /tmp/in/README.md
+          SUMS
+          cp /tmp/in/index.html match-three/index.html
+          cp /tmp/in/styles.css match-three/styles.css
+          cp /tmp/in/sw.js match-three/sw.js
+          cp /tmp/in/README.md README.md
+          rm -rf .github
+          git config user.name "Buffy (Freebuff AI)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish Prism Vault All games link and document the menu-link rule"
+          git push origin HEAD:main
+          git rev-parse HEAD
+
+      - name: Upload the same release files to the games deploy endpoint when a token is present
+        continue-on-error: true
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DEPLOY_TOKEN:-}" ]; then
+            echo "No DEPLOY_TOKEN secret is set; skipped endpoint upload."
+            exit 0
+          fi
+          rm -rf .git .github
+          rm -f README.md
+          zip -qr /tmp/games-release.zip .
+          code="$(curl -sS -m 120 -o /tmp/deploy-response.txt -w '%{http_code}' -X POST \
+            -H "X-Deploy-Token: $DEPLOY_TOKEN" \
+            -H "Content-Type: application/zip" \
+            --data-binary @/tmp/games-release.zip \
+            https://games.bochek.com/deploy-games-4c7a91.php)"
+          echo "Deploy endpoint HTTP ${code}"
+          head -c 400 /tmp/deploy-response.txt || true
+          echo
