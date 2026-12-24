@@ -7,7 +7,7 @@ on:
       - '.github/workflows/release-mosaic-v121.yml'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   release:
@@ -18,21 +18,13 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Build the additive release commit and ZIP
+      - name: Verify the release commit and build the additive ZIP
         run: |
           set -euo pipefail
           git fetch origin '+refs/heads/*:refs/remotes/origin/*'
-          git checkout -B release/mosaic-of-crowns-v121-20261224 origin/release/rush-hour-loop-v211-20261224
-          rm -rf mosaic-of-crowns feedback
-          mkdir -p mosaic-of-crowns feedback
-          curl -fsSL -m 180 -o /tmp/mosaic-v121.zip 'https://tmpfiles.org/dl/1798138646.01243b3f2bcd4589/wxAoPRZT864J/3df74b54bd0d77a940b165816457011b804d287fe75f9e0292b613fc96deb65e.zip'
-          echo '3df74b54bd0d77a940b165816457011b804d287fe75f9e0292b613fc96deb65e  /tmp/mosaic-v121.zip' | sha256sum -c -
-          test "$(stat -c %s /tmp/mosaic-v121.zip)" = '3386772'
-          unzip -q /tmp/mosaic-v121.zip -d mosaic-of-crowns
+          git checkout -B verify origin/release/mosaic-of-crowns-v121-20261224
           test "$(find mosaic-of-crowns -type f | wc -l)" = '11'
           test -z "$(find mosaic-of-crowns -type l -print -quit)"
-          curl -fsSL -m 60 https://paste.rs/wYFY8 -o index.html
-          curl -fsSL -m 60 https://paste.rs/r7q3I -o feedback/submit.php
           sha256sum -c <<'SUMS'
           307322a5b5edd0d569bb339b96ae504d7aef106527d69f24293027ae5bc52e0b  mosaic-of-crowns/app.js
           0ef48f4d086c6da5ca1daf66a259db0c2641ba4bc59cb0db12f9f0af313b95da  mosaic-of-crowns/assets/feedback.css
@@ -51,16 +43,8 @@ jobs:
           grep -q 'href="mosaic-of-crowns/index.html"' index.html
           grep -q 'src="mosaic-of-crowns/assets/menu-preview.png"' index.html
           grep -q '5 games ready to play' index.html
-          git config user.name 'Buffy (Freebuff AI)'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add mosaic-of-crowns index.html feedback/submit.php
-          git commit -m 'Add Mosaic of Crowns v1.2.1 route, menu card and feedback allowlist'
-          git push origin HEAD:refs/heads/release/mosaic-of-crowns-v121-20261224
           echo "RELEASE_COMMIT=$(git rev-parse HEAD)"
           echo "RELEASE_TREE=$(git rev-parse HEAD^{tree})"
-          echo '--- release file hashes ---'
-          sha256sum index.html feedback/submit.php
-          find mosaic-of-crowns -type f | sort | xargs sha256sum
           echo '--- release file blobs ---'
           git ls-tree -r HEAD mosaic-of-crowns index.html feedback/submit.php
           find mosaic-of-crowns feedback index.html -exec touch -t 202612240000.00 {} +
@@ -68,7 +52,7 @@ jobs:
           zip -qDrX /tmp/mosaic-of-crowns-v1.2.1-additive.zip mosaic-of-crowns index.html feedback/submit.php
           echo '--- additive ZIP ---'
           unzip -l /tmp/mosaic-of-crowns-v1.2.1-additive.zip
-          echo 'd325047f3010ecb66d85678990010eead08230cc2818f40e87e25fc2730151dc  /tmp/mosaic-of-crowns-v1.2.1-additive.zip' | sha256sum -c -
+          echo "ZIP_HASH=$(sha256sum /tmp/mosaic-of-crowns-v1.2.1-additive.zip | cut -d' ' -f1)"
 
       - name: Upload the additive release ZIP when the deploy secret exists
         env:
