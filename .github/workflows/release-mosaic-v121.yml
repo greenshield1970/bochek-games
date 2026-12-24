@@ -1,0 +1,91 @@
+name: Mosaic of Crowns v1.2.1 additive release
+
+on:
+  push:
+    branches: [release-work/mosaic-v121-deploy-20261224]
+    paths:
+      - '.github/workflows/release-mosaic-v121.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the release work branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build the additive release commit and ZIP
+        run: |
+          set -euo pipefail
+          git fetch origin '+refs/heads/*:refs/remotes/origin/*'
+          git checkout -B release/mosaic-of-crowns-v121-20261224 origin/release/rush-hour-loop-v211-20261224
+          rm -rf mosaic-of-crowns feedback
+          mkdir -p mosaic-of-crowns feedback
+          curl -fsSL -m 180 -o /tmp/mosaic-v121.zip 'https://tmpfiles.org/dl/1798138646.01243b3f2bcd4589/wxAoPRZT864J/3df74b54bd0d77a940b165816457011b804d287fe75f9e0292b613fc96deb65e.zip'
+          echo '3df74b54bd0d77a940b165816457011b804d287fe75f9e0292b613fc96deb65e  /tmp/mosaic-v121.zip' | sha256sum -c -
+          test "$(stat -c %s /tmp/mosaic-v121.zip)" = '3386772'
+          unzip -q /tmp/mosaic-v121.zip -d mosaic-of-crowns
+          test "$(find mosaic-of-crowns -type f | wc -l)" = '11'
+          test -z "$(find mosaic-of-crowns -type l -print -quit)"
+          curl -fsSL -m 60 https://paste.rs/wYFY8 -o index.html
+          curl -fsSL -m 60 https://paste.rs/r7q3I -o feedback/submit.php
+          sha256sum -c <<'SUMS'
+          307322a5b5edd0d569bb339b96ae504d7aef106527d69f24293027ae5bc52e0b  mosaic-of-crowns/app.js
+          0ef48f4d086c6da5ca1daf66a259db0c2641ba4bc59cb0db12f9f0af313b95da  mosaic-of-crowns/assets/feedback.css
+          6de364f57b61e07f4969e38ef79c49d7d920af02c3938da8bc67d61ea0c47f94  mosaic-of-crowns/assets/feedback.js
+          30187603fa88bed4a6ad56f25cd700e7a97b986b30dce818b3ee97da2dab88c8  mosaic-of-crowns/assets/menu-preview.png
+          135d4a424c1fdc012b1120bdc7c7224f91d8c8323eb7b050a1288551cbcd5932  mosaic-of-crowns/assets/mosaic-cover.png
+          cdfee4569be461785d408634eecc4e37f09cb0146b86dc92a033d8349b1931c8  mosaic-of-crowns/data/content.js
+          3ff054bc0af793b8911bb4cefcd3975f65fa9bab5ffd06817a2f798581c29a73  mosaic-of-crowns/game-engine.js
+          f50f543c24d165b8e5fb4ed8de1c332924fcfd6b7279c8a7dbfb113feb4fa251  mosaic-of-crowns/index.html
+          c043279c36c5320ae2b5616a3cb9d7a353fe14efcc00c4959c9002841e84d439  mosaic-of-crowns/manifest.webmanifest
+          8e1e22e5e021549f9ef69913206a0d634d7406394f71f8af4cae16a829a3f38b  mosaic-of-crowns/styles.css
+          f73833a7fc083801b562e9810e3d5d0c13e2be057274ff2fe9df9c9103dbf0d2  mosaic-of-crowns/sw.js
+          4f84f99d1571f0e9637e0512cc974e3a8cdac34406a5691fcd79be6f19865e42  index.html
+          f30d13a1f9a85928998f7b337590a8b476955cacfd0043bb8f6472752cbaa3bd  feedback/submit.php
+          SUMS
+          grep -q 'href="mosaic-of-crowns/index.html"' index.html
+          grep -q 'src="mosaic-of-crowns/assets/menu-preview.png"' index.html
+          grep -q '5 games ready to play' index.html
+          git config user.name 'Buffy (Freebuff AI)'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add mosaic-of-crowns index.html feedback/submit.php
+          git commit -m 'Add Mosaic of Crowns v1.2.1 route, menu card and feedback allowlist'
+          git push origin HEAD:refs/heads/release/mosaic-of-crowns-v121-20261224
+          echo "RELEASE_COMMIT=$(git rev-parse HEAD)"
+          echo "RELEASE_TREE=$(git rev-parse HEAD^{tree})"
+          echo '--- release file hashes ---'
+          sha256sum index.html feedback/submit.php
+          find mosaic-of-crowns -type f | sort | xargs sha256sum
+          echo '--- release file blobs ---'
+          git ls-tree -r HEAD mosaic-of-crowns index.html feedback/submit.php
+          find mosaic-of-crowns feedback index.html -exec touch -t 202612240000.00 {} +
+          rm -f /tmp/mosaic-of-crowns-v1.2.1-additive.zip
+          zip -qDrX /tmp/mosaic-of-crowns-v1.2.1-additive.zip mosaic-of-crowns index.html feedback/submit.php
+          echo '--- additive ZIP ---'
+          unzip -l /tmp/mosaic-of-crowns-v1.2.1-additive.zip
+          echo 'd325047f3010ecb66d85678990010eead08230cc2818f40e87e25fc2730151dc  /tmp/mosaic-of-crowns-v1.2.1-additive.zip' | sha256sum -c -
+
+      - name: Upload the additive release ZIP when the deploy secret exists
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DEPLOY_TOKEN:-}" ]; then
+            echo 'DEPLOY_SKIPPED_NO_TOKEN'
+            exit 0
+          fi
+          echo 'DEPLOY_TOKEN_PRESENT'
+          code="$(curl -sS -m 180 -o /tmp/deploy-response.txt -w '%{http_code}' -X POST \
+            -H "X-Deploy-Token: $DEPLOY_TOKEN" \
+            -H 'Content-Type: application/zip' \
+            --data-binary @/tmp/mosaic-of-crowns-v1.2.1-additive.zip \
+            https://games.bochek.com/deploy-games-4c7a91.php)"
+          echo "DEPLOY_HTTP ${code}"
+          head -c 1500 /tmp/deploy-response.txt || true
+          echo
+          test "$code" -ge 200 -a "$code" -lt 300
