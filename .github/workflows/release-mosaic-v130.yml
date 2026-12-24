@@ -1,0 +1,65 @@
+name: Prepare Mosaic of Crowns v1.3.0 release
+
+on:
+  push:
+    branches: [release-work/mosaic-v130-20261224]
+    paths:
+      - '.github/workflows/release-mosaic-v130.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out live base
+        uses: actions/checkout@v4
+        with:
+          ref: release/rush-hour-loop-v310-20261224
+          fetch-depth: 0
+      - name: Verify package and commit release branch
+        run: |
+          set -euo pipefail
+          BASE="$(git rev-parse HEAD)"
+          test "$BASE" = "29f09c97b4b1a0df5e5bd42acfa0ad4df6d88153"
+          echo "Base commit: $BASE"
+          test "$(find mosaic-of-crowns -type f | wc -l)" -eq 11
+          test "$(find mosaic-of-crowns -type l | wc -l)" -eq 0
+          curl -fsS -m 180 -L -X POST 'https://temp.sh/LXyGQ/mosaic-of-crowns-v1.3.0-route-menu.zip' -o /tmp/pkg.zip
+          stat -c %s /tmp/pkg.zip | grep -qx '3345947'
+          sha256sum -c <<'SUM'
+          5bef6beb782f06aea58ab9ec81d95a724136cece5ea8df1691c6f419e02233ea  /tmp/pkg.zip
+          SUM
+          rm -rf /tmp/pkg && mkdir -p /tmp/pkg
+          unzip -q /tmp/pkg.zip -d /tmp/pkg
+          test "$(find /tmp/pkg -type f | wc -l)" -eq 12
+          test "$(find /tmp/pkg -type l | wc -l)" -eq 0
+          test "$(find /tmp/pkg/mosaic-of-crowns -type f | wc -l)" -eq 11
+          sha256sum -c <<'SUMS'
+          d29169c9f1f7309a3a9e8ca5e0e1df9d900d1090c97cd715474b15496b1eeb79  /tmp/pkg/index.html
+          a8c78738c2d302580852eb0a93c53d68865d5ed62a4e994a56ff09c7492d1439  /tmp/pkg/mosaic-of-crowns/app.js
+          0ef48f4d086c6da5ca1daf66a259db0c2641ba4bc59cb0db12f9f0af313b95da  /tmp/pkg/mosaic-of-crowns/assets/feedback.css
+          6de364f57b61e07f4969e38ef79c49d7d920af02c3938da8bc67d61ea0c47f94  /tmp/pkg/mosaic-of-crowns/assets/feedback.js
+          6df8df69dbbaa2529a617d3ea2243a3edd7a765ce6e975b14e47e27ebd6ec41a  /tmp/pkg/mosaic-of-crowns/assets/menu-preview.png
+          135d4a424c1fdc012b1120bdc7c7224f91d8c8323eb7b050a1288551cbcd5932  /tmp/pkg/mosaic-of-crowns/assets/mosaic-cover.png
+          28d29ca90efcf88d0fc9a83679b60a7db394ca1ff6f7045c1fc3fa30ae14ffe1  /tmp/pkg/mosaic-of-crowns/data/content.js
+          3ff054bc0af793b8911bb4cefcd3975f65fa9bab5ffd06817a2f798581c29a73  /tmp/pkg/mosaic-of-crowns/game-engine.js
+          2fdc94d86dc198987c06519e42df8d6d6ff5f3760a74b5c46174ba5e81d3dd4a  /tmp/pkg/mosaic-of-crowns/index.html
+          c043279c36c5320ae2b5616a3cb9d7a353fe14efcc00c4959c9002841e84d439  /tmp/pkg/mosaic-of-crowns/manifest.webmanifest
+          90334fd2d8c45cd9ebde4ad9d22b5d737391d7710e766cf479b55fd0272a998b  /tmp/pkg/mosaic-of-crowns/styles.css
+          5dcd2fe9bfa29c3fb99c4b2246c8a2b0da51cceab1f0efe8c479f17f17b4c514  /tmp/pkg/mosaic-of-crowns/sw.js
+          SUMS
+          git config user.name "Buffy (Freebuff AI)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b release/mosaic-of-crowns-v130-20261224 "$BASE"
+          cp -a /tmp/pkg/mosaic-of-crowns/. mosaic-of-crowns/
+          cp /tmp/pkg/index.html index.html
+          echo "Changed paths:"
+          git status --short
+          git add index.html mosaic-of-crowns
+          git commit -m "Prepare Mosaic of Crowns v1.3.0 release"
+          git push origin HEAD:refs/heads/release/mosaic-of-crowns-v130-20261224
+          echo "Commit: $(git rev-parse HEAD)"
+          echo "Tree: $(git rev-parse HEAD^{tree})"
+          echo "Parent: $(git rev-parse HEAD^)"
