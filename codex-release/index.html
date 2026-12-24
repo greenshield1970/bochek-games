@@ -1,4 +1,94 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bochek Games</title><meta name="theme-color" content="#f6ecd8"><link rel="stylesheet" href="styles.css"><link rel="icon" href="favicon.svg"><link rel="manifest" href="manifest.webmanifest"></head><body><header class="site-header"><div class="wrap header-inner"><a class="brand" href="./"><span class="brand-mark"><svg viewBox="0 0 24 24"><use href="#mark-crown"></use></svg></span><span class="brand-name">Bochek Games</span></a><p class="header-note">Play in your browser</p></div></header><main><section class="hero wrap"><p class="eyebrow">The game shelf</p><h1>Bochek <span>Games</span></h1><p class="subtitle">Pick a game and play in your browser.</p></section><section class="games wrap"><div class="section-head"><h2>Games</h2><p class="game-count">2 games ready to play</p></div><div class="game-grid">
-<a class="game-card" href="https://chessstrategia.bochek.com/"><div class="game-card__body"><p class="game-card__kicker">Ready to play</p><h3 class="game-card__title">ChessStrategia</h3><p class="game-card__desc">A chess variant where pieces evolve and kings multiply.</p><span class="game-card__cta">Play ChessStrategia</span></div><div class="game-card__art"><svg class="game-card__picture" viewBox="0 0 480 360"><use href="#art-crown"></use></svg></div></a>
-<a class="game-card" href="match-three/"><div class="game-card__body"><p class="game-card__kicker">New</p><h3 class="game-card__title">Prism Vault</h3><p class="game-card__desc">Match luminous gems and awaken twelve chambers.</p><span class="game-card__cta">Play Prism Vault</span></div><div class="game-card__art"><svg class="game-card__picture" viewBox="0 0 480 360"><use href="#art-match-three"></use></svg></div></a>
-</div></section></main><footer class="site-footer"><div class="wrap footer-inner"><p class="footer-note">More games are on the way.</p><p class="footer-credit">games.bochek.com</p></div></footer><script src="menu-art.js"></script><script src="menu-art-match-three.js"></script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.getRegistrations().then(rs=>rs.filter(r=>new URL(r.scope).pathname.endsWith('/match-three/')).forEach(r=>r.unregister()));}</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bochek Games</title>
+<meta name="theme-color" content="#f6ecd8">
+<link rel="stylesheet" href="styles.css?v=20261224a">
+<link rel="icon" href="favicon.svg?v=20261224a">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261224a">
+<link rel="manifest" href="manifest.webmanifest?v=20261224a">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="./">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.3 16.7 2.8 7.2l5 3.6L12 4l4.2 6.8 5-3.6-1.5 9.5z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><rect x="4.2" y="18.5" width="15.6" height="2.2" rx="1.1" fill="currentColor"/></svg>
+      </span>
+      <span class="brand-name">Bochek Games</span>
+    </a>
+    <p class="header-note">Play in your browser</p>
+  </div>
+</header>
+<main>
+  <section class="hero wrap">
+    <p class="eyebrow">The game shelf</p>
+    <h1>Bochek <span>Games</span></h1>
+    <p class="subtitle">Pick a game and play in your browser.</p>
+  </section>
+  <section class="games wrap">
+    <div class="section-head">
+      <h2>Games</h2>
+      <p class="game-count">2 games ready to play</p>
+    </div>
+    <div class="game-grid">
+      <!-- Preview card pattern for new games: one 16:9 image in .game-card__art, with a versioned file name. -->
+      <a class="game-card" href="https://chessstrategia.bochek.com/">
+        <div class="game-card__body">
+          <p class="game-card__kicker">Ready to play</p>
+          <h3 class="game-card__title">ChessStrategia</h3>
+          <p class="game-card__desc">A chess variant where pieces evolve and kings multiply.</p>
+          <span class="game-card__cta">Play ChessStrategia</span>
+        </div>
+        <div class="game-card__art">
+          <img class="game-card__picture" src="previews/chessstrategia.20261224a.svg" width="960" height="540" alt="ChessStrategia artwork: a crown above a checkerboard" decoding="async">
+        </div>
+      </a>
+      <a class="game-card" href="match-three/">
+        <div class="game-card__body">
+          <p class="game-card__kicker">New</p>
+          <h3 class="game-card__title">Prism Vault</h3>
+          <p class="game-card__desc">Match luminous gems and awaken twelve chambers.</p>
+          <span class="game-card__cta">Play Prism Vault</span>
+        </div>
+        <div class="game-card__art">
+          <img class="game-card__picture" src="previews/prism-vault.20261224a.webp" width="560" height="315" alt="Prism Vault gameplay: an 8 by 8 board of glowing gems inside a purple vault" decoding="async">
+        </div>
+      </a>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p class="footer-note">More games are on the way.</p>
+    <p class="footer-credit">games.bochek.com</p>
+  </div>
+</footer>
+<script>
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+  function clearCaches() {
+    if (!('caches' in window)) return Promise.resolve();
+    return caches.keys().then(function (keys) {
+      return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+    }).catch(function () {});
+  }
+  clearCaches();
+  navigator.serviceWorker.getRegistrations().then(function (list) {
+    var old = list.filter(function (reg) {
+      var worker = reg.active || reg.waiting || reg.installing;
+      var script = worker ? worker.scriptURL : '';
+      return script.indexOf('sw-release-20261224a.js') === -1;
+    });
+    return Promise.all(old.map(function (reg) { return reg.unregister().catch(function () {}); }));
+  }).then(function () {
+    return navigator.serviceWorker.register('sw-release-20261224a.js', { updateViaCache: 'none' });
+  }).then(function (reg) {
+    if (reg && reg.update) reg.update().catch(function () {});
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+# Clean 404 for missing pages under games.bochek.com only.
+ErrorDocument 404 /404.html
