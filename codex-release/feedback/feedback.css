@@ -1,0 +1,249 @@
+/* Bochek Games reusable feedback component. All rules are scoped to
+   .bochek-feedback-* and the native dialog, so they do not change game styles. */
+
+.bochek-feedback-open {
+  appearance: none;
+  display: inline-block;
+  margin: 4px 0 0;
+  padding: 6px 4px;
+  min-height: 28px;
+  border: 0;
+  background: none;
+  color: #f3d695;
+  font: inherit;
+  font-size: 10px;
+  letter-spacing: .04em;
+  line-height: 1.2;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.bochek-feedback-open:hover {
+  color: #fff2c4;
+}
+
+dialog.bochek-feedback-dialog {
+  width: min(92vw, 460px);
+  max-width: calc(100vw - 24px);
+  max-height: min(90dvh, 700px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid #eac76d;
+  border-radius: 22px;
+  background: radial-gradient(circle at 50% 0, #54407a, #1d193f 56%, #121027);
+  color: #eeebff;
+  box-shadow: 0 24px 70px #000d, inset 0 1px #fff8;
+  font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: left;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+dialog.bochek-feedback-dialog:not([open]) {
+  display: none;
+}
+
+dialog.bochek-feedback-dialog::backdrop {
+  background: rgba(7, 6, 28, .82);
+  backdrop-filter: blur(5px);
+}
+
+.bochek-feedback-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 22px calc(20px + env(safe-area-inset-bottom, 0px));
+}
+
+.bochek-feedback-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bochek-feedback-eyebrow {
+  margin: 0 0 4px;
+  color: #f3d695;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.bochek-feedback-title {
+  margin: 0;
+  color: #fff6dd;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(24px, 6vw, 30px);
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.bochek-feedback-close {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #b7abdc99;
+  border-radius: 12px;
+  background: #30295b;
+  color: #e7e4ff;
+  font: 400 22px/1 "DM Sans", system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.bochek-feedback-privacy {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #b7abdc55;
+  border-radius: 12px;
+  background: rgba(10, 9, 34, .45);
+  color: #d7d2ef;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.bochek-feedback-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bochek-feedback-label {
+  color: #f3d695;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.bochek-feedback-select,
+.bochek-feedback-textarea {
+  width: 100%;
+  border: 1px solid #9f8ccb;
+  border-radius: 12px;
+  background: #100f2a;
+  color: #fff8e9;
+  font: 400 16px/1.4 "DM Sans", system-ui, sans-serif;
+  padding: 10px 12px;
+  box-shadow: inset 0 1px 6px #0006;
+}
+
+.bochek-feedback-select {
+  min-height: 44px;
+}
+
+.bochek-feedback-textarea {
+  min-height: 118px;
+  resize: vertical;
+}
+
+.bochek-feedback-select::placeholder,
+.bochek-feedback-textarea::placeholder {
+  color: #a9a3c9;
+  opacity: 1;
+}
+
+.bochek-feedback-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  min-height: 16px;
+  color: #bab5d8;
+  font-size: 11px;
+}
+
+.bochek-feedback-level {
+  color: #f3d695;
+}
+
+.bochek-feedback-status {
+  margin: 2px 0 0;
+  min-height: 20px;
+  color: #d7d2ef;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.bochek-feedback-status.is-good {
+  color: #a9f0bd;
+  font-weight: 700;
+}
+
+.bochek-feedback-status.is-error {
+  color: #ffc7ad;
+}
+
+.bochek-feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.bochek-feedback-send,
+.bochek-feedback-cancel {
+  flex: 1 1 140px;
+  min-height: 44px;
+  border-radius: 13px;
+  padding: 10px 14px;
+  font: 700 11px/1.2 "DM Sans", system-ui, sans-serif;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.bochek-feedback-send {
+  border: 1px solid #ffe196;
+  background: linear-gradient(#e2af4d, #9f6422);
+  color: #20142e;
+  box-shadow: inset 0 1px #fff2bf, 0 5px 14px #0007;
+}
+
+.bochek-feedback-cancel {
+  border: 1px solid #b7abdc99;
+  background: #30295b;
+  color: #e7e4ff;
+}
+
+.bochek-feedback-send:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.bochek-feedback-open:focus-visible,
+.bochek-feedback-close:focus-visible,
+.bochek-feedback-select:focus-visible,
+.bochek-feedback-textarea:focus-visible,
+.bochek-feedback-send:focus-visible,
+.bochek-feedback-cancel:focus-visible {
+  outline: 2px solid #ffe196;
+  outline-offset: 2px;
+}
+
+@media (max-width: 420px) {
+  dialog.bochek-feedback-dialog {
+    width: calc(100vw - 20px);
+    max-height: 92dvh;
+    border-radius: 18px;
+  }
+  .bochek-feedback-inner {
+    padding: 18px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+  .bochek-feedback-send,
+  .bochek-feedback-cancel {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bochek-feedback-open,
+  .bochek-feedback-send,
+  .bochek-feedback-cancel {
+    transition: none;
+  }
+}
