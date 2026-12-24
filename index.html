@@ -31,7 +31,7 @@
   <section class="games wrap">
     <div class="section-head">
       <h2>Games</h2>
-      <p class="game-count">3 games ready to play</p>
+      <p class="game-count">4 games ready to play</p>
     </div>
     <div class="game-grid">
       <!-- Preview card pattern for new games: one 16:9 image in .game-card__art, with a versioned file name. -->
@@ -68,6 +68,18 @@
           <img class="game-card__picture" src="previews/arsenal.20261224b.svg" width="960" height="540" alt="Arsenal artwork: a chunky tank on a factory line under warm workshop lights" decoding="async">
         </div>
       </a>
+      <a class="game-card" href="rush-hour-loop/">
+        <div class="game-card__body">
+          <p class="game-card__kicker">New</p>
+          <h3 class="game-card__title">Rush Hour Loop</h3>
+          <p class="game-card__desc">Untangle the traffic lot. Match the loop belt and send every passenger home.</p>
+          <span class="game-card__cta">Play Rush Hour Loop</span>
+          <p class="game-card__meta">Development: Codex · QA: Dot · Publication: Freebuff</p>
+        </div>
+        <div class="game-card__art">
+          <img class="game-card__picture" src="rush-hour-loop/assets/menu-preview.png" width="1280" height="720" alt="Rush Hour Loop gameplay: a traffic grid with cars and a van, a loop belt of passengers, and five open bays" decoding="async">
+        </div>
+      </a>
     </div>
   </section>
 </main>
@@ -91,11 +103,11 @@
     var old = list.filter(function (reg) {
       var worker = reg.active || reg.waiting || reg.installing;
       var script = worker ? worker.scriptURL : '';
-      return script.indexOf('sw-release-20261224a.js') === -1;
+      return script.indexOf('sw-release-20261224b.js') === -1;
     });
     return Promise.all(old.map(function (reg) { return reg.unregister().catch(function () {}); }));
   }).then(function () {
-    return navigator.serviceWorker.register('sw-release-20261224a.js', { updateViaCache: 'none' });
+    return navigator.serviceWorker.register('sw-release-20261224b.js', { updateViaCache: 'none' });
   }).then(function (reg) {
     if (reg && reg.update) reg.update().catch(function () {});
   }).catch(function () {});
