@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rush Hour Loop - free browser traffic puzzle</title>
+<meta name="description" content="Rush Hour Loop: a calm color-match traffic puzzle. Every level provably solvable. Free, no ads, no purchases, no timers. Play offline.">
+<meta name="theme-color" content="#172b45">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/game.css?v=1.0.0">
+</head>
+<body>
+<div id="app" class="app">
+  <header id="hud" class="hud" hidden>
+    <button id="hud-back" class="icon-btn" type="button" aria-label="Back to map">&#8249;</button>
+    <div class="hud-mid">
+      <div id="hud-title" class="hud-title">Level 1</div>
+      <div id="hud-sub" class="hud-sub">Downtown</div>
+    </div>
+    <div class="hud-stats">
+      <div class="stat"><span class="stat-label">Moves</span><span id="hud-moves" class="stat-value">0</span></div>
+      <div class="stat"><span class="stat-label">Par</span><span id="hud-par" class="stat-value">0</span></div>
+    </div>
+    <button id="hud-pause" class="icon-btn" type="button" aria-label="Pause">&#10074;&#10074;</button>
+  </header>
+
+  <main id="main" class="main">
+    <section id="screen-home" class="screen page" hidden></section>
+    <section id="screen-worlds" class="screen page" hidden></section>
+    <section id="screen-map" class="screen page" hidden></section>
+    <section id="screen-daily" class="screen page" hidden></section>
+    <section id="screen-settings" class="screen page" hidden></section>
+    <section id="screen-game" class="screen game" hidden>
+      <div id="canvas-wrap" class="canvas-wrap">
+        <canvas id="board" tabindex="0" role="application" aria-label="Game board. Use arrow keys to pick a vehicle and Enter to move it."></canvas>
+      </div>
+      <div id="stuck-banner" class="stuck-banner" role="status" hidden>
+        <p class="stuck-text">All slots are full and no one can board. Undo one move, or restart.</p>
+        <div class="stuck-actions">
+          <button id="stuck-undo" class="btn btn-primary btn-big" type="button">Undo</button>
+          <button id="stuck-restart" class="btn" type="button">Restart</button>
+        </div>
+      </div>
+      <div id="hint-bubble" class="hint-bubble" role="status" hidden></div>
+      <div id="game-footer" class="game-footer">
+        <div class="toast-slot"><span id="toast" class="toast" role="status" aria-live="polite"></span></div>
+        <nav class="game-bar" aria-label="Game controls">
+          <button id="btn-undo" class="tool" type="button"><span class="tool-icon" aria-hidden="true">&#8630;</span><span class="tool-label">Undo</span></button>
+          <button id="btn-restart" class="tool" type="button"><span class="tool-icon" aria-hidden="true">&#8635;</span><span class="tool-label">Restart</span></button>
+          <button id="btn-hint" class="tool" type="button"><span class="tool-icon" aria-hidden="true">&#9733;</span><span class="tool-label">Hint <span id="hint-count" class="hint-count">5</span></span></button>
+          <button id="btn-pause2" class="tool" type="button"><span class="tool-icon" aria-hidden="true">&#10074;&#10074;</span><span class="tool-label">Pause</span></button>
+        </nav>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="overlay" class="overlay" hidden>
+  <div id="dlg" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+    <button id="dlg-close" class="dlg-close" type="button" aria-label="Close">&#215;</button>
+    <div id="dlg-body" class="dlg-body"></div>
+  </div>
+</div>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<input id="import-file" type="file" accept="application/json,.json" hidden>
+<noscript><p class="noscript">Rush Hour Loop needs JavaScript to run. It is free, has no ads, and works offline after the first visit.</p></noscript>
+<script src="js/rules.js?v=1.0.0"></script>
+<script src="js/levels.js?v=1.0.0"></script>
+<script src="js/daily.js?v=1.0.0"></script>
+<script src="js/art.js?v=1.0.0"></script>
+<script src="js/audio.js?v=1.0.0"></script>
+<script src="js/hint.js?v=1.0.0"></script>
+<script src="js/app.js?v=1.0.0"></script>
+</body>
+</html>

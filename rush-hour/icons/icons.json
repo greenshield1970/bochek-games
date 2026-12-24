@@ -1,0 +1,25 @@
+{
+ "generated_by": "tools/make-icons.mjs",
+ "icons": [
+  {
+   "name": "icon-512.png",
+   "size": 512,
+   "bytes": 88385
+  },
+  {
+   "name": "icon-192.png",
+   "size": 192,
+   "bytes": 21451
+  },
+  {
+   "name": "icon-maskable-512.png",
+   "size": 512,
+   "bytes": 87517
+  },
+  {
+   "name": "icon-180.png",
+   "size": 180,
+   "bytes": 19371
+  }
+ ]
+}

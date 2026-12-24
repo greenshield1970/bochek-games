@@ -1,0 +1,211 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="Rush Hour Loop artwork: a belt loop of colorful passengers above numbered loading bays and a lot of cars, vans and buses with big arrows">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff8e8"/><stop offset=".55" stop-color="#f6ecd8"/><stop offset="1" stop-color="#ecd3a6"/>
+    </linearGradient>
+    <linearGradient id="lot" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfdbe6"/><stop offset="1" stop-color="#b9c9d8"/>
+    </linearGradient>
+    <linearGradient id="track" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b4b70"/><stop offset="1" stop-color="#172b45"/>
+    </linearGradient>
+    <linearGradient id="bay" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#f1e2c4"/>
+    </linearGradient>
+    <linearGradient id="carShine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset=".5" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="7" cy="7" r="2.6" fill="#ffffff" fill-opacity=".7"/>
+    </pattern>
+    <pattern id="stripes" width="14" height="14" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="14" height="5" fill="#ffffff" fill-opacity=".55"/>
+    </pattern>
+    <pattern id="diag" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect x="0" y="0" width="6" height="14" fill="#ffffff" fill-opacity=".55"/>
+    </pattern>
+    <pattern id="stars" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M8 2.5l1.6 3.4 3.7.4-2.8 2.5.8 3.7L8 10.7 4.7 12.5l.8-3.7L2.7 6.3l3.7-.4z" fill="#ffffff" fill-opacity=".72"/>
+    </pattern>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#172b45" flood-opacity=".28"/>
+    </filter>
+    <filter id="tiny" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#172b45" flood-opacity=".3"/>
+    </filter>
+  </defs>
+
+  <!-- backdrop: warm paper with a calm city skyline and a soft sun -->
+  <rect width="960" height="540" fill="url(#sky)"/>
+  <circle cx="858" cy="70" r="46" fill="#ffd98a" opacity=".85"/>
+  <circle cx="858" cy="70" r="31" fill="#ffe9b8"/>
+  <g fill="#172b45" opacity=".10">
+    <rect x="34" y="120" width="56" height="150" rx="10"/>
+    <rect x="98" y="86" width="42" height="184" rx="9"/>
+    <rect x="146" y="140" width="54" height="130" rx="10"/>
+    <rect x="770" y="110" width="44" height="160" rx="10"/>
+    <rect x="866" y="130" width="58" height="140" rx="10"/>
+  </g>
+  <g fill="#1fae9f" opacity=".16">
+    <rect x="108" y="100" width="9" height="9" rx="2"/><rect x="122" y="100" width="9" height="9" rx="2"/>
+    <rect x="108" y="116" width="9" height="9" rx="2"/><rect x="122" y="116" width="9" height="9" rx="2"/>
+    <rect x="108" y="132" width="9" height="9" rx="2"/><rect x="122" y="132" width="9" height="9" rx="2"/>
+  </g>
+  <path d="M0 320 C 180 290, 300 330, 480 312 S 800 286, 960 318 L960 540 L0 540 Z" fill="#172b45" opacity=".06"/>
+
+  <!-- belt loop: stadium track, center line at y=160 (bottom run) and y=40 (top run) -->
+  <g filter="url(#soft)">
+    <rect x="150" y="40" width="660" height="120" rx="60" fill="none" stroke="url(#track)" stroke-width="34"/>
+    <rect x="150" y="40" width="660" height="120" rx="60" fill="none" stroke="#f6ecd8" stroke-width="3" stroke-dasharray="12 24" opacity=".5"/>
+  </g>
+  <!-- belt direction chevrons -->
+  <g fill="#f6ecd8" opacity=".75">
+    <path d="M560 34l11 6-11 6z"/>
+    <path d="M600 34l11 6-11 6z"/>
+    <path d="M626 34l11 6-11 6z"/>
+  </g>
+  <!-- front gate highlight under the first group -->
+  <rect x="314" y="174" width="146" height="13" rx="6.5" fill="#f08a2c"/>
+  <rect x="314" y="174" width="146" height="5" rx="2.5" fill="#ffd9a8" opacity=".6"/>
+  <text x="387" y="206" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#8e3417" letter-spacing="1.6">BOARD HERE</text>
+
+  <!-- passenger groups on the loop -->
+  <g filter="url(#tiny)">
+    <!-- red x2 at the front -->
+    <circle cx="348" cy="160" r="30" fill="#fff"/><circle cx="348" cy="160" r="25" fill="#e5473c"/><circle cx="348" cy="160" r="25" fill="url(#stripes)"/>
+    <path d="M339 160h18" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/>
+    <!-- blue x4 -->
+    <circle cx="424" cy="160" r="30" fill="#fff"/><circle cx="424" cy="160" r="25" fill="#2f7fe0"/><circle cx="424" cy="160" r="25" fill="url(#dots)"/>
+    <circle cx="424" cy="160" r="8" fill="none" stroke="#fff" stroke-width="5"/>
+    <!-- red x2 second -->
+    <circle cx="500" cy="160" r="30" fill="#fff"/><circle cx="500" cy="160" r="25" fill="#e5473c"/><circle cx="500" cy="160" r="25" fill="url(#stripes)"/>
+    <path d="M491 160h18" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/>
+    <!-- white x2 -->
+    <circle cx="690" cy="160" r="30" fill="#fff"/><circle cx="690" cy="160" r="25" fill="#f3efe4" stroke="#8d8776" stroke-width="3"/>
+    <rect x="681" y="149" width="18" height="22" rx="3" fill="none" stroke="#6b6656" stroke-width="4"/>
+    <!-- orange x2 (bottom-right arc) -->
+    <circle cx="792" cy="142" r="30" fill="#fff"/><circle cx="792" cy="142" r="25" fill="#f08a2c"/>
+    <path d="M780 142h24M792 130v24" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+    <!-- pink x2 (right) -->
+    <circle cx="810" cy="100" r="30" fill="#fff"/><circle cx="810" cy="100" r="25" fill="#ef6fa8"/>
+    <path d="M810 112c-10-7-14-12-14-18a7 7 0 0 1 14-3 7 7 0 0 1 14 3c0 6-4 11-14 18z" fill="#fff"/>
+    <!-- purple x2 (top-right arc) -->
+    <circle cx="792" cy="58" r="30" fill="#fff"/><circle cx="792" cy="58" r="25" fill="#8a55d6"/>
+    <path d="M781 67l8-15 5 11 6-15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- teal x4 (top) -->
+    <circle cx="600" cy="40" r="30" fill="#fff"/><circle cx="600" cy="40" r="25" fill="#1fae9f"/>
+    <path d="M584 43c6-9 12 9 18 0s10-2 14 2" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    <!-- green x2 (top) -->
+    <circle cx="380" cy="40" r="30" fill="#fff"/><circle cx="380" cy="40" r="25" fill="#3aa655"/><circle cx="380" cy="40" r="25" fill="url(#diag)"/>
+    <path d="M380 26c8 4 10 12 2 20-8-2-12-10-2-20z" fill="#fff"/>
+    <!-- yellow x2 (top-left arc) -->
+    <circle cx="250" cy="58" r="30" fill="#fff"/><circle cx="250" cy="58" r="25" fill="#f2c230"/><circle cx="250" cy="58" r="25" fill="url(#stars)"/>
+    <path d="M250 45l4.5 9 9.8 1.2-7.2 6.8 1.8 9.8-8.9-4.8-8.9 4.8 1.8-9.8-7.2-6.8 9.8-1.2z" fill="#fff"/>
+    <!-- count badges -->
+    <g font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="800">
+      <rect x="360" y="166" width="30" height="20" rx="10" fill="#172b45"/><text x="375" y="181" text-anchor="middle" fill="#fff">x2</text>
+      <rect x="436" y="166" width="30" height="20" rx="10" fill="#172b45"/><text x="451" y="181" text-anchor="middle" fill="#fff">x4</text>
+      <rect x="512" y="166" width="30" height="20" rx="10" fill="#172b45"/><text x="527" y="181" text-anchor="middle" fill="#fff">x2</text>
+      <rect x="702" y="166" width="30" height="20" rx="10" fill="#172b45"/><text x="717" y="181" text-anchor="middle" fill="#fff">x2</text>
+      <rect x="804" y="148" width="30" height="20" rx="10" fill="#172b45"/><text x="819" y="163" text-anchor="middle" fill="#fff">x2</text>
+      <rect x="822" y="106" width="30" height="20" rx="10" fill="#172b45"/><text x="837" y="121" text-anchor="middle" fill="#fff">x2</text>
+      <rect x="804" y="64" width="30" height="20" rx="10" fill="#172b45"/><text x="819" y="79" text-anchor="middle" fill="#fff">x2</text>
+      <rect x="612" y="46" width="30" height="20" rx="10" fill="#172b45"/><text x="627" y="61" text-anchor="middle" fill="#fff">x4</text>
+      <rect x="392" y="46" width="30" height="20" rx="10" fill="#172b45"/><text x="407" y="61" text-anchor="middle" fill="#fff">x2</text>
+      <rect x="262" y="64" width="30" height="20" rx="10" fill="#172b45"/><text x="277" y="79" text-anchor="middle" fill="#fff">x2</text>
+    </g>
+  </g>
+
+  <!-- loading bays -->
+  <g filter="url(#soft)">
+    <rect x="252" y="222" width="136" height="76" rx="18" fill="url(#bay)" stroke="#172b45" stroke-width="4"/>
+    <rect x="412" y="222" width="136" height="76" rx="18" fill="url(#bay)" stroke="#172b45" stroke-width="4"/>
+    <rect x="572" y="222" width="136" height="76" rx="18" fill="url(#bay)" stroke="#172b45" stroke-width="4"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="800" fill="#172b45">
+    <circle cx="276" cy="242" r="14" fill="#172b45"/><text x="276" y="248" text-anchor="middle" fill="#fff">1</text>
+    <circle cx="436" cy="242" r="14" fill="#172b45"/><text x="436" y="248" text-anchor="middle" fill="#fff">2</text>
+    <circle cx="596" cy="242" r="14" fill="#172b45"/><text x="596" y="248" text-anchor="middle" fill="#fff">3</text>
+  </g>
+  <!-- blue van waiting in bay 1 with seat pips -->
+  <g transform="translate(304 270)">
+    <rect x="-60" y="-21" width="120" height="42" rx="14" fill="#2f7fe0" stroke="#172b45" stroke-width="4"/>
+    <rect x="-56" y="-17" width="112" height="34" rx="11" fill="url(#dots)"/>
+    <path d="M34 -9l14 9-14 9z" fill="#fff" stroke="#172b45" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="-42" cy="0" r="5" fill="#fff"/><circle cx="-27" cy="0" r="5" fill="#fff"/>
+    <circle cx="-12" cy="0" r="5" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="3" cy="0" r="5" fill="none" stroke="#fff" stroke-width="2.6"/>
+  </g>
+  <text x="436" y="280" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#8a7a5c">free</text>
+  <text x="596" y="280" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#8a7a5c">free</text>
+
+  <!-- lot -->
+  <g filter="url(#soft)">
+    <rect x="132" y="316" width="696" height="200" rx="26" fill="url(#lot)" stroke="#172b45" stroke-width="4"/>
+  </g>
+  <g stroke="#ffffff" stroke-opacity=".55" stroke-width="2">
+    <path d="M132 366h696M132 416h696M132 466h696"/>
+    <path d="M232 316v200M332 316v200M432 316v200M532 316v200M632 316v200M732 316v200"/>
+  </g>
+  <g fill="none" stroke="#172b45" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".2">
+    <path d="M282 498v-18m-7 8 7-8 7 8"/>
+    <path d="M640 340l18 0m-9-7 9 7-9 7"/>
+  </g>
+
+  <!-- vehicles (top-down, chunky, each with a big roof arrow) -->
+  <g filter="url(#tiny)">
+    <!-- red car, facing up -->
+    <g transform="translate(182 436)">
+      <rect x="-30" y="-46" width="60" height="92" rx="18" fill="#e5473c" stroke="#172b45" stroke-width="4.5"/>
+      <rect x="-26" y="-42" width="52" height="84" rx="15" fill="url(#stripes)"/>
+      <rect x="-21" y="-28" width="42" height="56" rx="12" fill="#ffe3df" opacity=".92"/>
+      <path d="M0 -22l-13 14h8v18h10V-8h8z" fill="#172b45"/>
+      <rect x="-24" y="-46" width="48" height="30" rx="14" fill="url(#carShine)"/>
+    </g>
+    <!-- yellow car, facing up, blocking the red car -->
+    <g transform="translate(282 436)">
+      <rect x="-30" y="-46" width="60" height="92" rx="18" fill="#f2c230" stroke="#172b45" stroke-width="4.5"/>
+      <rect x="-26" y="-42" width="52" height="84" rx="15" fill="url(#stars)"/>
+      <rect x="-21" y="-28" width="42" height="56" rx="12" fill="#fff4c9" opacity=".92"/>
+      <path d="M0 -22l-13 14h8v18h10V-8h8z" fill="#172b45"/>
+      <rect x="-24" y="-46" width="48" height="30" rx="14" fill="url(#carShine)"/>
+    </g>
+    <!-- orange car, facing right along the top row -->
+    <g transform="translate(300 340)">
+      <rect x="-62" y="-22" width="124" height="44" rx="16" fill="#f08a2c" stroke="#172b45" stroke-width="4.5"/>
+      <rect x="-58" y="-18" width="116" height="36" rx="13" fill="url(#dots)" opacity=".75"/>
+      <path d="M36 -10l16 10-16 10z" fill="#fff" stroke="#172b45" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M-48 0h56m-10-9 10 9-10 9" fill="none" stroke="#172b45" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="-58" y="-22" width="112" height="20" rx="10" fill="url(#carShine)"/>
+    </g>
+    <!-- green bus, facing right -->
+    <g transform="translate(548 390)">
+      <rect x="-92" y="-30" width="184" height="60" rx="18" fill="#3aa655" stroke="#172b45" stroke-width="4.5"/>
+      <rect x="-88" y="-26" width="176" height="52" rx="15" fill="url(#diag)"/>
+      <rect x="-70" y="-18" width="132" height="36" rx="10" fill="#e3f7e8" opacity=".92"/>
+      <circle cx="-52" cy="0" r="6" fill="#172b45" opacity=".5"/><circle cx="-20" cy="0" r="6" fill="#172b45" opacity=".5"/><circle cx="12" cy="0" r="6" fill="#172b45" opacity=".5"/>
+      <path d="M44 -16l22 16-22 16-8 0 0-10 -12 0 0-12 12 0 0-10z" fill="#172b45"/>
+    </g>
+    <!-- pink van, facing down -->
+    <g transform="translate(580 464)">
+      <rect x="-34" y="-44" width="68" height="88" rx="18" fill="#ef6fa8" stroke="#172b45" stroke-width="4.5"/>
+      <rect x="-30" y="-40" width="60" height="80" rx="15" fill="#f9a9cc"/>
+      <path d="M-15 -20c5-5 10-5 14 0 4-5 9-5 14 0-3 8-9 12-14 14-5-2-11-6-14-14z" fill="#fff" opacity=".92" transform="translate(1 -8) scale(1.15)"/>
+      <path d="M0 24l13-14h-8V-8h-10v18h-8z" fill="#172b45"/>
+      <rect x="-28" y="-44" width="56" height="28" rx="14" fill="url(#carShine)"/>
+    </g>
+    <!-- teal car, facing left -->
+    <g transform="translate(760 390)">
+      <rect x="-64" y="-30" width="128" height="60" rx="18" fill="#1fae9f" stroke="#172b45" stroke-width="4.5"/>
+      <rect x="-60" y="-26" width="120" height="52" rx="15" fill="url(#dots)"/>
+      <rect x="-48" y="-20" width="84" height="40" rx="11" fill="#dbfbf6" opacity=".92"/>
+      <path d="M-26 0l13-14h-8V-8h-10v18h-8z" fill="#172b45" transform="translate(-8 0)"/>
+      <rect x="-58" y="-30" width="112" height="24" rx="12" fill="url(#carShine)"/>
+    </g>
+  </g>
+
+  <!-- corner sparkle accents -->
+  <g fill="#f08a2c">
+    <path d="M56 52l5 11 11 5-11 5-5 11-5-11-11-5 11-5z" opacity=".8"/>
+  </g>
+  <path d="M912 486l4 8 8 4-8 4-4 8-4-8-8-4 8-4z" opacity=".7" fill="#1fae9f"/>
+</svg>
