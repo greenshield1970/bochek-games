@@ -1,0 +1,87 @@
+name: Rush Hour Loop v3.1.0 release preparation
+
+on:
+  push:
+    branches: [release-work/rhl-v310-release-20261224]
+    paths:
+      - '.github/workflows/release-rhl-v310.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify exact source and create release commit
+        run: |
+          set -euo pipefail
+          git fetch origin '+refs/heads/*:refs/remotes/origin/*'
+          rm -rf /tmp/rhl310 && mkdir -p /tmp/rhl310/src
+          curl -fsSL -m 180 -o /tmp/rhl310/source.zip 'https://tmpfiles.org/dl/1798148770.b42762cb9c192f96/wZAXPSoRnhUg/760ff792f9b59254c96e644c09d7a1915e6978f2e060c8bc99022cf16896ee9c.zip'
+          test "$(stat -c %s /tmp/rhl310/source.zip)" = '2349034'
+          echo '760ff792f9b59254c96e644c09d7a1915e6978f2e060c8bc99022cf16896ee9c  /tmp/rhl310/source.zip' | sha256sum -c -
+          unzip -q /tmp/rhl310/source.zip -d /tmp/rhl310/src
+          test "$(find /tmp/rhl310/src -type f | wc -l)" = '11'
+          test -z "$(find /tmp/rhl310/src -type l -print -quit)"
+          (cd /tmp/rhl310/src && sha256sum -c <<'SUMS'
+          0ef48f4d086c6da5ca1daf66a259db0c2641ba4bc59cb0db12f9f0af313b95da  ./assets/feedback.css
+          6de364f57b61e07f4969e38ef79c49d7d920af02c3938da8bc67d61ea0c47f94  ./assets/feedback.js
+          ef24f2194e7ae04755bafc5323e2c9f0330704af378e18b41e80137744a6b5de  ./assets/menu-preview.png
+          fd203311da33092fe57c21710bffbb90b4888a67a7d3fb9cf1ff6fa2c31ff8f5  ./assets/rush-hour-loop-cover.png
+          5cbd341c60804a7fcea5012e7762415a48d0daa8dcd3daddd7f3891903641201  ./index.html
+          b2efb1f1061326ec69cd720a5d4acec587a9c4ad258e99d7b4fe52dfe93bc6d8  ./manifest.webmanifest
+          afae93c7a87e479cb4347204c943f454176ac98617f1d65156ecc5788a4fc881  ./src/app3.js
+          5c496d5d932cf55a6e4cf205fb5c02638bea9888bf68b60c21563feebf13d702  ./src/engine3.js
+          25614f2b294e53015d029afff03c4f429535e9a900da95eaa206aabd25fec6bb  ./src/levels-static.js
+          1a90c723a4fba37a8bb7b530694a43f9113842a49fd78cf1d8de01acd9037e15  ./styles.css
+          d416d2d1b95392249402f7f1be17ab2b742f42f09ba8155aca924941b525f9ea  ./sw.js
+          SUMS
+          )
+          curl -fsSL -m 60 -o /tmp/rhl310/live-index.html 'https://paste.rs/j4pZh'
+          test "$(sha256sum /tmp/rhl310/live-index.html | cut -d' ' -f1)" = '5bf3a685e361f58248261d242af9137aa3918903abfd55d5069fd7009ca21fbf'
+          curl -fsSL -m 60 -o /tmp/rhl310/index.html 'https://paste.rs/tuaZf'
+          test "$(sha256sum /tmp/rhl310/index.html | cut -d' ' -f1)" = '8d88bdbbaab5b0de65e70475a64e3f0c1fd94ad8ddf43ac81908edafcbc5083b'
+          git config user.name 'Buffy (Freebuff AI)'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -B release/rush-hour-loop-v310-20261224 origin/release/mosaic-of-crowns-v121-20261224
+          cp -a /tmp/rhl310/src/. rush-hour-loop/
+          cp /tmp/rhl310/index.html index.html
+          git add rush-hour-loop index.html
+          echo '--- staged changes ---'
+          git diff --cached --name-status
+          test -f rush-hour-loop/src/app.js
+          test -f rush-hour-loop/src/certificates.js
+          test -f rush-hour-loop/src/engine.js
+          test -f rush-hour-loop/src/levels.js
+          test -f rush-hour-loop/src/app3.js
+          test -f rush-hour-loop/src/engine3.js
+          test -f rush-hour-loop/src/levels-static.js
+          for f in index.html manifest.webmanifest styles.css sw.js assets/feedback.css assets/feedback.js assets/menu-preview.png assets/rush-hour-loop-cover.png src/app3.js src/engine3.js src/levels-static.js; do test -f "rush-hour-loop/$f"; done
+          git diff --quiet HEAD -- feedback/submit.php sw-release-20261224b.js
+          test -z "$(git diff --cached --name-only | grep -vE '^(index\.html|rush-hour-loop/)' || true)"
+          test "$(grep -c 'class="game-card"' index.html)" = '5'
+          grep -q 'href="rush-hour-loop/index.html?v=3.1.0"' index.html
+          grep -q 'src="rush-hour-loop/assets/menu-preview.png?v=3.1.0"' index.html
+          grep -q '60 certified puzzles' index.html
+          grep -q '5 games ready to play' index.html
+          grep -q 'mosaic-of-crowns/index.html' index.html
+          grep -q 'sw-release-20261224b.js' index.html
+          grep -q 'bochek-games-menu-' index.html
+          git commit -m 'Add Rush Hour Loop v3.1.0 route files and menu update'
+          git push origin HEAD:refs/heads/release/rush-hour-loop-v310-20261224
+          echo "RELEASE_COMMIT=$(git rev-parse HEAD)"
+          echo "RELEASE_TREE=$(git rev-parse HEAD^{tree})"
+          echo "BASE_COMMIT=$(git rev-parse origin/release/mosaic-of-crowns-v121-20261224)"
+          echo "PROXY_HASH=$(sha256sum feedback/submit.php | cut -d' ' -f1)"
+          echo "WORKER_HASH=$(sha256sum sw-release-20261224b.js | cut -d' ' -f1)"
+          echo "INDEX_HASH=$(sha256sum index.html | cut -d' ' -f1)"
+          echo '--- committed route file hashes ---'
+          (cd rush-hour-loop && sha256sum index.html manifest.webmanifest styles.css sw.js assets/feedback.css assets/feedback.js assets/menu-preview.png assets/rush-hour-loop-cover.png src/app3.js src/engine3.js src/levels-static.js)
+          echo '--- route tree blobs ---'
+          git ls-tree -r HEAD rush-hour-loop
