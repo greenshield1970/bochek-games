@@ -1,0 +1,66 @@
+name: Prepare Rush Hour Loop v3.2.0 release
+
+on:
+  push:
+    branches: [release-work/rhl-v320-20261224]
+    paths:
+      - '.github/workflows/release-rhl-v320.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out live base
+        uses: actions/checkout@v4
+        with:
+          ref: release/mosaic-of-crowns-v130-20261224
+          fetch-depth: 0
+
+      - name: Verify package and commit release branch
+        run: |
+          set -euo pipefail
+          BASE="$(git rev-parse HEAD)"
+          test "$BASE" = "8db1d02a2d4a0c1d884686ba8aa180caaf057dac"
+          echo "Base commit: $BASE"
+          test "$(find rush-hour-loop -type f | wc -l)" -eq 15
+          test "$(find rush-hour-loop -type l | wc -l)" -eq 0
+          curl -fsS -m 180 -L -X POST 'https://temp.sh/nKqEb/rush-hour-loop-v3.2.0-route-menu.zip' -o /tmp/pkg.zip
+          stat -c %s /tmp/pkg.zip | grep -qx '2335910'
+          sha256sum -c <<'SUM'
+          6f911824778cf567e29b64d4cf37be21d71f22a4ab8698ba57a2e1ed650c8540  /tmp/pkg.zip
+          SUM
+          rm -rf /tmp/pkg && mkdir -p /tmp/pkg
+          unzip -q /tmp/pkg.zip -d /tmp/pkg
+          test "$(find /tmp/pkg -type f | wc -l)" -eq 12
+          test "$(find /tmp/pkg -type l | wc -l)" -eq 0
+          test "$(find /tmp/pkg/rush-hour-loop -type f | wc -l)" -eq 11
+          sha256sum -c <<'SUMS'
+          0cc3ed574afbae5521881fb9534457422ed57055cbb8ac3f28f17faaf0a5af8e  /tmp/pkg/index.html
+          0ef48f4d086c6da5ca1daf66a259db0c2641ba4bc59cb0db12f9f0af313b95da  /tmp/pkg/rush-hour-loop/assets/feedback.css
+          6de364f57b61e07f4969e38ef79c49d7d920af02c3938da8bc67d61ea0c47f94  /tmp/pkg/rush-hour-loop/assets/feedback.js
+          769fe6e561457857354630437ef3d464c7a8c8d58457be55d5b2f83ad0c1998a  /tmp/pkg/rush-hour-loop/assets/menu-preview.png
+          fd203311da33092fe57c21710bffbb90b4888a67a7d3fb9cf1ff6fa2c31ff8f5  /tmp/pkg/rush-hour-loop/assets/rush-hour-loop-cover.png
+          51969b867611788a3e1225b0ea2ca2fbe9770353047540b9d8d33bbd1a17b975  /tmp/pkg/rush-hour-loop/index.html
+          b2efb1f1061326ec69cd720a5d4acec587a9c4ad258e99d7b4fe52dfe93bc6d8  /tmp/pkg/rush-hour-loop/manifest.webmanifest
+          974eb08eddf6531bd4ee261c04de7ab78a0668d54164fc30c585144bc4faa279  /tmp/pkg/rush-hour-loop/src/app3.js
+          76283b60f7ee69adb33078c60a1420f3be3e2a7e6e46654dd8a64d45c23ceda7  /tmp/pkg/rush-hour-loop/src/engine3.js
+          25614f2b294e53015d029afff03c4f429535e9a900da95eaa206aabd25fec6bb  /tmp/pkg/rush-hour-loop/src/levels-static.js
+          9743e16a697c577a234ecd9dff695cf1a699ce398bc0e5e703c31f28ad1ec812  /tmp/pkg/rush-hour-loop/styles.css
+          e8ea3fd51123a4fb9f778aa0df116c764b58ba6681248f715d51e94e949bf02b  /tmp/pkg/rush-hour-loop/sw.js
+          SUMS
+          git config user.name "Buffy (Freebuff AI)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b release/rush-hour-loop-v320-20261224 "$BASE"
+          cp -a /tmp/pkg/rush-hour-loop/. rush-hour-loop/
+          cp /tmp/pkg/index.html index.html
+          echo "Changed paths:"
+          git status --short
+          git add index.html rush-hour-loop
+          git commit -m "Prepare Rush Hour Loop v3.2.0 release"
+          git push origin HEAD:refs/heads/release/rush-hour-loop-v320-20261224
+          echo "Commit: $(git rev-parse HEAD)"
+          echo "Tree: $(git rev-parse HEAD^{tree})"
+          echo "Parent: $(git rev-parse HEAD^)"
