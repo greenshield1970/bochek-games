@@ -1,4 +1,4 @@
-export const VERSION='3.2.0';
+export const VERSION='3.3.0';
 export const CAP={car:2,van:3,bus:4};
 export const COLORS={red:{main:'#ef6b69',light:'#ffbbb0',dark:'#a92e46',mark:'●'},blue:{main:'#4ea6e9',light:'#b5e4ff',dark:'#205692',mark:'◆'},yellow:{main:'#f5be43',light:'#fff2a6',dark:'#a66c16',mark:'★'},green:{main:'#53c799',light:'#c0f5cc',dark:'#22775e',mark:'▲'},purple:{main:'#a88aeb',light:'#e5ceff',dark:'#62449e',mark:'■'},orange:{main:'#f69a57',light:'#ffdbaf',dark:'#b85424',mark:'✚'}};
 export const copy=x=>JSON.parse(JSON.stringify(x));
