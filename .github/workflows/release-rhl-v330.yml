@@ -42,42 +42,42 @@ jobs:
           test "$(find /tmp/pkg -type l | wc -l)" -eq 0
           test "$(find /tmp/pkg/rush-hour-loop -type f | wc -l)" -eq 35
           sha256sum -c <<'SUMS'
-3dcddc0b301d4230126b0656e5f2c2047969931c5e2d9fc18cdd018f51a6274c  /tmp/pkg/index.html
-0ef48f4d086c6da5ca1daf66a259db0c2641ba4bc59cb0db12f9f0af313b95da  /tmp/pkg/rush-hour-loop/assets/feedback.css
-6de364f57b61e07f4969e38ef79c49d7d920af02c3938da8bc67d61ea0c47f94  /tmp/pkg/rush-hour-loop/assets/feedback.js
-9d715345e5eaeb418c019ff86bbbc0c05829a68c314c5262769d1012fbcf23ca  /tmp/pkg/rush-hour-loop/assets/menu-preview.png
-fd203311da33092fe57c21710bffbb90b4888a67a7d3fb9cf1ff6fa2c31ff8f5  /tmp/pkg/rush-hour-loop/assets/rush-hour-loop-cover.png
-0c5ba3cbe63c8f314d8e0c0a44d13875e077d0214a59794f7e03bae09031d515  /tmp/pkg/rush-hour-loop/assets/toy3d/bus-blue.png
-13fde272392fb9131b1695f3706f033991eb4876a7a3f8bea7346d55d2724363  /tmp/pkg/rush-hour-loop/assets/toy3d/bus-green.png
-21fdd54fba453d0c1e5d633a05421b3a59da1dc805d5d907c15abeea3cc1b2c4  /tmp/pkg/rush-hour-loop/assets/toy3d/bus-orange.png
-a349ef53ad2bdc592d3d0da363d3e81924e8c2726d85ec0ee71d5b5fb824056a  /tmp/pkg/rush-hour-loop/assets/toy3d/bus-purple.png
-0ae83653277f9a57ef10cd7da8e5efde819cb61294affa35662cd7c326030106  /tmp/pkg/rush-hour-loop/assets/toy3d/bus-red.png
-ae6da56d5ae45044515dcd3fcf933d65632693206aee1d138eace4c5126e968a  /tmp/pkg/rush-hour-loop/assets/toy3d/bus-yellow.png
-f85e64a21a90ec0e52e15442b1f773a3207564d98972acf9ea5d8d7bb989ad06  /tmp/pkg/rush-hour-loop/assets/toy3d/car-blue.png
-bef12aea5790d822c887bf9186cfa769ee21cf60f20cfc5d3dce62093f552a1e  /tmp/pkg/rush-hour-loop/assets/toy3d/car-green.png
-ad01c8eb94cae133b78213622b0f827f2350dbdd52820a453a23fb450921b2b6  /tmp/pkg/rush-hour-loop/assets/toy3d/car-orange.png
-bf6c0f9c47c354b1e8b50e6c92548709463336eb74b6347685a84424444fcc9c  /tmp/pkg/rush-hour-loop/assets/toy3d/car-purple.png
-7488fa79691f49dd117e8586b02754a8a0b84e627773a597af3aa8f5ad48c4cd  /tmp/pkg/rush-hour-loop/assets/toy3d/car-red.png
-62ffe02feace31ffe017891ca9b7340116a198694ed846f2eeb3d77b60524553  /tmp/pkg/rush-hour-loop/assets/toy3d/car-yellow.png
-445b7ae99bfe460f2f99e9b883e900a304c2a95c57f09377517a5ca5a1b81c00  /tmp/pkg/rush-hour-loop/assets/toy3d/person-blue.png
-bac2427ff8165d776d17b51bff388966d2ea5af56aa1a2155de1be07fd28d5c3  /tmp/pkg/rush-hour-loop/assets/toy3d/person-green.png
-3329cb6bbd4bfb46f0e41f2546b5daf71694b93371bca44fa3fd93eb606136cf  /tmp/pkg/rush-hour-loop/assets/toy3d/person-orange.png
-9d4608e6b7b8eee35264ac526a6e1d51366057fdfa888d02e12a4ae5b00460c0  /tmp/pkg/rush-hour-loop/assets/toy3d/person-purple.png
-082e05dd98b82e537f3d293a5f411371fb37b766177ebb829f88306779b43de3  /tmp/pkg/rush-hour-loop/assets/toy3d/person-red.png
-4f549f696dd5ecde19de921360494a7515b1c912bb91d5119ca6b6ad4599ab24  /tmp/pkg/rush-hour-loop/assets/toy3d/person-yellow.png
-c31a8dd1ddfa6ba9f0810723ec8b9563df022c0bb6b9ab1bb2451456c3c07590  /tmp/pkg/rush-hour-loop/assets/toy3d/van-blue.png
-de189ae94fb19af0884fbe7ed960b64939783a4837a42cbd6972d3c255089724  /tmp/pkg/rush-hour-loop/assets/toy3d/van-green.png
-1ab72a694943d631ceb85970f642f8c6abb3c9fe39ccc59da5d30e1c9237106b  /tmp/pkg/rush-hour-loop/assets/toy3d/van-orange.png
-7183dfef340fc3d3862586afcb012b6f85797b4c62799a1f6a61b7357bab6e30  /tmp/pkg/rush-hour-loop/assets/toy3d/van-purple.png
-87a7472fa5e767d98b941e8cc7cf2a8980690fb1937d3674bcbb233c17b11ae4  /tmp/pkg/rush-hour-loop/assets/toy3d/van-red.png
-d55bac6547d462d238ee30829fb56cd7f38e99d08be427ba383001148452a4b3  /tmp/pkg/rush-hour-loop/assets/toy3d/van-yellow.png
-15e77a2b5151bb10af1781cd42cc368333654694c2e884fb5acdf7c6ea68ad10  /tmp/pkg/rush-hour-loop/index.html
-b2efb1f1061326ec69cd720a5d4acec587a9c4ad258e99d7b4fe52dfe93bc6d8  /tmp/pkg/rush-hour-loop/manifest.webmanifest
-67a13c521eced3d6fec193b27f96dd00723b63497fe59f7a6bc4b9721463f991  /tmp/pkg/rush-hour-loop/src/app3.js
-8b6af9eb1ec6fb48af1b45ead119d94890054da8791b918a232e453715166f6a  /tmp/pkg/rush-hour-loop/src/engine3.js
-25614f2b294e53015d029afff03c4f429535e9a900da95eaa206aabd25fec6bb  /tmp/pkg/rush-hour-loop/src/levels-static.js
-95ab43a2d95350063583215a9cb10930c14b6767ac52d897c6e5dc451eae3c1d  /tmp/pkg/rush-hour-loop/styles.css
-59e3f1754182602952075d18f66ea76f34c4c6cf0b5f5c469fd35f303d1280f3  /tmp/pkg/rush-hour-loop/sw.js
+          3dcddc0b301d4230126b0656e5f2c2047969931c5e2d9fc18cdd018f51a6274c  /tmp/pkg/index.html
+          0ef48f4d086c6da5ca1daf66a259db0c2641ba4bc59cb0db12f9f0af313b95da  /tmp/pkg/rush-hour-loop/assets/feedback.css
+          6de364f57b61e07f4969e38ef79c49d7d920af02c3938da8bc67d61ea0c47f94  /tmp/pkg/rush-hour-loop/assets/feedback.js
+          9d715345e5eaeb418c019ff86bbbc0c05829a68c314c5262769d1012fbcf23ca  /tmp/pkg/rush-hour-loop/assets/menu-preview.png
+          fd203311da33092fe57c21710bffbb90b4888a67a7d3fb9cf1ff6fa2c31ff8f5  /tmp/pkg/rush-hour-loop/assets/rush-hour-loop-cover.png
+          0c5ba3cbe63c8f314d8e0c0c0a44d13875e077d0214a59794f7e03bae09031d515  /tmp/pkg/rush-hour-loop/assets/toy3d/bus-blue.png
+          13fde272392fb9131b1695f3706f033991eb4876a7a3f8bea7346d55d2724363  /tmp/pkg/rush-hour-loop/assets/toy3d/bus-green.png
+          21fdd54fba453d0c1e5d633a05421b3a59da1dc805d5d907c15abeea3cc1b2c4  /tmp/pkg/rush-hour-loop/assets/toy3d/bus-orange.png
+          a349ef53ad2bdc592d3d0da363d3e81924e8c2726d85ec0ee71d5b5fb824056a  /tmp/pkg/rush-hour-loop/assets/toy3d/bus-purple.png
+          0ae83653277f9a57ef10cd7da8e5efde819cb61294affa35662cd7c326030106  /tmp/pkg/rush-hour-loop/assets/toy3d/bus-red.png
+          ae6da56d5ae45044515dcd3fcf933d65632693206aee1d138eace4c5126e968a  /tmp/pkg/rush-hour-loop/assets/toy3d/bus-yellow.png
+          f85e64a21a90ec0e52e15442b1f773a3207564d98972acf9ea5d8d7bb989ad06  /tmp/pkg/rush-hour-loop/assets/toy3d/car-blue.png
+          bef12aea5790d822c887bf9186cfa769ee21cf60f20cfc5d3dce62093f552a1e  /tmp/pkg/rush-hour-loop/assets/toy3d/car-green.png
+          ad01c8eb94cae133b78213622b0f827f2350dbdd52820a453a23fb450921b2b6  /tmp/pkg/rush-hour-loop/assets/toy3d/car-orange.png
+          bf6c0f9c47c354b1e8b50e6c92548709463336eb74b6347685a84424444fcc9c  /tmp/pkg/rush-hour-loop/assets/toy3d/car-purple.png
+          7488fa79691f49dd117e8586b02754a8a0b84e627773a597af3aa8f5ad48c4cd  /tmp/pkg/rush-hour-loop/assets/toy3d/car-red.png
+          62ffe02feace31ffe017891ca9b7340116a198694ed846f2eeb3d77b60524553  /tmp/pkg/rush-hour-loop/assets/toy3d/car-yellow.png
+          445b7ae99bfe460f2f99e9b883e900a304c2a95c57f09377517a5ca5a1b81c00  /tmp/pkg/rush-hour-loop/assets/toy3d/person-blue.png
+          bac2427ff8165d776d17b51bff388966d2ea5af56aa1a2155de1be07fd28d5c3  /tmp/pkg/rush-hour-loop/assets/toy3d/person-green.png
+          3329cb6bbd4bfb46f0e41f2546b5daf71694b93371bca44fa3fd93eb606136cf  /tmp/pkg/rush-hour-loop/assets/toy3d/person-orange.png
+          9d4608e6b7b8eee35264ac526a6e1d51366057fdfa888d02e12a4ae5b00460c0  /tmp/pkg/rush-hour-loop/assets/toy3d/person-purple.png
+          082e05dd98b82e537f3d293a5f411371fb37b766177ebb829f88306779b43de3  /tmp/pkg/rush-hour-loop/assets/toy3d/person-red.png
+          4f549f696dd5ecde19de921360494a7515b1c912bb91d5119ca6b6ad4599ab24  /tmp/pkg/rush-hour-loop/assets/toy3d/person-yellow.png
+          c31a8dd1ddfa6ba9f0810723ec8b9563df022c0bb6b9ab1bb2451456c3c07590  /tmp/pkg/rush-hour-loop/assets/toy3d/van-blue.png
+          de189ae94fb19af0884fbe7ed960b64939783a4837a42cbd6972d3c255089724  /tmp/pkg/rush-hour-loop/assets/toy3d/van-green.png
+          1ab72a694943d631ceb85970f642f8c6abb3c9fe39ccc59da5d30e1c9237106b  /tmp/pkg/rush-hour-loop/assets/toy3d/van-orange.png
+          7183dfef340fc3d3862586afcb012b6f85797b4c62799a1f6a61b7357bab6e30  /tmp/pkg/rush-hour-loop/assets/toy3d/van-purple.png
+          87a7472fa5e767d98b941e8cc7cf2a8980690fb1937d3674bcbb233c17b11ae4  /tmp/pkg/rush-hour-loop/assets/toy3d/van-red.png
+          d55bac6547d462d238ee30829fb56cd7f38e99d08be427ba383001148452a4b3  /tmp/pkg/rush-hour-loop/assets/toy3d/van-yellow.png
+          15e77a2b5151bb10af1781cd42cc368333654694c2e884fb5acdf7c6ea68ad10  /tmp/pkg/rush-hour-loop/index.html
+          b2efb1f1061326ec69cd720a5d4acec587a9c4ad258e99d7b4fe52dfe93bc6d8  /tmp/pkg/rush-hour-loop/manifest.webmanifest
+          67a13c521eced3d6fec193b27f96dd00723b63497fe59f7a6bc4b9721463f991  /tmp/pkg/rush-hour-loop/src/app3.js
+          8b6af9eb1ec6fb48af1b45ead119d94890054da8791b918a232e453715166f6a  /tmp/pkg/rush-hour-loop/src/engine3.js
+          25614f2b294e53015d029afff03c4f429535e9a900da95eaa206aabd25fec6bb  /tmp/pkg/rush-hour-loop/src/levels-static.js
+          95ab43a2d95350063583215a9cb10930c14b6767ac52d897c6e5dc451eae3c1d  /tmp/pkg/rush-hour-loop/styles.css
+          59e3f1754182602952075d18f66ea76f34c4c6cf0b5f5c469fd35f303d1280f3  /tmp/pkg/rush-hour-loop/sw.js
           SUMS
           git config user.name "Buffy (Freebuff AI)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
